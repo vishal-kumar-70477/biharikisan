@@ -1,0 +1,100 @@
+const applicationModel = require("../models/applications.model");
+const buyerModel = require("../models/buyer.model");
+const uploadFile = require("../services/stroge.service");
+const {getApplication} = require("../controllers/admin.controller");
+const {getIO} = require("../sockets/socket")
+
+// seller application
+async function sellerApplication(req,res){
+
+    const decoded = req.user;
+
+    if(decoded.role !== "seller"){
+        return res.status(401).json({
+            success:false,
+            message:"You are not a seller"
+        });
+    }
+
+    const user = await buyerModel.findById(decoded.id);
+
+    if(!user){
+        return res.status(404).json({
+            success:false,
+            message:"User Not Found"
+        });
+    }
+    const sellerId = user._id;
+    const fullName = user.fullName;
+    const email = user.email;
+    const mobileNo = user.mobileNo;
+    const address = user.address;
+
+    const {gender,aadharNo,farmOwnerShip} = req.body;
+
+    if(!gender || !aadharNo || !farmOwnerShip){
+        return res.status(400).json({
+            success:false,
+            message:"Please fill required details"
+        })
+    }
+
+    const {aadharCard,farmDocument,farmerPhoto,farmerHousePhoto} = req.files;
+    
+    if(!aadharCard || !farmDocument || !farmerPhoto || !farmerHousePhoto){
+        return res.status(400).json({
+            success:false,
+            message:"Please sumbit all required documents"
+        });
+    }
+    const images = [
+    req.files?.aadharCard?.[0],
+    req.files?.farmDocument?.[0],
+    req.files?.farmerPhoto?.[0],
+    req.files?.farmerHousePhoto?.[0]
+];
+
+const results = await Promise.all(
+    images.map(file => uploadFile.uploadFile(file))
+);
+
+const urls = results.map((result)=>{
+    return result.url
+
+})
+
+const application = await applicationModel.insertOne({
+    sellerId,
+    fullName,
+    email,
+    mobileNo,
+    address,
+    gender,
+    aadharNo,
+    farmOwnerShip,
+    aadharCard:urls[0],
+    farmDocument:urls[1],
+    farmerPhoto:urls[2],
+    farmerHousePhoto:urls[3]
+});
+
+const io = await getIO();
+const result = await getApplication();
+io.emit("message",result);
+
+return res.status(201).json({
+    success:true,
+    message:"Application Sumbitted Successfully"
+});
+
+  
+
+
+    
+
+
+}
+
+
+
+module.exports = {sellerApplication};

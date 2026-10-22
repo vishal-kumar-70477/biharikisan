@@ -11,6 +11,8 @@ const orderModel = require("./models/order.model");
 
 const buyerAuthRouter = require("./routes/buyerAuth.routes")
 const buyerFeaturesRouter = require('./routes/buyerFeatures.routes')
+// seller routes
+const sellerRouter = require("./routes/farmerFeatures.routes");
 
 const app = express();
 
@@ -26,6 +28,10 @@ app.use("/biharikisan/auth",buyerAuthRouter)
 app.use("/biharikisan/seller",productsRouter)
 app.use("/biharikisan/buyer",buyerFeaturesRouter)
 
+// admin routes
+const adminRouter = require("./routes/admin.routes")
+app.use("/biharikisan/admin",adminRouter);
+
 app.get("/dash/register", (req, res) => {
     res.render("login/register");
 });
@@ -34,6 +40,9 @@ app.get("/", (req, res) => {
     res.render("dashboard/dash");
 });
 
+
+
+app.use("/biharikisan/seller",sellerRouter);
 // farmer product upoload
 app.get("/farmerProduct", async (req, res) => {
     try {
