@@ -84,17 +84,11 @@ const application = await applicationModel.insertOne({
 const io = await getIO();
 const result = await getApplication();
 io.emit("message",result);
-
+ 
 return res.status(201).json({
     success:true,
     message:"Application Sumbitted Successfully"
 });
-
-  
-
-
-    
-
 
 }
 async function getSellerApplicationStatus(req, res) {

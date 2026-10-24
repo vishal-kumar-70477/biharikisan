@@ -1,3 +1,5 @@
+
+
 // Farmer verification page. Change the endpoints here if your admin API paths differ.
 AdminVerification.init({
   type: 'farmer',
@@ -16,3 +18,6 @@ AdminVerification.init({
     { key: 'farmerHousePhoto', label: 'Farmer house photograph' }
   ]
 });
+
+
+        

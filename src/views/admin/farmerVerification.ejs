@@ -19,7 +19,20 @@
 
 <div class="adm-toasts" id="admToasts" aria-live="polite"></div>
 
+<div id="applications"></div>
 <script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+  const applicationsDiv = document.getElementById("applications");
+
+  socket.on("message", (msg) => {
+    applicationsDiv.textContent =
+      typeof msg === "string" ? msg : JSON.stringify(msg);
+      console.log(msg);
+      
+  });
+</script>
+
 <script src="/js/adminJs/adminShell.js"></script>
 <script src="/js/adminJs/verification.js"></script>
 <script src="/js/adminJs/farmerVerification.js"></script>
