@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<%- include('partials/head', { title: 'Buyer management', css: ['adminManagement.css'] }) %>
+</head>
+<body class="adm-body" data-page="buyers" data-section="buyers">
+<div class="adm-app" id="admApp">
+  <%- include('partials/sidebar', { active: 'buyers' }) %>
+
+  <div class="adm-main">
+    <%- include('partials/header', { title: 'Buyer management', crumbs: ['Management', 'Buyers'] }) %>
+
+    <main class="adm-content">
+      <%- include('partials/managementBody') %>
+    </main>
+  </div>
+</div>
+
+<div class="adm-toasts" id="admToasts" aria-live="polite"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/adminJs/adminShell.js"></script>
+<script src="/js/adminJs/adminManagement.js"></script>
+</body>
+</html>

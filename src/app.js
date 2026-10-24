@@ -6,6 +6,7 @@ const productsRouter= require("./routes/products.routes")
 
 const config = require("./config/config");
 const buyerModel = require("./models/buyer.model");
+const adminModel = require("./models/admin.model");
 const productModel = require("./models/products.model");
 const orderModel = require("./models/order.model");
 
@@ -519,8 +520,10 @@ app.get("/farmerVerification", async (req, res) => {
         }
 
         const data = {
-            userName: user.fullName,
-             address: user.address.village + "," + user.address.state
+        userName: user.fullName,
+        email: user.email,
+        mobileNo: user.mobileNo,
+        address: user.address.village + "," + user.address.state
         };
 
         res.render("farmer/farmerVerification", { data });
@@ -530,5 +533,72 @@ app.get("/farmerVerification", async (req, res) => {
         res.redirect("/");
     }
 });
+app.get("/adminDashboard", async (req, res) => {
+    try {
+        const refreshToken = req.cookies.refreshToken;
+
+        if (!refreshToken) {
+            return res.redirect("/");
+        }
+
+        const decoded = jwt.verify(
+            refreshToken,
+            config.JWT_SECRET_KEY
+        );
+
+        const admin = await adminModel.findById(decoded.id);
+
+        if (!admin || decoded.role !== "admin") {
+            return res.redirect("/");
+        }
+
+        const data = {
+            userName: admin.fullName,
+            email: admin.email,
+            role: admin.role
+        };
+
+        res.render("admin/adminDashboard", { data });
+
+    } catch (error) {
+        console.log(error);
+        res.redirect("/");
+    }
+});
+
+
+
+app.get("/farmerVerification", async (req, res) => {
+    try {
+        const refreshToken = req.cookies.refreshToken;
+
+        if (!refreshToken) {
+            return res.redirect("/");
+        }
+
+        const decoded = jwt.verify(
+            refreshToken,
+            config.JWT_SECRET_KEY
+        );
+
+        const user = await buyerModel.findById(decoded.id);
+
+        if (!user) {
+            return res.redirect("/");
+        }
+
+        const data = {
+            userName: user.fullName,
+             address: user.address.village + "," + user.address.state
+        };
+
+        res.render("admin/farmerVerification", { data });
+
+    } catch (error) {
+        console.log(error);
+        res.redirect("/");
+    }
+});
+
 
 module.exports = app;

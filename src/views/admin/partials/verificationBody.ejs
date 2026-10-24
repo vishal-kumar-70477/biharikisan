@@ -1,0 +1,56 @@
+<%
+  /* Shared list UI for Farmer and Driver verification. Pass: label (e.g. "farmer"), listEndpoint (shown in the integration notice). */
+%>
+<section class="adm-card" id="avRoot">
+  <div class="av-chips" id="avChips" role="group" aria-label="Filter by status">
+    <button type="button" class="av-chip is-active" data-status="all">All <b id="avCountAll">0</b></button>
+    <button type="button" class="av-chip" data-status="pending">Pending <b id="avCountPending">0</b></button>
+    <button type="button" class="av-chip" data-status="approved">Approved <b id="avCountApproved">0</b></button>
+    <button type="button" class="av-chip" data-status="rejected">Rejected <b id="avCountRejected">0</b></button>
+  </div>
+
+  <div class="adm-toolbar">
+    <label class="adm-field adm-field-grow">
+      <span class="adm-sr">Search applications</span>
+      <i data-lucide="search"></i>
+      <input id="avSearch" type="search" placeholder="Search by name, email, mobile or application ID" autocomplete="off">
+    </label>
+    <label class="adm-field">
+      <span class="adm-sr">Status</span>
+      <select id="avStatus">
+        <option value="all">All statuses</option>
+        <option value="pending">Pending</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+      </select>
+    </label>
+    <label class="adm-field adm-field-date"><span class="adm-field-label">From</span><input id="avFrom" type="date"></label>
+    <label class="adm-field adm-field-date"><span class="adm-field-label">To</span><input id="avTo" type="date"></label>
+    <button type="button" class="adm-btn adm-btn-ghost" id="avRefresh"><i data-lucide="refresh-cw"></i> Refresh</button>
+  </div>
+
+  <div class="adm-table-wrap" id="avTableWrap">
+    <table class="adm-table">
+      <thead>
+        <tr>
+          <th scope="col">Application ID</th>
+          <th scope="col"><%= label.charAt(0).toUpperCase() + label.slice(1) %></th>
+          <th scope="col">Email</th>
+          <th scope="col">Mobile</th>
+          <th scope="col">Ownership / type</th>
+          <th scope="col">Submitted</th>
+          <th scope="col">Status</th>
+          <th scope="col"><span class="adm-sr">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody id="avTbody"></tbody>
+    </table>
+  </div>
+
+  <div class="adm-state" id="avState" role="status" aria-live="polite" hidden></div>
+
+  <div class="adm-pager" id="avPager" hidden>
+    <span id="avPagerInfo"></span>
+    <div class="adm-pager-btns" id="avPagerBtns"></div>
+  </div>
+</section>

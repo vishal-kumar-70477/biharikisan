@@ -1,13 +1,17 @@
 /* =========================================================================
-   NAVBAR REDESIGN — append this block to dash.js.
+   NAVBAR + ROLE CHOOSER
    Nothing here touches existing auth, cart, search, or routing logic.
-   It only wires up the new hamburger drawer and category active-state,
-   plus exposes two small helpers your existing code can call:
+   It wires up:
+     - the mobile hamburger drawer
+     - category active-state
+     - the Login -> User / Admin role chooser modal
+   and exposes two small helpers your existing code can call:
      - updateLoginState(isLoggedIn, name)
      - updateCartCount(count)
    ========================================================================= */
 
 (function () {
+  /* ---------------- Mobile drawer ---------------- */
   const hamburgerBtn = document.getElementById('hamburgerBtn');
   const drawer = document.getElementById('mobileDrawer');
   const overlay = document.getElementById('drawerOverlay');
@@ -34,11 +38,8 @@
   if (hamburgerBtn) hamburgerBtn.addEventListener('click', openDrawer);
   if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeDrawer);
   if (overlay) overlay.addEventListener('click', closeDrawer);
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeDrawer();
-  });
 
-  // ---- Category active-state (visual only; does not change any routing) ----
+  /* ---------------- Category active-state (visual only) ---------------- */
   document.querySelectorAll('.cat-link[data-cat]').forEach((link) => {
     link.addEventListener('click', function () {
       document.querySelectorAll('.cat-link').forEach((el) => el.classList.remove('active'));
@@ -46,29 +47,103 @@
     });
   });
 
-  // ---- Helper: call this from your existing auth check on page load ----
+  /* ---------------- Role chooser (User / Admin) ---------------- */
+  const loginBtn    = document.getElementById('loginBtn');
+  const roleOverlay = document.getElementById('roleOverlay');
+  const roleClose   = document.getElementById('roleClose');
+  const stepChoose  = document.getElementById('stepChoose');
+  const stepAdmin   = document.getElementById('stepAdmin');
+  const cardUser    = document.getElementById('cardUser');
+  const cardAdmin   = document.getElementById('cardAdmin');
+
+  function showStep(step) {
+    if (stepChoose) stepChoose.hidden = step !== 'choose';
+    if (stepAdmin)  stepAdmin.hidden  = step !== 'admin';
+  }
+
+  function openRoleModal() {
+    if (!roleOverlay) return;
+    showStep('choose');
+    roleOverlay.classList.add('open');
+    roleOverlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    if (cardUser) cardUser.focus();
+  }
+
+  function closeRoleModal() {
+    if (!roleOverlay) return;
+    roleOverlay.classList.remove('open');
+    roleOverlay.setAttribute('aria-hidden', 'true');
+    // Don't unlock scroll if the mobile drawer is still open
+    if (!drawer || !drawer.classList.contains('open')) {
+      document.body.style.overflow = '';
+    }
+  }
+
+  if (loginBtn) {
+    loginBtn.addEventListener('click', function (e) {
+      // Already logged in -> let the normal link work
+      if (loginBtn.classList.contains('is-logged-in')) return;
+      e.preventDefault();
+      openRoleModal();
+    });
+  }
+
+  // User -> normal flow (page that has both login and register)
+  if (cardUser) {
+    cardUser.addEventListener('click', function () {
+      window.location.href = '/dash/register';
+    });
+  }
+
+  // Admin -> login form only, no register
+  if (cardAdmin) {
+    cardAdmin.addEventListener('click', function () {
+      showStep('admin');
+      const firstInput = stepAdmin && stepAdmin.querySelector('input');
+      if (firstInput) firstInput.focus();
+    });
+  }
+
+  document.querySelectorAll('[data-back]').forEach((b) =>
+    b.addEventListener('click', () => showStep('choose'))
+  );
+
+  if (roleClose) roleClose.addEventListener('click', closeRoleModal);
+  if (roleOverlay) {
+    roleOverlay.addEventListener('click', function (e) {
+      if (e.target === roleOverlay) closeRoleModal();
+    });
+  }
+
+  /* ---------------- Escape key: close whichever is open ---------------- */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    closeRoleModal();
+    closeDrawer();
+  });
+
+  /* ---------------- Helper: call from your existing auth check ---------------- */
   // Example: if (userIsLoggedIn) updateLoginState(true, user.firstName);
   window.updateLoginState = function (isLoggedIn, name) {
-    const loginBtn = document.getElementById('loginBtn');
-    const loginLabel = document.getElementById('loginLabel');
-    if (!loginBtn || !loginLabel) return;
+    const btn = document.getElementById('loginBtn');
+    const label = document.getElementById('loginLabel');
+    if (!btn || !label) return;
     if (isLoggedIn) {
-      loginBtn.classList.add('is-logged-in');
-      loginLabel.textContent = name ? name.split(' ')[0] : 'Account';
-      loginBtn.setAttribute('aria-label', 'View your account');
-      loginBtn.setAttribute('title', 'Account');
-      // loginBtn.href stays "/dash/register" unless your app has a
-      // separate "/dash/account" route — update this line if so:
-      // loginBtn.href = '/dash/account';
+      btn.classList.add('is-logged-in');
+      label.textContent = name ? name.split(' ')[0] : 'Account';
+      btn.setAttribute('aria-label', 'View your account');
+      btn.setAttribute('title', 'Account');
+      // btn.href = '/dash/account'; // uncomment if you have a separate account route
     } else {
-      loginBtn.classList.remove('is-logged-in');
-      loginLabel.textContent = 'Login';
-      loginBtn.setAttribute('aria-label', 'Login or sign up');
-      loginBtn.setAttribute('title', 'Login');
+      btn.classList.remove('is-logged-in');
+      label.textContent = 'Login';
+      btn.setAttribute('aria-label', 'Login or sign up');
+      btn.setAttribute('title', 'Login');
     }
   };
 
-  // ---- Helper: call this wherever your existing cart logic updates count ----
+  /* ---------------- Helper: call wherever your cart count changes ---------------- */
   // Example: updateCartCount(cartItems.length);
   window.updateCartCount = function (count) {
     const el = document.getElementById('cartCount');

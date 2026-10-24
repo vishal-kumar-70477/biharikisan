@@ -1,0 +1,49 @@
+<%
+  /* Pass `active` = one of the keys below. Change the hrefs here if your admin routes differ. */
+  const navItems = [
+    { key: 'overview',      label: 'Dashboard overview',       icon: 'layout-dashboard', href: '/adminDash' },
+    { key: 'farmer',        label: 'Farmer verification',      icon: 'badge-check',      href: '/biharikisan/admin/farmer-verification', badge: 'farmer' },
+    { key: 'driver',        label: 'Driver verification',      icon: 'truck',            href: '/admin/driver-verification', badge: 'driver' },
+    { key: 'buyers',        label: 'Buyer management',         icon: 'shopping-bag',     href: '/admin/buyers' },
+    { key: 'users',         label: 'User management',          icon: 'users',            href: '/admin/users' },
+    { key: 'products',      label: 'Product management',       icon: 'package',          href: '/admin/products' },
+    { key: 'orders',        label: 'Order management',         icon: 'clipboard-list',   href: '/admin/orders' },
+    { key: 'deliveries',    label: 'Delivery management',      icon: 'map-pin',          href: '/admin/deliveries' },
+    { key: 'payments',      label: 'Payments & transactions',  icon: 'wallet',           href: '/admin/payments' },
+    { key: 'complaints',    label: 'Complaints & support',     icon: 'life-buoy',        href: '/admin/complaints' },
+    { key: 'notifications', label: 'Notifications',            icon: 'bell',             href: '/admin/notifications' },
+    { key: 'reports',       label: 'Reports & analytics',      icon: 'bar-chart-3',      href: '/admin/reports' },
+    { key: 'activity-logs', label: 'Activity logs',            icon: 'history',          href: '/admin/activity-logs' },
+    { key: 'settings',      label: 'Settings',                 icon: 'settings',         href: '/admin/settings' },
+    { key: 'profile',       label: 'Admin profile',            icon: 'user',             href: '/admin/profile' }
+  ];
+  const current = (typeof active !== 'undefined') ? active : '';
+%>
+<aside class="adm-sidebar" id="admSidebar" aria-label="Admin navigation">
+  <div class="adm-brand">
+    <span class="adm-brand-mark" aria-hidden="true"><i data-lucide="sprout"></i></span>
+    <span class="adm-brand-text">
+      <strong>BIHARI KISAN</strong>
+      <small>Admin console</small>
+    </span>
+  </div>
+
+  <nav class="adm-nav">
+    <% navItems.forEach(function (item) { %>
+      <a class="adm-nav-item<%= item.key === current ? ' is-active' : '' %>"
+         href="<%= item.href %>"
+         title="<%= item.label %>"
+         <%- item.key === current ? 'aria-current="page"' : '' %>>
+        <i data-lucide="<%= item.icon %>"></i>
+        <span class="adm-label"><%= item.label %></span>
+        <% if (item.badge) { %><span class="adm-nav-badge" data-badge="<%= item.badge %>" hidden>0</span><% } %>
+      </a>
+    <% }) %>
+  </nav>
+
+  <a class="adm-nav-item adm-logout" id="admLogout" href="#" title="Logout">
+    <i data-lucide="log-out"></i>
+    <span class="adm-label">Logout</span>
+  </a>
+</aside>
+<div class="adm-scrim" id="admScrim" hidden></div>

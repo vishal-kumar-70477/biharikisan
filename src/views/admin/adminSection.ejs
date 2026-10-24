@@ -1,0 +1,78 @@
+<%
+  /*
+    One template for every remaining nav item. Render it with:
+      res.render("admin/adminSection", { section: "orders", admin })
+    Valid sections: users, products, orders, deliveries, payments, complaints,
+    notifications, reports, activity-logs, settings, profile
+  */
+  const sections = {
+    'users':         { title: 'User management',        crumbs: ['Management', 'Users'] },
+    'products':      { title: 'Product management',     crumbs: ['Management', 'Products'] },
+    'orders':        { title: 'Order management',       crumbs: ['Management', 'Orders'] },
+    'deliveries':    { title: 'Delivery management',    crumbs: ['Management', 'Deliveries'] },
+    'payments':      { title: 'Payments & transactions', crumbs: ['Finance', 'Transactions'] },
+    'complaints':    { title: 'Complaints & support',   crumbs: ['Support', 'Complaints'] },
+    'notifications': { title: 'Notifications',          crumbs: ['Notifications'] },
+    'reports':       { title: 'Reports & analytics',    crumbs: ['Reports'] },
+    'activity-logs': { title: 'Activity logs',          crumbs: ['Audit', 'Activity logs'] },
+    'settings':      { title: 'Settings',               crumbs: ['Settings'] },
+    'profile':       { title: 'Admin profile',          crumbs: ['Profile'] }
+  };
+  const key = (typeof section !== 'undefined' && sections[section]) ? section : 'users';
+  const meta = sections[key];
+  const who = (typeof admin !== 'undefined' && admin) ? admin : {};
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<%- include('partials/head', { title: meta.title, css: ['adminManagement.css'] }) %>
+</head>
+<body class="adm-body" data-page="<%= key %>" data-section="<%= key %>">
+<div class="adm-app" id="admApp">
+  <%- include('partials/sidebar', { active: key }) %>
+
+  <div class="adm-main">
+    <%- include('partials/header', { title: meta.title, crumbs: meta.crumbs }) %>
+
+    <main class="adm-content">
+      <% if (key === 'profile') { %>
+        <section class="adm-card am-profile">
+          <div class="am-profile-head">
+            <span class="adm-avatar adm-avatar-lg" aria-hidden="true"><%= (who.fullName || 'Admin').split(' ').filter(Boolean).map(function (n) { return n[0]; }).join('').substring(0, 2).toUpperCase() %></span>
+            <div>
+              <h2><%= who.fullName || 'Admin' %></h2>
+              <p class="adm-muted">Administrator</p>
+            </div>
+          </div>
+          <dl class="am-details">
+            <div><dt>Full name</dt><dd><%= who.fullName || 'Not available' %></dd></div>
+            <div><dt>Email</dt><dd><%= who.email || 'Not available' %></dd></div>
+            <div><dt>Role</dt><dd><%= who.role || 'admin' %></dd></div>
+          </dl>
+          <p class="adm-note"><i data-lucide="info"></i> Editing the profile or changing the password needs a backend endpoint that does not exist yet.</p>
+        </section>
+
+      <% } else if (key === 'settings') { %>
+        <section class="adm-card am-settings" id="amSettings"></section>
+
+      <% } else if (key === 'notifications') { %>
+        <section class="adm-card" id="amNotifPage"></section>
+
+      <% } else if (key === 'reports') { %>
+        <section class="adm-card" id="amReports"></section>
+
+      <% } else { %>
+        <%- include('partials/managementBody') %>
+      <% } %>
+    </main>
+  </div>
+</div>
+
+<div class="adm-toasts" id="admToasts" aria-live="polite"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/adminJs/adminShell.js"></script>
+<% if (key === 'reports') { %><script src="/js/adminJs/adminCharts.js"></script><% } %>
+<script src="/js/adminJs/adminManagement.js"></script>
+</body>
+</html>

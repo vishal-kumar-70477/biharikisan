@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<%- include('partials/head', { title: 'Driver verification', css: ['farmerVerification.css'] }) %>
+</head>
+<body class="adm-body" data-page="driver">
+<div class="adm-app" id="admApp">
+  <%- include('partials/sidebar', { active: 'driver' }) %>
+
+  <div class="adm-main">
+    <%- include('partials/header', { title: 'Driver verification', crumbs: ['Verification', 'Drivers'] }) %>
+
+    <main class="adm-content">
+      <p class="adm-lede">Same review flow as farmers. The documents shown are whatever the driver application returns, such as a driving licence or vehicle papers.</p>
+      <%- include('partials/verificationBody', { label: 'driver' }) %>
+    </main>
+  </div>
+</div>
+
+<div class="adm-toasts" id="admToasts" aria-live="polite"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/adminJs/adminShell.js"></script>
+<script src="/js/adminJs/verification.js"></script>
+<script src="/js/adminJs/driverVerification.js"></script>
+</body>
+</html>

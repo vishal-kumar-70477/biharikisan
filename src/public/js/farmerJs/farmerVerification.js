@@ -107,7 +107,11 @@
   async function loadStatus() {
     show("loading");
     try {
-      const response = await fetch(API_BASE + "/status", { method: "GET", credentials: "include" });
+      const response = await fetch(API_BASE + "/status", {
+  method: "GET",
+  credentials: "include",
+  cache: "no-store"
+});
       if (!response.ok) { show("form"); return; } // status route not added yet -> just show the form
       applyStatus(await response.json());
     } catch (error) {
@@ -215,7 +219,7 @@
     const fd = new FormData();
     fd.append("gender", $("vfGender").value);
     fd.append("aadharNo", $("vfAadharNo").value.trim());
-    fd.append("farmOwnership", $("vfFarmOwnership").value);
+    fd.append("farmOwnerShip", $("vfFarmOwnership").value);
     FILE_FIELDS.forEach((f) => fd.append(f, files[f]));
 
     setSubmitting(true);

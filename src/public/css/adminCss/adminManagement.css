@@ -1,0 +1,33 @@
+/* Management pages (buyers, users, products, orders, ... settings, profile). Loaded after adminDashboard.css. */
+
+.am-intro { margin-bottom: 14px; }
+.am-intro h2 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.am-intro p { margin: 0; color: var(--adm-muted); font-size: 13px; max-width: 70ch; }
+.am-endpoint { display: inline-block; margin-top: 8px; font-family: ui-monospace, 'SF Mono', Consolas, monospace; font-size: 12px; background: #EEF0F6; padding: 3px 8px; border-radius: 6px; color: var(--adm-text); }
+
+.am-profile-head { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.am-profile-head h2 { font-size: 19px; }
+.am-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 24px; margin: 0 0 18px; }
+.am-details dt { font-size: 12px; color: var(--adm-muted); margin-bottom: 2px; }
+.am-details dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+.am-settings { display: flex; flex-direction: column; gap: 4px; }
+.am-setting { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--adm-border); }
+.am-setting:last-child { border-bottom: 0; }
+.am-setting h3 { font-size: 14px; font-family: 'Inter', sans-serif; font-weight: 600; }
+.am-setting p { margin: 2px 0 0; font-size: 12.5px; color: var(--adm-muted); }
+.am-setting select { border: 1px solid var(--adm-border); border-radius: 10px; padding: 8px 12px; font: inherit; background: #fff; }
+.am-switch { position: relative; width: 44px; height: 26px; flex-shrink: 0; }
+.am-switch input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; z-index: 1; }
+.am-switch span { position: absolute; inset: 0; background: #CBD0DF; border-radius: 999px; transition: background 0.15s ease; }
+.am-switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; background: #fff; border-radius: 50%; transition: transform 0.15s ease; }
+.am-switch input:checked + span { background: var(--adm-primary); }
+.am-switch input:checked + span::after { transform: translateX(18px); }
+.am-switch input:focus-visible + span { outline: 2px solid var(--adm-primary); outline-offset: 2px; }
+
+.am-notif-page { list-style: none; margin: 0; padding: 0; }
+.am-range { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+.am-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.am-mini { border: 1px solid var(--adm-border); border-radius: 12px; padding: 14px; }
+.am-mini b { display: block; font-family: 'Poppins', sans-serif; font-size: 22px; font-weight: 600; }
+.am-mini span { color: var(--adm-muted); font-size: 12.5px; }

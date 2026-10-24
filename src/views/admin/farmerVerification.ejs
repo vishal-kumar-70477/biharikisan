@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<%- include('partials/head', { title: 'Farmer verification', css: ['farmerVerification.css'] }) %>
+</head>
+<body class="adm-body" data-page="farmer">
+<div class="adm-app" id="admApp">
+  <%- include('partials/sidebar', { active: 'farmer' }) %>
+
+  <div class="adm-main">
+    <%- include('partials/header', { title: 'Farmer verification', crumbs: ['Verification', 'Farmers'] }) %>
+
+    <main class="adm-content">
+      <p class="adm-lede">Review farmer applications, check the submitted documents, then approve or reject. A rejection reason is shown to the farmer.</p>
+      <%- include('partials/verificationBody', { label: 'farmer' }) %>
+    </main>
+  </div>
+</div>
+
+<div class="adm-toasts" id="admToasts" aria-live="polite"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/adminJs/adminShell.js"></script>
+<script src="/js/adminJs/verification.js"></script>
+<script src="/js/adminJs/farmerVerification.js"></script>
+</body>
+</html>

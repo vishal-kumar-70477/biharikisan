@@ -8,6 +8,8 @@ const validateToken = require("../middlewares/farmerAuth.middleware");
 
 const upload = require("../middlewares/upload.middlware");
 
+sellerRouter.get("/application/status", validateToken, sellerController.getSellerApplicationStatus);
+
 sellerRouter.post("/application",validateToken,upload.fields([
   { name: "aadharCard", maxCount: 1 },
   { name: "farmDocument", maxCount: 1 },

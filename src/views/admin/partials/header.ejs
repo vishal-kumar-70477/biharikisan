@@ -1,0 +1,63 @@
+<%
+  /* Pass: title (string), crumbs (array of strings), admin (object from your controller; all fields optional) */
+  const who = (typeof admin !== 'undefined' && admin) ? admin : {};
+  const adminName = who.fullName || who.userName || 'Admin';
+  const adminEmail = who.email || '';
+  const initials = adminName.split(' ').filter(Boolean).map(function (n) { return n[0]; }).join('').substring(0, 2).toUpperCase() || 'AD';
+  const trail = (typeof crumbs !== 'undefined' && crumbs) ? crumbs : [];
+%>
+<header class="adm-header">
+  <button class="adm-icon-btn" id="admMenuBtn" type="button" aria-label="Toggle sidebar" aria-controls="admSidebar">
+    <i data-lucide="menu"></i>
+  </button>
+
+  <div class="adm-heading">
+    <nav class="adm-crumbs" aria-label="Breadcrumb">
+      <span>Admin</span>
+      <% trail.forEach(function (c) { %><i data-lucide="chevron-right"></i><span><%= c %></span><% }) %>
+    </nav>
+    <h1><%= title %></h1>
+  </div>
+
+  <label class="adm-search" for="admGlobalSearch">
+    <i data-lucide="search"></i>
+    <input id="admGlobalSearch" type="search" placeholder="Search this page" autocomplete="off">
+  </label>
+
+  <div class="adm-header-actions">
+    <div class="adm-dropdown" id="admNotifWrap">
+      <button class="adm-icon-btn" id="admNotifBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Notifications">
+        <i data-lucide="bell"></i>
+        <span class="adm-bell-count" id="admNotifCount" hidden>0</span>
+      </button>
+      <div class="adm-menu adm-menu-wide" id="admNotifMenu" hidden>
+        <div class="adm-menu-head">
+          <strong>Notifications</strong>
+          <button type="button" class="adm-link-btn" id="admNotifRead">Mark all as read</button>
+        </div>
+        <ul class="adm-notif-list" id="admNotifList"></ul>
+        <div class="adm-menu-foot">
+          <span id="admSocketState">Live updates: connecting</span>
+          <a href="/admin/notifications">View all</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="adm-dropdown" id="admProfileWrap">
+      <button class="adm-profile-btn" id="admProfileBtn" type="button" aria-haspopup="true" aria-expanded="false">
+        <span class="adm-avatar" aria-hidden="true"><%= initials %></span>
+        <span class="adm-profile-name"><%= adminName %></span>
+        <i data-lucide="chevron-down"></i>
+      </button>
+      <div class="adm-menu" id="admProfileMenu" hidden>
+        <div class="adm-menu-head adm-menu-person">
+          <strong><%= adminName %></strong>
+          <% if (adminEmail) { %><small><%= adminEmail %></small><% } %>
+        </div>
+        <a class="adm-menu-item" href="/admin/profile"><i data-lucide="user"></i> Admin profile</a>
+        <a class="adm-menu-item" href="/admin/settings"><i data-lucide="settings"></i> Settings</a>
+        <button class="adm-menu-item" type="button" id="admLogoutMenu"><i data-lucide="log-out"></i> Logout</button>
+      </div>
+    </div>
+  </div>
+</header>

@@ -58,10 +58,13 @@ const results = await Promise.all(
     images.map(file => uploadFile.uploadFile(file))
 );
 
+
 const urls = results.map((result)=>{
     return result.url
 
 })
+
+
 
 const application = await applicationModel.insertOne({
     sellerId,
@@ -94,7 +97,30 @@ return res.status(201).json({
 
 
 }
+async function getSellerApplicationStatus(req, res) {
+    const application = await applicationModel
+        .findOne({ sellerId: req.user.id })
+        .sort({ createdAt: -1 })
+        .select("_id status createdAt decidedAt rejectionReason");
 
+    if (!application) {
+        return res.status(200).json({
+            success: true,
+            status: "none",
+            application: null
+        });
+    }
 
+    return res.status(200).json({
+        success: true,
+        status: application.status || "pending",
+        application: {
+            _id: application._id,
+            createdAt: application.createdAt,
+            decidedAt: application.decidedAt,
+            rejectionReason: application.rejectionReason
+        }
+    });
+}
 
-module.exports = {sellerApplication};
+module.exports = { sellerApplication, getSellerApplicationStatus };
