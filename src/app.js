@@ -498,4 +498,37 @@ app.get("/farmer/allproduct", async (req, res) => {
         res.redirect("/");
     }
 });
+
+app.get("/farmerVerification", async (req, res) => {
+    try {
+        const refreshToken = req.cookies.refreshToken;
+
+        if (!refreshToken) {
+            return res.redirect("/");
+        }
+
+        const decoded = jwt.verify(
+            refreshToken,
+            config.JWT_SECRET_KEY
+        );
+
+        const user = await buyerModel.findById(decoded.id);
+
+        if (!user) {
+            return res.redirect("/");
+        }
+
+        const data = {
+            userName: user.fullName,
+             address: user.address.village + "," + user.address.state
+        };
+
+        res.render("farmer/farmerVerification", { data });
+
+    } catch (error) {
+        console.log(error);
+        res.redirect("/");
+    }
+});
+
 module.exports = app;

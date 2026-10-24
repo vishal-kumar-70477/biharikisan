@@ -8,74 +8,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/farmerCss/farmerDash.css">
 <link rel="stylesheet" href="/css/farmerCss/farmerProduct.css">
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
 <%- include('../partials/clarity') %>
 </head>
 <body>
 <div class="shell">
-  <aside class="sidebar" id="sidebar">
-    <div class="brand-block">
-      <div class="brand"><span class="leaf">🌾</span> BIHARI KISAN</div>
-      <div class="tagline">Farmer Dashboard</div>
-    </div>
-    <nav class="nav-scroll">
 
-  <a class="nav-item" href="/farmerDash">
-    <i data-lucide="layout-grid"></i>
-    <span class="label">Dashboard</span>
-  </a>
-
-  <a class="nav-item" href="/farmer/allproduct">
-    <i data-lucide="sprout"></i>
-    <span class="label">My Farm</span>
-  </a>
-
-  <a class="nav-item active" href="/farmerProduct">
-    <i data-lucide="shopping-basket"></i>
-    <span class="label">Sell My Crop</span>
-  </a>
-
-  <a class="nav-item" href="#">
-    <i data-lucide="cloud-sun"></i>
-    <span class="label">Weather &amp; Advisory</span>
-  </a>
-
-  <a class="nav-item" href="#">
-    <i data-lucide="droplets"></i>
-    <span class="label">Soil &amp; Irrigation</span>
-  </a>
-
-  <a class="nav-item" href="#">
-    <i data-lucide="line-chart"></i>
-    <span class="label">Market Prices</span>
-  </a>
-
-  <a class="nav-item" href="#">
-    <i data-lucide="landmark"></i>
-    <span class="label">Government Schemes</span>
-  </a>
-
-  <a class="nav-item" href="#">
-    <i data-lucide="life-buoy"></i>
-    <span class="label">Help &amp; Support</span>
-  </a>
-
-  <a class="nav-item" href="#">
-    <i data-lucide="settings"></i>
-    <span class="label">Settings</span>
-  </a>
-
-</nav>
-    <div class="sidebar-foot">
-      <a class="nav-item logout-item" id="logoutBtn" href="#"><i data-lucide="log-out"></i><span class="label">Logout</span></a>
-    </div>
-  </aside>
+  <%- include('../partials/farmerSidebar', { active: 'sell' }) %>
 
   <header class="topbar">
     <button class="hamburger" id="hamburgerBtn"><i data-lucide="menu"></i></button>
     <div class="search-wrap"><i data-lucide="search"></i><input type="text" placeholder="Search your listings..."></div>
     <div class="top-actions">
-      <div class="weather-chip"><span>☀️</span><span>32°C <%= data.address %></span></div>
+      <div class="weather-chip"><span>☀️</span><span>32°C   <%= data.address %></span></div>
       <button class="icon-btn"><i data-lucide="bell"></i><span class="dot"></span></button>
       <div class="profile-btn">
         <div class="avatar">

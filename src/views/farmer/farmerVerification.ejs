@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIHARI KISAN — Farmer Verification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Dashboard theme first, so the shell/sidebar/topbar look identical to farmerDash -->
+<link rel="stylesheet" href="/css/farmerCss/farmerDash.css">
+<link rel="stylesheet" href="/css/farmerCss/farmerVerification.css">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<%- include('../partials/clarity') %>
+<link
+  href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css"
+  rel="stylesheet"
+/>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-block">
+      <div class="brand"><span class="leaf">🌾</span> BIHARI KISAN</div>
+      <div class="tagline">Farmer Dashboard</div>
+    </div>
+    <nav class="nav-scroll">
+
+  <a class="nav-item" href="/farmerDash">
+    <i class="ri-dashboard-line"></i>
+    <span class="label">Dashboard</span>
+  </a>
+
+  <a class="nav-item" href="/farmer/allproduct">
+    <i data-lucide="sprout"></i>
+    <span class="label">My Farm</span>
+  </a>
+
+  <a class="nav-item" href="/farmerProduct">
+    <i data-lucide="shopping-basket"></i>
+    <span class="label">Sell My Crop</span>
+  </a>
+
+  <a class="nav-item active" href="/farmerVerification">
+    <i data-lucide="badge-check"></i>
+    <span class="label">Farmer Verification</span>
+  </a>
+
+  <a class="nav-item" href="#">
+    <i data-lucide="cloud-sun"></i>
+    <span class="label">Weather &amp; Advisory</span>
+  </a>
+
+  <a class="nav-item" href="#">
+    <i data-lucide="droplets"></i>
+    <span class="label">Soil &amp; Irrigation</span>
+  </a>
+
+  <a class="nav-item" href="#">
+    <i data-lucide="line-chart"></i>
+    <span class="label">Market Prices</span>
+  </a>
+
+  <a class="nav-item" href="#">
+    <i data-lucide="landmark"></i>
+    <span class="label">Government Schemes</span>
+  </a>
+
+  <a class="nav-item" href="#">
+    <i data-lucide="life-buoy"></i>
+    <span class="label">Help &amp; Support</span>
+  </a>
+
+  <a class="nav-item" href="#">
+    <i data-lucide="settings"></i>
+    <span class="label">Settings</span>
+  </a>
+
+</nav>
+    <div class="sidebar-foot">
+      <a class="nav-item logout-item" id="logoutBtn" href="#"><i data-lucide="log-out"></i><span class="label">Logout</span></a>
+    </div>
+  </aside>
+
+  <header class="topbar">
+    <button class="hamburger" id="hamburgerBtn"><i data-lucide="menu"></i></button>
+    <div class="search-wrap"><i data-lucide="search"></i><input type="text" placeholder="Search crops, schemes, tips..."></div>
+    <div class="top-actions">
+      <div class="weather-chip"><span>☀️</span><span>32°C   <%= data.address %></span></div>
+      <button class="icon-btn"><i data-lucide="bell"></i><span class="dot"></span></button>
+      <div class="profile-btn">
+        <div class="avatar">
+          <%= data.userName
+              .split(" ")
+              .map(name => name[0])
+              .join("")
+              .substring(0, 2)
+              .toUpperCase() %>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <div class="section-head">
+      <h2>Farmer Verification</h2>
+    </div>
+    <p class="vf-intro">Get your farm verified to build trust with buyers. Verified farmers get a badge on their crop listings.</p>
+
+    <!-- Loading -->
+    <section class="card vf-box" id="vfLoading">
+      <div class="vf-loading-text">Checking your verification status...</div>
+    </section>
+
+    <!-- Pending -->
+    <section class="card vf-box vf-status vf-pending" id="vfPending" hidden>
+      <div class="vf-status-icon"><i data-lucide="clock"></i></div>
+      <div class="vf-status-text">
+        <h3>Application under review</h3>
+        <p>Your farmer verification application has been submitted successfully. Please wait for admin approval.</p>
+        <div class="vf-meta">
+          <span>Application ID: <strong id="vfPendingId">—</strong></span>
+          <span>Submitted on <strong id="vfPendingDate">—</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Approved -->
+    <section class="card vf-box vf-status vf-approved" id="vfApproved" hidden>
+      <div class="vf-status-icon"><i data-lucide="badge-check"></i></div>
+      <div class="vf-status-text">
+        <h3>You're a verified farmer <span class="vf-pill"><i data-lucide="check"></i> Verified</span></h3>
+        <p>Your application was approved. Buyers will now see a verified badge on your crop listings.</p>
+        <div class="vf-meta">
+          <span>Application ID: <strong id="vfApprovedId">—</strong></span>
+          <span>Approved on <strong id="vfApprovedDate">—</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rejected -->
+    <section class="card vf-box vf-status vf-rejected" id="vfRejected" hidden>
+      <div class="vf-status-icon"><i data-lucide="x-circle"></i></div>
+      <div class="vf-status-text">
+        <h3>Application rejected</h3>
+        <p class="vf-reason" id="vfRejectReason"></p>
+        <div class="vf-meta">
+          <span>Application ID: <strong id="vfRejectedId">—</strong></span>
+          <span>Reviewed on <strong id="vfRejectedDate">—</strong></span>
+        </div>
+        <button type="button" class="vf-btn" id="vfResubmitBtn"><i data-lucide="rotate-ccw"></i> Correct &amp; Resubmit</button>
+      </div>
+    </section>
+
+    <!-- Form -->
+    <section class="card vf-box" id="vfFormSection" hidden>
+      <form id="vfForm" novalidate>
+
+        <h3 class="vf-title">Personal Information</h3>
+        <div class="vf-grid">
+          <div class="vf-field">
+            <label>Full Name</label>
+            <div class="vf-locked"><input type="text" value="<%= data.userName %>" readonly><i data-lucide="lock"></i></div>
+            <span class="vf-hint">Taken from your profile</span>
+          </div>
+          <div class="vf-field">
+            <label>Email</label>
+            <div class="vf-locked"><input type="text" value="<%= data.email || '' %>" readonly><i data-lucide="lock"></i></div>
+            <span class="vf-hint">Taken from your profile</span>
+          </div>
+          <div class="vf-field">
+            <label>Mobile Number</label>
+            <div class="vf-locked"><input type="text" value="<%= data.mobileNo || '' %>" readonly><i data-lucide="lock"></i></div>
+            <span class="vf-hint">Taken from your profile</span>
+          </div>
+          <div class="vf-field">
+            <label>Address</label>
+            <div class="vf-locked"><input type="text" value="<%= data.address %>" readonly><i data-lucide="lock"></i></div>
+            <span class="vf-hint">Taken from your profile</span>
+          </div>
+          <div class="vf-field">
+            <label for="vfGender">Gender <span class="vf-req">*</span></label>
+            <select id="vfGender">
+              <option value="">Select gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+            <span class="vf-error" data-error-for="gender"></span>
+          </div>
+          <div class="vf-field">
+            <label for="vfAadharNo">Aadhaar Number <span class="vf-req">*</span></label>
+            <input type="text" id="vfAadharNo" inputmode="numeric" maxlength="12" placeholder="12-digit Aadhaar number">
+            <span class="vf-error" data-error-for="aadharNo"></span>
+          </div>
+        </div>
+
+        <h3 class="vf-title">Farm Information</h3>
+        <div class="vf-grid">
+          <div class="vf-field">
+            <label for="vfFarmOwnership">Farm Ownership <span class="vf-req">*</span></label>
+            <select id="vfFarmOwnership">
+              <option value="">Select ownership type</option>
+              <option value="Owner">Owner</option>
+              <option value="Leased">Leased</option>
+              <option value="Shared">Shared</option>
+              <option value="Other">Other</option>
+            </select>
+            <span class="vf-error" data-error-for="farmOwnership"></span>
+          </div>
+        </div>
+
+        <h3 class="vf-title">Required Documents</h3>
+        <div class="vf-upload-grid">
+
+          <div class="vf-upload" data-field="aadharCard" data-types="image/jpeg,image/png,application/pdf">
+            <input type="file" id="vf-file-aadharCard" accept=".jpg,.jpeg,.png,.pdf" hidden>
+            <label for="vf-file-aadharCard" class="vf-drop">
+              <i data-lucide="upload-cloud"></i>
+              <span class="vf-drop-title">Aadhaar Card</span>
+              <span class="vf-drop-hint">JPG, PNG or PDF · up to 5MB</span>
+            </label>
+            <div class="vf-preview" hidden></div>
+            <span class="vf-error" data-error-for="aadharCard"></span>
+          </div>
+
+          <div class="vf-upload" data-field="farmDocument" data-types="image/jpeg,image/png,application/pdf">
+            <input type="file" id="vf-file-farmDocument" accept=".jpg,.jpeg,.png,.pdf" hidden>
+            <label for="vf-file-farmDocument" class="vf-drop">
+              <i data-lucide="file-text"></i>
+              <span class="vf-drop-title">Farm Ownership Document</span>
+              <span class="vf-drop-hint">JPG, PNG or PDF · up to 5MB</span>
+            </label>
+            <div class="vf-preview" hidden></div>
+            <span class="vf-error" data-error-for="farmDocument"></span>
+          </div>
+
+          <div class="vf-upload" data-field="farmerPhoto" data-types="image/jpeg,image/png">
+            <input type="file" id="vf-file-farmerPhoto" accept=".jpg,.jpeg,.png" hidden>
+            <label for="vf-file-farmerPhoto" class="vf-drop">
+              <i data-lucide="user-round"></i>
+              <span class="vf-drop-title">Farmer Photograph</span>
+              <span class="vf-drop-hint">JPG or PNG · up to 5MB</span>
+            </label>
+            <div class="vf-preview" hidden></div>
+            <span class="vf-error" data-error-for="farmerPhoto"></span>
+          </div>
+
+          <div class="vf-upload" data-field="farmerHousePhoto" data-types="image/jpeg,image/png">
+            <input type="file" id="vf-file-farmerHousePhoto" accept=".jpg,.jpeg,.png" hidden>
+            <label for="vf-file-farmerHousePhoto" class="vf-drop">
+              <i data-lucide="home"></i>
+              <span class="vf-drop-title">Farmer House Photograph</span>
+              <span class="vf-drop-hint">JPG or PNG · up to 5MB</span>
+            </label>
+            <div class="vf-preview" hidden></div>
+            <span class="vf-error" data-error-for="farmerHousePhoto"></span>
+          </div>
+
+        </div>
+
+        <div class="vf-actions">
+          <button type="submit" class="vf-btn" id="vfSubmitBtn">
+            <span class="vf-btn-label">Submit Application</span>
+            <span class="vf-btn-spinner" hidden><i data-lucide="loader-2"></i> Submitting...</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+  </main>
+</div>
+
+<div class="vf-toasts" id="vfToasts"></div>
+
+<script src="/js/farmerJs/farmerVerification.js"></script>
+</body>
+</html>

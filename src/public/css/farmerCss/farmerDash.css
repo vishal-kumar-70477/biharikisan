@@ -207,7 +207,13 @@
   .delivery-empty{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; padding:30px 16px; color:var(--text-mute); }
   .delivery-empty svg{ width:26px; height:26px; color:var(--secondary); }
   .delivery-note{ font-size:11px; color:var(--text-mute); padding:12px 18px 4px; }
+   .nav-item { display: flex; align-items: center; gap: 14px; }
+.nav-item i,
+.nav-item svg { width: 20px; height: 20px; flex: 0 0 20px; stroke-width: 2; }
+.nav-item .label { line-height: 1.2; white-space: nowrap; }
 
+.topbar, .top-actions { display: flex; align-items: center; }
+.top-actions { gap: 12px; margin-left: auto; }
   /* Quick Access */
   .quick-access-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
   .quick-access-card{ background:#fff; border:1px solid var(--border); border-radius:var(--radius-md); box-shadow:var(--shadow-sm); padding:20px; display:flex; flex-direction:column; align-items:flex-start; gap:12px; transition:all .2s ease; }

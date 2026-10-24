@@ -14,6 +14,16 @@
   const paginationControls = document.getElementById('paginationControls');
   const toast = document.getElementById('toast');
 
+  /* HTML escape: user ka text (name, category, image url, error) innerHTML me safe jaye */
+  function esc(value){
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function showToast(msg){
     toast.textContent = msg;
     toast.classList.add('show');
@@ -70,7 +80,7 @@
       console.error('Load farmer products error:', error);
       products = [];
       state.mode = 'normal';
-      grid.innerHTML = `<div class="empty-state"><h3>Could not load products</h3><p>${error.message}</p><button class="btn-sell" id="retryProductsBtn">Try Again</button></div>`;
+      grid.innerHTML = `<div class="empty-state"><h3>Could not load products</h3><p>${esc(error.message)}</p><button class="btn-sell" id="retryProductsBtn">Try Again</button></div>`;
       paginationInfo.textContent = '';
       paginationControls.innerHTML = '';
       document.getElementById('retryProductsBtn')?.addEventListener('click', loadProducts);
@@ -97,7 +107,7 @@
 
   function productMedia(p){
     if(p.image){
-      return `<img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.parentElement.innerHTML=this.parentElement.dataset.fallback">`;
+      return `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentElement.innerHTML=this.parentElement.dataset.fallback">`;
     }
     return placeholderHTML();
   }
@@ -123,14 +133,14 @@
   function cardHTML(p){
     const sm = statusMeta[p.status];
     return `
-    <div class="product-card" data-id="${p.id}">
+    <div class="product-card" data-id="${esc(p.id)}">
       <div class="product-media" data-fallback='${placeholderHTML().replace(/'/g,"&apos;")}'>
         ${productMedia(p)}
         <span class="status-badge ${sm.badge}">${sm.label}</span>
       </div>
       <div class="product-body">
-        <h4 class="product-name">${p.name}</h4>
-        <p class="product-meta">${p.category} • ${p.stock} ${p.unit} available</p>
+        <h4 class="product-name">${esc(p.name)}</h4>
+        <p class="product-meta">${esc(p.category)} • ${p.stock} ${p.unit} available</p>
         <p class="product-price">₹${p.price} <span>/ ${p.unit}</span></p>
         <div class="product-stats">
           <span>Stock <b>${p.stock}${p.unit}</b></span>
@@ -142,15 +152,15 @@
         ${stockBarHTML(p)}
       </div>
       <div class="product-actions">
-        <button class="act-btn act-edit" data-action="edit" data-id="${p.id}">Edit</button>
-        <button class="act-btn act-view" data-action="view" data-id="${p.id}">View</button>
+        <button class="act-btn act-edit" data-action="edit" data-id="${esc(p.id)}">Edit</button>
+        <button class="act-btn act-view" data-action="view" data-id="${esc(p.id)}">View</button>
         <div class="more-wrap">
-          <button class="more-btn" data-action="toggle-menu" data-id="${p.id}" aria-label="More options">⋮</button>
-          <div class="more-menu" id="menu-${p.id}">
-            <button data-action="edit" data-id="${p.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit Product</button>
-            <button data-action="duplicate" data-id="${p.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Duplicate Listing</button>
-            <button data-action="mark-soldout" data-id="${p.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>Mark as Sold Out</button>
-            <button class="danger" data-action="delete" data-id="${p.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete Product</button>
+          <button class="more-btn" data-action="toggle-menu" data-id="${esc(p.id)}" aria-label="More options">⋮</button>
+          <div class="more-menu" id="menu-${esc(p.id)}">
+            <button data-action="edit" data-id="${esc(p.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit Product</button>
+            <button data-action="duplicate" data-id="${esc(p.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Duplicate Listing</button>
+            <button data-action="mark-soldout" data-id="${esc(p.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>Mark as Sold Out</button>
+            <button class="danger" data-action="delete" data-id="${esc(p.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete Product</button>
           </div>
         </div>
       </div>
@@ -196,7 +206,7 @@
       paginationControls.innerHTML = "";
       return;
     }
-    if(state.mode === 'empty' || products.length === 0){
+    if(products.length === 0){
       grid.innerHTML = emptyHTML();
       paginationInfo.textContent = "";
       paginationControls.innerHTML = "";
@@ -279,20 +289,35 @@
     }
   });
 
+  /* NOTE: duplicate abhi sirf browser me hota hai (server par create endpoint nahi laga).
+     Refresh karne par copy hat jayegi. */
   function duplicateProduct(id){
     const p = products.find(x=>x.id===id);
     if(!p) return;
-    const copy = {...p, id: Date.now(), name: p.name + " (Copy)", createdAt: Date.now(), views:0, orders:0};
+    const copy = {...p, id: 'tmp-' + Date.now(), name: p.name + " (Copy)", createdAt: Date.now(), views:0, orders:0};
     products.unshift(copy);
     render();
-    showToast("Listing duplicated");
+    showToast("Listing duplicated (not saved yet)");
   }
-  function markSoldOut(id){
+
+  /* Ab server par save hota hai: stock 0 => status automatically 'soldout' */
+  async function markSoldOut(id){
     const p = products.find(x=>x.id===id);
     if(!p) return;
-    p.status = 'soldout'; p.stock = 0;
-    render();
-    showToast(`${p.name} marked as sold out`);
+    if(String(p.id).startsWith('tmp-')){ showToast('Save this listing first'); return; }
+    const formData = new FormData();
+    formData.append('productDesc', p.name);
+    formData.append('productQuantity', 0);
+    formData.append('productPrice', p.price);
+    try {
+      const response = await fetch(editEndpoint(id), { method: 'PATCH', credentials: 'include', body: formData });
+      const result = await response.json().catch(() => ({}));
+      if(!response.ok || !result.success) throw new Error(result.message || 'Could not mark as sold out');
+      showToast(`${p.name} marked as sold out`);
+      await loadProducts();
+    } catch(error) {
+      showToast(error.message);
+    }
   }
 
   /* ---------------- Add / Edit modal ---------------- */
@@ -377,8 +402,8 @@
         ${productMedia(p)}
         <span class="status-badge ${sm.badge}">${sm.label}</span>
       </div>
-      <h3 style="margin:0 0 4px;">${p.name}</h3>
-      <p style="margin:0 0 14px; color:var(--muted); font-size:13.5px;">${p.category}</p>
+      <h3 style="margin:0 0 4px;">${esc(p.name)}</h3>
+      <p style="margin:0 0 14px; color:var(--muted); font-size:13.5px;">${esc(p.category)}</p>
       <div class="view-detail-row"><span>Price</span><span>₹${p.price} / ${p.unit}</span></div>
       <div class="view-detail-row"><span>Current Stock</span><span>${p.stock} ${p.unit}</span></div>
       <div class="view-detail-row"><span>Max Capacity</span><span>${p.capacity} ${p.unit}</span></div>
@@ -410,6 +435,12 @@
   document.getElementById('deleteConfirmBtn').addEventListener('click', async ()=>{
     const id = state.pendingDeleteId;
     if(!id) return;
+    if(String(id).startsWith('tmp-')){
+      products = products.filter(x=>x.id!==id);
+      deleteModalOverlay.classList.remove('open');
+      render();
+      return;
+    }
     try {
       const response = await fetch(deleteEndpoint(id), { method: 'DELETE', credentials: 'include' });
       const result = await response.json().catch(() => ({}));
@@ -422,25 +453,7 @@
     }
   });
 
-  /* ---------------- demo state toggles ---------------- */
-  document.querySelectorAll('.dev-toggle button').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      document.querySelectorAll('.dev-toggle button').forEach(b=>b.classList.remove('on'));
-      btn.classList.add('on');
-      state.mode = btn.dataset.demo;
-      render();
-    });
-  });
-
-  /* ---------------- sidebar mobile ---------------- */
-  const sidebar = document.getElementById('sidebar');
-  const overlay = document.getElementById('sidebarOverlay');
-  document.getElementById('hamburgerBtn').addEventListener('click', ()=>{
-    sidebar.classList.add('open'); overlay.classList.add('open');
-  });
-  overlay.addEventListener('click', ()=>{
-    sidebar.classList.remove('open'); overlay.classList.remove('open');
-  });
+  /* Sidebar / hamburger ab farmerDash.js sambhalta hai, isliye yahan koi code nahi. */
 
   /* ---------------- keyboard: Esc closes modals ---------------- */
   document.addEventListener('keydown', e=>{

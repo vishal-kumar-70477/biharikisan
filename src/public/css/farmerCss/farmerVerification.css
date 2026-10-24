@@ -1,0 +1,156 @@
+/*
+  Farmer Verification — form-only styles.
+  The page shell (sidebar, topbar, .main, .card, .section-head) comes from
+  farmerDash.css, so nothing here redefines them. Every class is prefixed
+  "vf-" so it cannot collide with farmerDash.css, allProduct.css or
+  farmerProduct.css.
+
+  Colors read your existing tokens when present (--primary, --secondary) and
+  fall back to the green used on the dashboard. If your farmerDash.css names
+  them differently, change the three fallbacks in .vf-scope below.
+*/
+.main {
+  --vf-primary: var(--primary, #1B5E20);
+  --vf-accent: var(--secondary, #2E7D32);
+  --vf-tint: #E8F5E9;
+  --vf-ink: #1B2420;
+  --vf-muted: #6B7280;
+  --vf-border: #E3E8E3;
+  --vf-warn: #B7791F;
+  --vf-warn-tint: #FFF4E0;
+  --vf-ok: #2F7A4A;
+  --vf-ok-tint: #E6F4EA;
+  --vf-err: #C0433F;
+  --vf-err-tint: #FBEAEA;
+}
+
+.main [hidden] { display: none !important; }
+
+.vf-intro { margin: 4px 0 18px; font-size: 14px; color: var(--vf-muted); }
+
+.vf-box { padding: 24px; margin-bottom: 20px; }
+
+.vf-loading-text { font-size: 14px; color: var(--vf-muted); }
+
+/* ---------- Status cards ---------- */
+.vf-status { display: flex; gap: 16px; align-items: flex-start; }
+.vf-pending { background: var(--vf-warn-tint); }
+.vf-approved { background: var(--vf-ok-tint); }
+.vf-rejected { background: var(--vf-err-tint); }
+
+.vf-status-icon {
+  width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.vf-pending .vf-status-icon { background: #F3D9A8; color: var(--vf-warn); }
+.vf-approved .vf-status-icon { background: #BFE3CB; color: var(--vf-ok); }
+.vf-rejected .vf-status-icon { background: #F2C6C4; color: var(--vf-err); }
+
+.vf-status-text { min-width: 0; }
+.vf-status-text h3 { margin: 0 0 6px; font-size: 17px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.vf-status-text p { margin: 0 0 12px; font-size: 14px; }
+.vf-reason { font-style: italic; }
+
+.vf-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--vf-ok); color: #fff; font-size: 11.5px; font-weight: 700;
+  padding: 3px 10px; border-radius: 999px;
+}
+.vf-pill i, .vf-pill svg { width: 12px; height: 12px; }
+
+.vf-meta { display: flex; gap: 20px; flex-wrap: wrap; font-size: 12.5px; color: var(--vf-muted); margin-bottom: 10px; }
+.vf-meta strong { color: var(--vf-ink); }
+
+/* ---------- Form ---------- */
+.vf-title {
+  font-size: 15px; font-weight: 700; margin: 0 0 14px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--vf-border); color: var(--vf-primary);
+}
+.vf-title:not(:first-child) { margin-top: 26px; }
+
+.vf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+
+.vf-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.vf-field label { font-size: 12.5px; font-weight: 600; }
+.vf-req { color: var(--vf-err); }
+
+.vf-field input, .vf-field select {
+  width: 100%; border: 1px solid var(--vf-border); border-radius: 9px; padding: 10px 12px;
+  font-size: 13.5px; font-family: inherit; color: var(--vf-ink); background: #fff; outline: none;
+}
+.vf-field input:focus, .vf-field select:focus {
+  border-color: var(--vf-accent); box-shadow: 0 0 0 3px var(--vf-tint);
+}
+.vf-field .vf-invalid { border-color: var(--vf-err); }
+
+.vf-locked { position: relative; }
+.vf-locked input { background: #F3F5F3; color: var(--vf-muted); padding-right: 34px; cursor: not-allowed; }
+.vf-locked i, .vf-locked svg {
+  position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+  width: 14px; height: 14px; color: var(--vf-muted);
+}
+
+.vf-hint { font-size: 11px; color: var(--vf-muted); }
+.vf-error { font-size: 11.5px; color: var(--vf-err); min-height: 14px; }
+
+/* ---------- Uploads ---------- */
+.vf-upload-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.vf-upload { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+.vf-drop {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  border: 1.5px dashed var(--vf-border); border-radius: 12px; padding: 22px 14px;
+  cursor: pointer; text-align: center; background: #FAFBFA;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.vf-drop:hover { border-color: var(--vf-accent); background: var(--vf-tint); }
+.vf-drop i, .vf-drop svg { width: 24px; height: 24px; color: var(--vf-accent); }
+.vf-drop-title { font-size: 13px; font-weight: 600; }
+.vf-drop-hint { font-size: 11px; color: var(--vf-muted); }
+.vf-upload.vf-has-error .vf-drop { border-color: var(--vf-err); }
+
+.vf-preview {
+  display: flex; align-items: center; gap: 10px;
+  border: 1px solid var(--vf-border); border-radius: 10px; padding: 8px 10px; background: #fff;
+}
+.vf-preview img { width: 38px; height: 38px; border-radius: 7px; object-fit: cover; flex-shrink: 0; }
+.vf-file-icon {
+  width: 38px; height: 38px; border-radius: 7px; background: var(--vf-tint); color: var(--vf-accent);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.vf-file-info { flex: 1; min-width: 0; }
+.vf-file-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vf-file-size { font-size: 11px; color: var(--vf-muted); }
+.vf-remove {
+  border: none; background: transparent; color: var(--vf-err); cursor: pointer;
+  display: flex; align-items: center; padding: 4px; flex-shrink: 0;
+}
+
+/* ---------- Buttons ---------- */
+.vf-actions { margin-top: 24px; display: flex; justify-content: flex-end; }
+
+.vf-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--vf-primary); color: #fff; border: none; border-radius: 10px;
+  padding: 12px 24px; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer;
+}
+.vf-btn:hover:not(:disabled) { filter: brightness(1.12); }
+.vf-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.vf-btn i, .vf-btn svg { width: 16px; height: 16px; }
+.vf-btn-spinner svg { animation: vf-spin 0.8s linear infinite; }
+@keyframes vf-spin { to { transform: rotate(360deg); } }
+
+/* ---------- Toasts ---------- */
+.vf-toasts { position: fixed; top: 20px; right: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 60; }
+.vf-toast {
+  background: #fff; border: 1px solid #E3E8E3; border-left: 4px solid #2F7A4A;
+  border-radius: 10px; padding: 12px 16px; font-size: 13px; max-width: 320px;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+}
+.vf-toast.vf-toast-error { border-left-color: #C0433F; }
+
+@media (max-width: 720px) {
+  .vf-grid, .vf-upload-grid { grid-template-columns: 1fr; }
+  .vf-box { padding: 18px; }
+  .vf-status { flex-direction: column; }
+}

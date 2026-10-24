@@ -1,0 +1,32 @@
+<%
+  const current = (typeof active !== 'undefined') ? active : '';
+  const links = [
+    { key: 'dashboard',    href: '/farmerDash',          icon: 'layout-dashboard', label: 'Dashboard' },
+    { key: 'farm',         href: '/farmer/allproduct',   icon: 'sprout',           label: 'My Farm' },
+    { key: 'sell',         href: '/farmerProduct',       icon: 'shopping-basket',  label: 'Sell My Crop' },
+    { key: 'verification', href: '/farmerVerification',  icon: 'badge-check',      label: 'Farmer Verification' },
+    { key: 'weather',      href: '#',                    icon: 'cloud-sun',        label: 'Weather & Advisory' },
+    { key: 'soil',         href: '#',                    icon: 'droplets',         label: 'Soil & Irrigation' },
+    { key: 'market',       href: '#',                    icon: 'line-chart',       label: 'Market Prices' },
+    { key: 'schemes',      href: '#',                    icon: 'landmark',         label: 'Government Schemes' },
+    { key: 'help',         href: '#',                    icon: 'life-buoy',        label: 'Help & Support' },
+    { key: 'settings',     href: '#',                    icon: 'settings',         label: 'Settings' }
+  ];
+%>
+<aside class="sidebar" id="sidebar">
+  <div class="brand-block">
+    <div class="brand"><span class="leaf">🌾</span> BIHARI KISAN</div>
+    <div class="tagline">Farmer Dashboard</div>
+  </div>
+  <nav class="nav-scroll">
+    <% links.forEach(function (l) { %>
+      <a class="nav-item <%= current === l.key ? 'active' : '' %>" href="<%= l.href %>">
+        <i data-lucide="<%= l.icon %>"></i>
+        <span class="label"><%= l.label %></span>
+      </a>
+    <% }) %>
+  </nav>
+  <div class="sidebar-foot">
+    <a class="nav-item logout-item" id="logoutBtn" href="#"><i data-lucide="log-out"></i><span class="label">Logout</span></a>
+  </div>
+</aside>

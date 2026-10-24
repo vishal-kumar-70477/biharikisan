@@ -1,4 +1,4 @@
-/* productDash.css
+/* farmerProduct.css
    Styles scoped under .pu- (Product Upload) so they never collide with
    whatever farmerDash.css already defines. Palette pulled from the same
    family used on the dashboard hero illustration (leaf greens, wheat gold,
@@ -22,7 +22,7 @@
 /* ---------- Page header ---------- */
 .pu-page-head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;            /* was flex-end: pill ab title ke saath seedha */
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
@@ -68,7 +68,9 @@
   border-radius: var(--pu-radius);
   padding: 22px;
   position: sticky;
-  top: 20px;
+  top: 110px;                       /* was 20px: sticky topbar ke peeche chala jata tha */
+  max-height: calc(100vh - 130px);  /* chhoti screen par List Product button kat na jaye */
+  overflow-y: auto;
 }
 
 /* Mobile override MUST come after the base .pu-upload-card rule above —
@@ -80,6 +82,8 @@
   .pu-upload-card {
     position: static;
     top: auto;
+    max-height: none;
+    overflow: visible;
   }
 }
 
@@ -164,8 +168,9 @@
 
 .pu-submit-btn {
   width: 100%; margin-top: 18px;
-  background: var(--pu-green-700); color: #111; border: none;
+  background: var(--pu-green-700); color: #fff; border: none;   /* was #111 */
   border-radius: 10px; padding: 12px 16px; font-size: 14px; font-weight: 600;
+  font-family: "Inter", sans-serif;
   display: flex; align-items: center; justify-content: center; gap: 8px;
   cursor: pointer; transition: background .15s ease;
 }
@@ -203,6 +208,7 @@
 .pu-refresh-btn {
   border: 1px solid var(--pu-border); background: #fff; border-radius: 8px;
   padding: 7px 12px; font-size: 12.5px; font-weight: 600; color: var(--pu-green-700);
+  font-family: "Inter", sans-serif;
   display: flex; align-items: center; gap: 6px; cursor: pointer;
 }
 .pu-refresh-btn i { width: 14px; height: 14px; }
@@ -281,6 +287,7 @@
   display: flex; align-items: center; gap: 8px;
   border: none; background: transparent; text-align: left;
   padding: 8px 10px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+  font-family: "Inter", sans-serif;
   color: var(--pu-ink); cursor: pointer;
 }
 .pu-card-menu button i { width: 14px; height: 14px; }
@@ -321,8 +328,8 @@
 .pu-confirm-actions { display: flex; gap: 10px; }
 .pu-confirm-actions button {
   flex: 1; border-radius: 10px; padding: 10px 14px; font-size: 13.5px;
-  font-weight: 600; cursor: pointer; border: 1px solid var(--pu-border);
+  font-weight: 600; font-family: "Inter", sans-serif; cursor: pointer; border: 1px solid var(--pu-border);
 }
 .pu-confirm-cancel { background: #fff; color: var(--pu-ink); }
-.pu-confirm-delete { background: var(--pu-danger); color: #111; border-color: var(--pu-danger); }
+.pu-confirm-delete { background: var(--pu-danger); color: #fff; border-color: var(--pu-danger); }   /* was #111 */
 .pu-confirm-delete:disabled { opacity: 0.65; cursor: not-allowed; }
