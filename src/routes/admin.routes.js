@@ -3,6 +3,7 @@ const jwt = require("jsonwebtoken");
 const config = require("../config/config");
 const adminModel = require("../models/admin.model");
 const adminController = require("../controllers/admin.controller");
+const validateAdmin = require("../middlewares/farmerAuth.middleware")
 
 const adminRouter = express.Router();
 
@@ -64,7 +65,6 @@ adminRouter.get("/buyers",              requireAdmin, page("admin/buyerManagemen
 // ---------- Farmer verification API ----------
 adminRouter.get("/applications", requireAdmin, adminController.listFarmerApplications);
 adminRouter.get("/applications/:id", requireAdmin, adminController.getFarmerApplication);
-adminRouter.patch("/applications/:id/approve", requireAdmin, adminController.approveFarmerApplication);
-adminRouter.patch("/applications/:id/reject", requireAdmin, adminController.rejectFarmerApplication);
+adminRouter.post("/application/approval/:sellerId",validateAdmin,adminController.applicationApproval);
 
 module.exports = adminRouter;

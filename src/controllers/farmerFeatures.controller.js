@@ -15,7 +15,20 @@ async function sellerApplication(req,res){
             message:"You are not a seller"
         });
     }
+    const isApplicationExist = await applicationModel.findOne({
+        sellerId:decoded.id
+    },{sellerId:1,status:1});
 
+    if(isApplicationExist && (isApplicationExist.status === "pending" || isApplicationExist.status === "accepted")){
+        return res.status(409).json({
+            success:false,
+            message:"Application already Sumbitted"
+        })
+    }else{
+        await applicationModel.deleteOne({
+            sellerId:decoded.id
+        })
+    }
     const user = await buyerModel.findById(decoded.id);
 
     if(!user){
@@ -116,5 +129,5 @@ async function getSellerApplicationStatus(req, res) {
         }
     });
 }
-
+ 
 module.exports = { sellerApplication, getSellerApplicationStatus };

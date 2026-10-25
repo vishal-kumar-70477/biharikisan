@@ -10,6 +10,7 @@
   const API_BASE = "/biharikisan/seller/application";
   const MAX_MB = 5;
   const FILE_FIELDS = ["aadharCard", "farmDocument", "farmerPhoto", "farmerHousePhoto"];
+  let rejectedApplicationId = null;
 
   const $ = (id) => document.getElementById(id);
 
@@ -95,7 +96,7 @@
       $("vfApprovedDate").textContent = fmtDate(app.decidedAt);
       show("approved");
     } else if (status === "rejected") {
-      $("vfRejectedId").textContent = shortId(app._id);
+       rejectedApplicationId = app._id;
       $("vfRejectedDate").textContent = fmtDate(app.decidedAt);
       $("vfRejectReason").textContent = app.rejectionReason ? '"' + app.rejectionReason + '"' : "No reason was given.";
       show("rejected");
@@ -120,10 +121,9 @@
     }
   }
 
-  $("vfResubmitBtn")?.addEventListener("click", () => {
-    show("form");
-    toast("Fix the document the admin flagged, then submit again", true);
-  });
+ $("vfResubmitBtn")?.addEventListener("click", () => {
+  show("form");
+});
 
   // ---------- file pickers ----------
   const files = {};

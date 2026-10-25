@@ -5,6 +5,7 @@ const jwt = require("jsonwebtoken");
 const config = require("../config/config");
 const applicationModel = require("../models/applications.model");
 const mongoose = require("mongoose");
+const farmerModel = require("../models/farmer.model")
 
 // admin login
 
@@ -172,12 +173,94 @@ async function decideFarmerApplication(req, res, status) {
     }
 }
 
-function approveFarmerApplication(req, res) {
-    return decideFarmerApplication(req, res, "approved");
-}
+async function applicationApproval(req,res){
 
-function rejectFarmerApplication(req, res) {
-    return decideFarmerApplication(req, res, "rejected");
+    
+    const {response,reason} = req.body;
+
+    if(!response){
+        return res.status(400).json({
+            success:false,
+            message:"Response for application is required"
+        });
+    }
+
+    const sellerId = req.params.sellerId;
+
+    const application = await applicationModel.findOne({
+        sellerId
+    });
+
+    if(!application){
+        return res.status(404).json({
+            success:false,
+            message:"Application not found"
+
+        })
+    }
+
+    if(response === "accepted"){
+        
+
+        application.status = "accepted";
+        await application.save();
+
+        if(application.status === "accepted"){
+            const user = await buyerModel.findOne({
+                _id:application.sellerId
+            },{verified:1,_id:1});
+
+            user.verified = true;
+            await user.save();
+
+            if(!user){
+                return res.status(404).json({
+                    success:false,
+                    message:"Something went wrong, User not found during approval"
+                });
+            }
+
+             const user_data = {
+                sellerId:application.sellerId,
+                fullName:application.fullName,
+                aadharNo:application.aadharNo,
+                farmOwnerShip:application.farmOwnerShip,
+                farmDocument:application.farmDocument,
+                farmerPhoto:application.farmerPhoto,
+                aadharCard:application.aadharCard,
+                verified:true
+
+            }
+
+            const farmer = await farmerModel.insertOne(user_data);
+
+            return res.status(201).json({
+                success:true,
+                message:"Application accepted Successfully"
+            })
+
+
+
+        }
+
+
+
+    }else{
+            
+            application.status = "rejected",
+            application.reason = reason;
+            await application.save();
+
+            return res.status(200).json({
+                success:true,
+                message:"Application rejected Successfully"
+            });
+
+        }
+
+    
+
+
 }
 
 
@@ -186,6 +269,6 @@ module.exports = {
     getApplication,
     listFarmerApplications,
     getFarmerApplication,
-    approveFarmerApplication,
-    rejectFarmerApplication
+    applicationApproval,
+    decideFarmerApplication
 };

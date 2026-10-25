@@ -5,7 +5,8 @@ const applicationSchema = new mongoose.Schema({
     // personal details
     sellerId:{
         type:mongoose.Schema.Types.ObjectId,
-        required:true
+        required:true,
+        unique:true
     },
     fullName:{
         type:String,
@@ -43,19 +44,6 @@ const applicationSchema = new mongoose.Schema({
         enum:["Owned","Leased","Shared"],
         required:true
     },
-        status: {
-        type: String,
-        enum: ["pending", "approved", "rejected"],
-        default: "pending"
-    },
-    decidedAt: {
-        type: Date,
-        default: null
-    },
-    rejectionReason: {
-        type: String,
-        default: ""
-    },
    // required documents
    aadharCard:{
     type:String,
@@ -73,9 +61,14 @@ const applicationSchema = new mongoose.Schema({
    farmerHousePhoto:{
     type:String,
     required:true
+   },
+   status:{
+    type:String,
+    enum:["pending","accepted","rejected"],
+    default:"pending"
    }
 
-}, { timestamps: true });
+});
 
 const applicationModel = mongoose.model("applications",applicationSchema);
 

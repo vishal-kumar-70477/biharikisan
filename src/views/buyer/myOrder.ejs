@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
 <title>My Orders | BIHARI KISAN — Buyer Dashboard</title>
 <meta name="description" content="Track your fresh farm produce orders and purchases on BIHARI KISAN." />
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css" rel="stylesheet"/>
 
 <link rel="stylesheet" href="/css/buyerCss/myOrder.css" />
 <%- include('../partials/clarity') %>
@@ -19,37 +20,34 @@
 
 <div class="bk-app">
 
+  <!-- ================= SIDEBAR (same as Buyer Dashboard) ================= -->
   <aside class="bk-sidebar" id="sidebar">
     <div class="bk-sidebar__brand">
-      <div class="bk-logo-mark" aria-hidden="true">
-        <svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" /> <path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" /> <path d="M5 21h14" /></svg>
-      </div>
-      <div class="bk-brand-text">
-        <span class="bk-brand-name">BIHARI <strong>KISAN</strong></span>
-        <span class="bk-brand-sub">Buyer Dashboard</span>
-      </div>
+      <div class="bk-brand-line"><span class="leaf">🌾</span> BIHARI KISAN</div>
+      <span class="bk-brand-sub">Buyer Dashboard</span>
     </div>
 
     <nav class="bk-sidebar__nav" aria-label="Primary">
-      <a href="/buyerDash" class="bk-nav-link"><svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /></svg><span>Dashboard</span></a>
-      <a href="/allproduct" class="bk-nav-link"><svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5" /> <path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244" /> <path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05" /></svg><span>Browse Crops</span></a>
-      <a href="#" class="bk-nav-link is-active" aria-current="page"><svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></svg><span>My Orders</span></a>
-      <a href="#" class="bk-nav-link"><svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg><span>Saved Sellers</span></a>
-      <a href="#" class="bk-nav-link"><svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg><span>Payments</span></a>
-      <a href="#" class="bk-nav-link"><svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" /> <path d="M15 18H9" /> <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" /> <circle cx="17" cy="18" r="2" /> <circle cx="7" cy="18" r="2" /></svg><span>Track Delivery</span></a>
-      <a href="#" class="bk-nav-link"><svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /> <path d="M12 17h.01" /></svg><span>Help &amp; Support</span></a>
-      <a href="#" class="bk-nav-link"><svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></svg><span>Settings</span></a>
+      <a href="/buyerDash" class="bk-nav-link"><i class="ri-apps-fill"></i><span>Dashboard</span></a>
+      <a href="/allproduct" class="bk-nav-link"><i class="ri-shopping-basket-fill"></i><span>Browse Crops</span></a>
+      <a href="/buyer/myOrder" class="bk-nav-link is-active" aria-current="page"><i class="ri-survey-fill"></i><span>My Orders</span></a>
+      <a href="#" class="bk-nav-link"><i class="ri-group-fill"></i><span>Saved Sellers</span></a>
+      <a href="#" class="bk-nav-link"><i class="ri-wallet-fill"></i><span>Payments</span></a>
+      <a href="#" class="bk-nav-link"><i class="ri-truck-fill"></i><span>Track Delivery</span></a>
+      <a href="#" class="bk-nav-link"><i class="ri-hand-heart-fill"></i><span>Help &amp; Support</span></a>
+      <a href="#" class="bk-nav-link"><i class="ri-user-settings-fill"></i><span>Settings</span></a>
     </nav>
 
-    <a href="/" class="bk-nav-link bk-nav-link--logout">
-      <svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></svg><span>Logout</span>
-    </a>
+    <div class="bk-sidebar__foot">
+      <a href="/" class="bk-nav-link bk-nav-link--logout"><i class="ri-logout-box-r-line"></i><span>Logout</span></a>
+    </div>
   </aside>
 
   <div class="bk-sidebar-overlay" id="sidebarOverlay" hidden></div>
 
   <div class="bk-app__content">
 
+    <!-- ================= TOPBAR (same as Buyer Dashboard) ================= -->
     <header class="bk-header">
       <div class="bk-header__inner">
 
@@ -59,27 +57,22 @@
 
         <div class="bk-header__search">
           <svg class="lucide-ico bk-header__search-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg>
-          <input type="search" id="globalSearch" placeholder="Search crops, farmers, villages..." aria-label="Search crops, farmers, villages" />
+          <input type="search" id="globalSearch" placeholder="Search crops, sellers..." aria-label="Search crops, sellers" />
         </div>
 
         <div class="bk-header__actions">
           <button class="bk-icon-btn" type="button" aria-label="Notifications">
-            <svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></svg>
+            <i class="ri-notification-3-fill"></i>
             <span class="bk-badge-dot" aria-hidden="true"></span>
           </button>
-          <button class="bk-icon-btn" type="button" aria-label="Cart">
-            <svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 11-1 9" /> <path d="m19 11-4-7" /> <path d="M2 11h20" /> <path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4" /> <path d="M4.5 15.5h15" /> <path d="m5 11 4-7" /> <path d="m9 11 1 9" /></svg>
-          </button>
-          <button class="bk-profile" type="button" aria-haspopup="true" aria-expanded="false">
-            <span class="bk-avatar">  <%= data.userName
-            .split(" ")
-            .map(name => name[0])
-            .join("")
-            .substring(0, 2)
-            .toUpperCase() %></span>
-            <span class="bk-profile-name"><%= data.userName %></span>
-            <svg class="lucide-ico bk-profile-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-          </button>
+          <div class="bk-profile">
+            <span class="bk-avatar"><%= data.userName
+              .split(" ")
+              .map(name => name[0])
+              .join("")
+              .substring(0, 2)
+              .toUpperCase() %></span>
+          </div>
         </div>
 
       </div>
