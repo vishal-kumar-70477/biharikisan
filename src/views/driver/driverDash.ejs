@@ -12,6 +12,7 @@
 </head>
 <body>
 <%- include('../partials/backButton') %>
+<%- include('../partials/mobileBottomNav', { role: 'driver', active: 'dashboard' }) %>
 <div class="shell">
   <aside class="sidebar" id="sidebar">
     <div class="brand-block">
@@ -51,7 +52,7 @@
 </div>
   </header>
 
-  <main class="main">
+  <main class="main" id="driverDashboard">
     <section class="hero">
       <div class="hero-left">
        <div class="hero-greet">Welcome back, <span id="userName"> <%= data.userName %> </span> 👋</div>
@@ -81,7 +82,7 @@
     </section>
 
     <section class="grid-2col">
-      <div class="card active-delivery">
+      <div class="card active-delivery" id="activeDelivery">
         <div class="section-head"><h2>Active Delivery</h2><span class="pill" style="background:#FFF3E0;color:var(--orange);padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:700;">In Progress</span></div>
         <div class="delivery-route">
           <div class="route-point"><span class="label">Pickup</span><span class="place">Ramesh Farms, Nalanda</span></div>
@@ -103,7 +104,7 @@
       </div>
 
       <div class="right-col">
-        <div class="card panel-card">
+        <div class="card panel-card" id="driverEarnings">
           <div class="section-head"><h2 style="font-size:15px;">Today's Earnings</h2></div>
           <div class="earn-row"><span>Base fare</span><b>₹820</b></div>
           <div class="earn-row"><span>Distance bonus</span><b>₹280</b></div>
@@ -118,7 +119,7 @@
       </div>
     </section>
 
-    <section class="card">
+    <section class="card" id="availableDeliveries">
       <div class="section-head" style="padding:20px 20px 0;"><h2>Available Delivery Requests</h2><a class="link" href="#">Refresh</a></div>
       <div class="job-list">
         <div class="job-card">

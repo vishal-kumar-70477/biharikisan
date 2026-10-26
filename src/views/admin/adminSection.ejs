@@ -29,6 +29,7 @@
 </head>
 <body class="adm-body" data-page="<%= key %>" data-section="<%= key %>">
 <%- include('../partials/backButton') %>
+<%- include('../partials/mobileBottomNav', { role: 'admin', active: ['overview', 'farmer', 'driver', 'buyers'].indexOf(key) >= 0 ? key : 'more' }) %>
 <div class="adm-app" id="admApp">
   <%- include('partials/sidebar', { active: key }) %>
 

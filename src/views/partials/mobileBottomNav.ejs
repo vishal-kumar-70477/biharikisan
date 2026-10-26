@@ -1,0 +1,100 @@
+<%
+  const navRole = typeof role !== 'undefined' ? role : '';
+  const activeTab = typeof active !== 'undefined' ? active : '';
+  const navItems = {
+    buyer: [
+      { key: 'dashboard', label: 'Home', icon: 'ri-home-5-line', href: '/buyerDash' },
+      { key: 'browse', label: 'Browse', icon: 'ri-store-2-line', href: '/allproduct' },
+      { key: 'orders', label: 'Orders', icon: 'ri-file-list-3-line', href: '/buyer/myOrder' },
+      { key: 'cart', label: 'Cart', icon: 'ri-shopping-cart-2-line', href: '/cart' }
+    ],
+    farmer: [
+      { key: 'dashboard', label: 'Home', icon: 'ri-home-5-line', href: '/farmerDash' },
+      { key: 'farm', label: 'My Farm', icon: 'ri-plant-line', href: '/farmer/allproduct' },
+      { key: 'sell', label: 'Sell Crop', icon: 'ri-add-circle-line', href: '/farmerProduct' },
+      { key: 'verification', label: 'Verify', icon: 'ri-shield-check-line', href: '/farmerVerification' }
+    ],
+    driver: [
+      { key: 'dashboard', label: 'Home', icon: 'ri-home-5-line', href: '#driverDashboard' },
+      { key: 'available', label: 'Available', icon: 'ri-search-line', href: '#availableDeliveries' },
+      { key: 'active', label: 'Active', icon: 'ri-truck-line', href: '#activeDelivery' },
+      { key: 'earnings', label: 'Earnings', icon: 'ri-wallet-3-line', href: '#driverEarnings' }
+    ],
+    admin: [
+      { key: 'overview', label: 'Home', icon: 'ri-dashboard-line', href: '/biharikisan/admin/dashboard' },
+      { key: 'farmer', label: 'Farmers', icon: 'ri-plant-line', href: '/biharikisan/admin/farmer-verification' },
+      { key: 'driver', label: 'Drivers', icon: 'ri-truck-line', href: '/biharikisan/admin/driver-verification' },
+      { key: 'buyers', label: 'Buyers', icon: 'ri-group-line', href: '/biharikisan/admin/buyers' },
+      { key: 'more', label: 'More', icon: 'ri-menu-line', href: '/biharikisan/admin/users' }
+    ]
+  };
+  const items = navItems[navRole] || [];
+%>
+<style>
+  .mobile-bottom-nav {
+    display: none;
+  }
+
+  @media (max-width: 860px) {
+    body {
+      padding-bottom: calc(72px + env(safe-area-inset-bottom));
+    }
+
+    .mobile-bottom-nav {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 9000;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+      border-top: 1px solid #e6e9e6;
+      background: rgb(255 255 255 / 96%);
+      box-shadow: 0 -4px 18px rgb(0 0 0 / 8%);
+      backdrop-filter: blur(14px);
+    }
+
+    .mobile-bottom-nav__item {
+      display: flex;
+      min-width: 0;
+      min-height: 52px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: 12px;
+      color: #69756e;
+      font: 500 11px/1.2 Inter, sans-serif;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mobile-bottom-nav__item i {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .mobile-bottom-nav__item.is-active {
+      color: #176b2c;
+      font-weight: 700;
+    }
+
+    .mobile-bottom-nav__item:focus-visible {
+      outline: 2px solid #176b2c;
+      outline-offset: -2px;
+    }
+  }
+</style>
+<% if (items.length) { %>
+  <nav class="mobile-bottom-nav" aria-label="Main navigation">
+    <% items.forEach(function (item) { %>
+      <a class="mobile-bottom-nav__item<%= item.key === activeTab ? ' is-active' : '' %>"
+         href="<%= item.href %>"
+         <%- item.key === activeTab ? 'aria-current="page"' : '' %>>
+        <i class="<%= item.icon %>" aria-hidden="true"></i>
+        <span><%= item.label %></span>
+      </a>
+    <% }) %>
+  </nav>
+<% } %>
