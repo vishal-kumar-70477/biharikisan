@@ -28,6 +28,7 @@
 <%- include('partials/head', { title: meta.title, css: ['adminManagement.css'] }) %>
 </head>
 <body class="adm-body" data-page="<%= key %>" data-section="<%= key %>">
+<%- include('../partials/backButton') %>
 <div class="adm-app" id="admApp">
   <%- include('partials/sidebar', { active: key }) %>
 

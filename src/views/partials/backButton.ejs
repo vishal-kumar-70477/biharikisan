@@ -1,0 +1,78 @@
+<style>
+  @import url("https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css");
+
+  .page-back-button {
+    position: static;
+    display: grid;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: #176b2c;
+    color: #fff;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+    cursor: pointer;
+    font-size: 30px;
+    line-height: 1;
+    margin-right: 10px;
+    transition: background-color 160ms ease, transform 160ms ease;
+  }
+
+  .page-back-button:hover {
+    background: #125523;
+    transform: translateY(-2px);
+  }
+
+  .page-back-button:focus-visible {
+    outline: 3px solid #f5a623;
+    outline-offset: 3px;
+  }
+
+  .page-back-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .page-back-search .search-bar {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+</style>
+<button class="page-back-button" id="pageBackButton" type="button" aria-label="Go back" title="Go back">
+  <i class="ri-arrow-left-circle-line" aria-hidden="true"></i>
+</button>
+<script>
+  (function () {
+    var backButton = document.getElementById("pageBackButton");
+    backButton.addEventListener("click", function () {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = "/";
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", function () {
+      var search = document.querySelector(
+        ".topbar .search-wrap, .topbar .search-bar, .bk-header__search, .bk-search, .adm-search"
+      );
+
+      if (search) {
+        if (search.classList.contains("search-bar") && search.parentNode.classList.contains("topbar-row2")) {
+          var searchGroup = document.createElement("div");
+          searchGroup.className = "page-back-search";
+          search.parentNode.insertBefore(searchGroup, search);
+          searchGroup.appendChild(backButton);
+          searchGroup.appendChild(search);
+        } else {
+          search.parentNode.insertBefore(backButton, search);
+        }
+      }
+    });
+  })();
+</script>
