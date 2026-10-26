@@ -1,21 +1,21 @@
 <%
   /* Pass `active` = one of the keys below. Change the hrefs here if your admin routes differ. */
   const navItems = [
-    { key: 'overview',      label: 'Dashboard overview',       icon: 'layout-dashboard', href: '/adminDash' },
+    { key: 'overview',      label: 'Dashboard overview',       icon: 'layout-dashboard', href: '/biharikisan/admin/dashboard' },
     { key: 'farmer',        label: 'Farmer verification',      icon: 'badge-check',      href: '/biharikisan/admin/farmer-verification', badge: 'farmer' },
-    { key: 'driver',        label: 'Driver verification',      icon: 'truck',            href: '/admin/driver-verification', badge: 'driver' },
-    { key: 'buyers',        label: 'Buyer management',         icon: 'shopping-bag',     href: '/admin/buyers' },
-    { key: 'users',         label: 'User management',          icon: 'users',            href: '/admin/users' },
-    { key: 'products',      label: 'Product management',       icon: 'package',          href: '/admin/products' },
-    { key: 'orders',        label: 'Order management',         icon: 'clipboard-list',   href: '/admin/orders' },
-    { key: 'deliveries',    label: 'Delivery management',      icon: 'map-pin',          href: '/admin/deliveries' },
-    { key: 'payments',      label: 'Payments & transactions',  icon: 'wallet',           href: '/admin/payments' },
-    { key: 'complaints',    label: 'Complaints & support',     icon: 'life-buoy',        href: '/admin/complaints' },
-    { key: 'notifications', label: 'Notifications',            icon: 'bell',             href: '/admin/notifications' },
-    { key: 'reports',       label: 'Reports & analytics',      icon: 'bar-chart-3',      href: '/admin/reports' },
-    { key: 'activity-logs', label: 'Activity logs',            icon: 'history',          href: '/admin/activity-logs' },
-    { key: 'settings',      label: 'Settings',                 icon: 'settings',         href: '/admin/settings' },
-    { key: 'profile',       label: 'Admin profile',            icon: 'user',             href: '/admin/profile' }
+    { key: 'driver',        label: 'Driver verification',      icon: 'truck',            href: '/biharikisan/admin/driver-verification', badge: 'driver' },
+    { key: 'buyers',        label: 'Buyer management',         icon: 'shopping-bag',     href: '/biharikisan/admin/buyers' },
+    { key: 'users',         label: 'User management',          icon: 'users',            href: '/biharikisan/admin/users' },
+    { key: 'products',      label: 'Product management',       icon: 'package',          href: '/biharikisan/admin/products' },
+    { key: 'orders',        label: 'Order management',         icon: 'clipboard-list',   href: '/biharikisan/admin/orders' },
+    { key: 'deliveries',    label: 'Delivery management',      icon: 'map-pin',          href: '/biharikisan/admin/deliveries' },
+    { key: 'payments',      label: 'Payments & transactions',  icon: 'wallet',           href: '/biharikisan/admin/payments' },
+    { key: 'complaints',    label: 'Complaints & support',     icon: 'life-buoy',        href: '/biharikisan/admin/complaints' },
+    { key: 'notifications', label: 'Notifications',            icon: 'bell',             href: '/biharikisan/admin/notifications' },
+    { key: 'reports',       label: 'Reports & analytics',      icon: 'bar-chart-3',      href: '/biharikisan/admin/reports' },
+    { key: 'activity-logs', label: 'Activity logs',            icon: 'history',          href: '/biharikisan/admin/activity-logs' },
+    { key: 'settings',      label: 'Settings',                 icon: 'settings',         href: '/biharikisan/admin/settings' },
+    { key: 'profile',       label: 'Admin profile',            icon: 'user',             href: '/biharikisan/admin/profile' }
   ];
   const current = (typeof active !== 'undefined') ? active : '';
 %>

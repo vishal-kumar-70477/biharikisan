@@ -98,3 +98,6 @@
     <% }) %>
   </nav>
 <% } %>
+<% if (navRole !== 'admin') { %>
+  <%- include('profileMenu', { role: navRole }) %>
+<% } %>

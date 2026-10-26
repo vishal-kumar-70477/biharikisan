@@ -41,6 +41,44 @@ app.get("/", (req, res) => {
     res.render("dashboard/dash");
 });
 
+app.get("/profile", async (req, res) => {
+    try {
+        const refreshToken = req.cookies.refreshToken;
+        if (!refreshToken) return res.redirect("/");
+
+        const decoded = jwt.verify(refreshToken, config.JWT_SECRET_KEY);
+        let account;
+        if (decoded.role === "admin") {
+            account = await adminModel.findById(decoded.id).select("fullName email role").lean();
+        } else {
+            account = await buyerModel.findById(decoded.id).select("fullName email mobileNo address role").lean();
+        }
+
+        if (!account || account.role !== decoded.role) return res.redirect("/");
+
+        const name = account.fullName || "User";
+        const address = account.address;
+        const addressText = address && typeof address === "object"
+            ? Object.values(address).filter(Boolean).join(", ")
+            : address;
+        return res.render("profile", {
+            profile: {
+                fullName: name,
+                initials: name.split(/\s+/).filter(Boolean).map(part => part[0]).join("").slice(0, 2).toUpperCase(),
+                email: account.email,
+                mobileNo: account.mobileNo,
+                address: addressText,
+                role: account.role
+            }
+        });
+    } catch (error) {
+        if (error.name !== "JsonWebTokenError" && error.name !== "TokenExpiredError") {
+            console.error("Could not load account profile:", error);
+        }
+        return res.redirect("/");
+    }
+});
+
 
 
 app.use("/biharikisan/seller",sellerRouter);

@@ -238,42 +238,35 @@ async function login(req, res) {
 // logout
 async function logout(req, res) {
     const refreshToken = req.cookies.refreshToken;
-    if (!refreshToken) {
-        return res.status(404).json({
-            success: false,
-            message: "Token not found"
-        })
-    }
-    const decoded = jwt.verify(refreshToken, config.JWT_SECRET_KEY);
+    res.clearCookie("refreshToken", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict"
+    });
 
-    if (!decoded) {
-        return res.status(404).json({
-            success: false,
-            message: "Token is invalid"
-        })
-    }
-
-    const refreshTokenHash = crypto.createHash("sha256").update(refreshToken).digest("hex")
-
-    const session = await sessionModel.findOne({
-        refreshTokenHash,
-        revoked: false
-    })
-
-    if (!session) {
-        return res.status(404).json({
-            success: false,
-            message: "Session not found"
-        })
+    if (refreshToken) {
+        try {
+            jwt.verify(refreshToken, config.JWT_SECRET_KEY);
+            const refreshTokenHash = crypto.createHash("sha256").update(refreshToken).digest("hex");
+            await sessionModel.updateOne(
+                { refreshTokenHash, revoked: false },
+                { $set: { revoked: true } }
+            );
+        } catch (error) {
+            if (error.name !== "JsonWebTokenError" && error.name !== "TokenExpiredError") {
+                console.error("Could not revoke logout session:", error);
+                return res.status(500).json({
+                    success: false,
+                    message: "Could not complete logout"
+                });
+            }
+        }
     }
 
-    session.revoked = true;
-    res.clearCookie("refreshToken");
-    await session.save();
-    res.status(200).json({
+    return res.status(200).json({
         success: true,
         message: "Logout successfully"
-    })
+    });
 }
 
 

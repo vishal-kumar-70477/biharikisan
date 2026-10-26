@@ -1,0 +1,158 @@
+<style>
+  @import url("https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css");
+
+  .account-menu-host {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .account-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 9500;
+    display: grid;
+    min-width: 180px;
+    gap: 4px;
+    padding: 8px;
+    border: 1px solid #e5e9e6;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 10px 28px rgb(0 0 0 / 16%);
+  }
+
+  .account-menu[hidden] {
+    display: none;
+  }
+
+  .account-menu a,
+  .account-menu button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #26352a;
+    font: 500 14px/1.3 Inter, sans-serif;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .account-menu a:hover,
+  .account-menu button:hover {
+    background: #edf6ef;
+  }
+
+  .account-menu button {
+    color: #b42318;
+  }
+
+  .account-menu a:focus-visible,
+  .account-menu button:focus-visible {
+    outline: 2px solid #176b2c;
+    outline-offset: -2px;
+  }
+</style>
+<script>
+  (function () {
+    async function logout(button) {
+      button.setAttribute("aria-busy", "true");
+      try {
+        var response = await fetch("/biharikisan/auth/logout", {
+          method: "GET",
+          credentials: "include",
+          headers: { Accept: "application/json" }
+        });
+        var result = await response.json();
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Logout failed");
+        }
+        window.location.href = "/";
+      } catch (error) {
+        button.removeAttribute("aria-busy");
+        window.alert(error.message || "Logout failed. Please try again.");
+      }
+    }
+
+    function initAccountMenus() {
+      document.querySelectorAll(".profile-btn, .bk-profile").forEach(function (host) {
+        if (host.dataset.accountMenuReady === "true") return;
+        host.dataset.accountMenuReady = "true";
+        host.classList.add("account-menu-host");
+        host.setAttribute("role", "button");
+        host.setAttribute("tabindex", "0");
+        host.setAttribute("aria-haspopup", "true");
+        host.setAttribute("aria-expanded", "false");
+
+        var menu = document.createElement("div");
+        menu.className = "account-menu";
+        menu.hidden = true;
+        menu.setAttribute("role", "menu");
+
+        var profileLink = document.createElement("a");
+        profileLink.href = "/profile";
+        profileLink.setAttribute("role", "menuitem");
+        profileLink.innerHTML = '<i class="ri-user-line" aria-hidden="true"></i><span>See profile</span>';
+
+        var logoutButton = document.createElement("button");
+        logoutButton.type = "button";
+        logoutButton.setAttribute("role", "menuitem");
+        logoutButton.innerHTML = '<i class="ri-logout-box-r-line" aria-hidden="true"></i><span>Logout</span>';
+        logoutButton.addEventListener("click", function (event) {
+          event.stopPropagation();
+          logout(logoutButton);
+        });
+
+        menu.appendChild(profileLink);
+        menu.appendChild(logoutButton);
+        host.appendChild(menu);
+
+        function toggleMenu() {
+          var willOpen = menu.hidden;
+          document.querySelectorAll(".account-menu").forEach(function (otherMenu) {
+            otherMenu.hidden = true;
+            otherMenu.parentElement.setAttribute("aria-expanded", "false");
+          });
+          menu.hidden = !willOpen;
+          host.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        }
+
+        host.addEventListener("click", function (event) {
+          if (event.target.closest(".account-menu")) return;
+          toggleMenu();
+        });
+        host.addEventListener("keydown", function (event) {
+          if (event.target !== host && event.key !== "Escape") return;
+          if (event.key === "Enter" || event.key === " " || event.key === "Escape") {
+            event.preventDefault();
+            toggleMenu();
+          }
+        });
+        document.addEventListener("click", function (event) {
+          if (!host.contains(event.target)) {
+            menu.hidden = true;
+            host.setAttribute("aria-expanded", "false");
+          }
+        });
+      });
+    }
+
+    document.addEventListener("click", function (event) {
+      var logoutLink = event.target.closest("#logoutBtn, .logout-item, .sidebar-foot a[href='/']");
+      if (!logoutLink) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      logout(logoutLink);
+    }, true);
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initAccountMenus);
+    } else {
+      initAccountMenus();
+    }
+  })();
+</script>
