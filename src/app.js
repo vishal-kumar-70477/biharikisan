@@ -17,6 +17,14 @@ const sellerRouter = require("./routes/farmerFeatures.routes");
 
 const app = express();
 
+const formatAddress = (address) => {
+    if (!address || typeof address !== "object") return "Address not provided";
+    const parts = [address.village, address.district, address.state].filter(
+        (part) => typeof part === "string" && part.trim()
+    );
+    return parts.join(", ") || "Address not provided";
+};
+
 app.set("view engine","ejs");
 app.set("views", path.join(__dirname, "views"));
 
@@ -104,7 +112,7 @@ app.get("/farmerProduct", async (req, res) => {
 
         const data = {
             userName: user.fullName,
-             address: user.address.village + "," + user.address.state
+            address: formatAddress(user.address)
         };
 
         res.render("farmer/farmerProduct", { data });
@@ -232,7 +240,7 @@ app.get("/farmerDash", async (req, res) => {
 
         const data = {
             userName: user.fullName,
-            address: user.address.village + "," + user.address.state
+            address: formatAddress(user.address)
         };
 
         res.render("farmer/farmerDash", { data});
@@ -527,7 +535,7 @@ app.get("/farmer/allproduct", async (req, res) => {
 
         const data = {
             userName: user.fullName,
-             address: user.address.village + "," + user.address.state
+            address: formatAddress(user.address)
         };
 
         res.render("farmer/allProduct", { data });
@@ -561,7 +569,7 @@ app.get("/farmerVerification", async (req, res) => {
         userName: user.fullName,
         email: user.email,
         mobileNo: user.mobileNo,
-        address: user.address.village + "," + user.address.state
+        address: formatAddress(user.address)
         };
 
         res.render("farmer/farmerVerification", { data });

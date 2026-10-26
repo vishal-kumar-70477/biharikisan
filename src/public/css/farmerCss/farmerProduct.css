@@ -333,3 +333,38 @@
 .pu-confirm-cancel { background: #fff; color: var(--pu-ink); }
 .pu-confirm-delete { background: var(--pu-danger); color: #fff; border-color: var(--pu-danger); }   /* was #111 */
 .pu-confirm-delete:disabled { opacity: 0.65; cursor: not-allowed; }
+
+@media (max-width: 860px){
+  .pu-wrap,
+  .pu-page-head,
+  .pu-layout,
+  .pu-upload-card,
+  .pu-list-head,
+  .pu-grid{ width:100%; min-width:0; }
+  .pu-layout{ grid-template-columns:minmax(0, 1fr); }
+  .pu-upload-card{ position:static; top:auto; max-height:none; overflow:visible; }
+  .pu-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px){
+  .pu-wrap{ padding-top:2px; }
+  .pu-page-head{ align-items:flex-start; flex-direction:column; gap:10px; }
+  .pu-page-head h1{ font-size:22px; }
+  .pu-page-head p{ font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
+  .pu-header-stat{ align-self:flex-start; }
+  .pu-layout{ gap:18px; margin-top:8px; }
+  .pu-upload-card{ padding:16px; }
+  .pu-dropzone{ padding:22px 12px; }
+  .pu-list-head{ align-items:center; }
+  .pu-grid{ grid-template-columns:minmax(0, 1fr); gap:12px; }
+  .pu-modal-overlay{ align-items:flex-end; padding:10px; }
+  .pu-modal{
+    width:100%;
+    max-width:none;
+    max-height:calc(100dvh - 20px);
+    overflow-y:auto;
+    padding:18px;
+  }
+  .pu-form-actions{ flex-direction:column; }
+  .pu-form-actions > button{ width:100%; }
+}
