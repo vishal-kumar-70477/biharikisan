@@ -12,12 +12,15 @@ const sendEmail = require("../services/email.service")
 const { log } = require("console")
 const { ref } = require("process")
 const { decode } = require("punycode")
+const pendingResModel = require("../models/pendingRegistration.model")
 
 
 // register
 async function register(req, res) {
     const { fullName, email, mobileNo, address, role, password } = req.body;
+    
 
+    let otp,otpHtml;
 
     const isBuyerExist = await buyerModle.findOne({
         $or: [{ fullName }, { mobileNo }, { email }]
@@ -29,10 +32,42 @@ async function register(req, res) {
             message: "User already exist"
         })
     }
-
     const hashPassword = await bcrypt.hash(password, 10);
 
-    const buyer = await buyerModel.create({
+    const ispendingRes = await pendingResModel.findOne({
+        email
+    });
+
+    if(ispendingRes){
+        const buyer = await pendingResModel.updateOne(
+            {email},
+            {$set:{
+        fullName,
+        email,
+        mobileNo,
+        address,
+        role,
+        password: hashPassword,
+        verified: (role == "seller" || role == "driver") ? "pending" : undefined,
+       }});
+
+      otp = String(generateOtp());
+      otpHtml = generateOtpHtml(otp)
+      const otpHash = await crypto.createHash("sha256").update(otp).digest("hex")
+      const otpDoc = await otpModel.updateOne({email},
+        {$set:{
+        email,
+        userID: buyer._id,
+        otpHash
+      }});
+
+       
+
+
+
+    }else{
+
+        const buyer = await pendingResModel.create({
         fullName,
         email,
         mobileNo,
@@ -41,16 +76,27 @@ async function register(req, res) {
         password: hashPassword,
         verified: (role == "seller" || role == "driver") ? "pending" : undefined,
 
-    });
+      });
 
-    const otp = String(generateOtp());
-    const otpHtml = generateOtpHtml(otp)
-    const otpHash = await crypto.createHash("sha256").update(otp).digest("hex")
-    const otpDoc = await otpModel.create({
+        otp = String(generateOtp());
+        otpHtml = generateOtpHtml(otp)
+        const otpHash = await crypto.createHash("sha256").update(otp).digest("hex")
+        const otpDoc = await otpModel.create({
         email,
         userID: buyer._id,
         otpHash
-    })
+      })
+
+
+
+    }
+    
+    const buyer = await pendingResModel.findOne({
+        email
+    });
+    
+    
+    const otpDoc = await otpModel({email});
 
     try {
          await sendEmail({
@@ -77,11 +123,7 @@ async function register(req, res) {
     })
 
 
-
-
-
 }
-
 
 // otp verification
 async function otpVerification(req, res) {
@@ -102,12 +144,30 @@ async function otpVerification(req, res) {
 
     }
 
-    const user = await buyerModel.findByIdAndUpdate(otpDoc.userID, {
-        isEmailVerified: true
-    });
+    try{
 
+        const pendingRes = await pendingResModel.findOne({
+            email
+        });
+        
 
-    await otpModel.deleteMany({
+        const user = await buyerModel.create({
+        fullName:pendingRes.fullName,
+        email:pendingRes.email,
+        mobileNo:pendingRes.mobileNo,
+        address:pendingRes.address,
+        role:pendingRes.role,
+        password: pendingRes.password,
+        verified: (pendingRes.role == "seller" || pendingRes.role == "driver") ? "pending" : undefined,
+        isEmailVerified:true
+
+        });
+
+        await pendingResModel.deleteOne({
+            email
+        });
+
+            await otpModel.deleteMany({
         email
     })
 
@@ -144,13 +204,26 @@ async function otpVerification(req, res) {
 
     return res.status(201).json({
         success: true,
-        message: "Email verified successfully",
+        message: "Account Created Successfully",
 
 
     })
 
-}
+        
 
+    }catch(error){
+        console.log("Error in registration: ",error);
+        await pendingResModel.deleteOne({
+            email
+        });
+        return res.status(500).json({
+            success:false,
+            message:"Internal Server Error"
+        })
+    }
+
+
+}
 
 // login
 async function login(req, res) {
