@@ -624,6 +624,7 @@ input{ font-family:inherit; }
   color:var(--white);
   margin:0;
 }
+.visual__caption{ padding:14px 24px 20px; }
 
 /* floating pastel cards */
 .floaters{ position:absolute; inset:0; pointer-events:none; }
