@@ -1,4 +1,5 @@
 const applicationModel = require("../models/applications.model");
+const orderModel = require("../models/order.model");
 const buyerModel = require("../models/buyer.model");
 const uploadFile = require("../services/stroge.service");
 const {getApplication} = require("../controllers/admin.controller");
@@ -104,6 +105,8 @@ return res.status(201).json({
 });
 
 }
+
+//get seller application
 async function getSellerApplicationStatus(req, res) {
     const application = await applicationModel
         .findOne({ sellerId: req.user.id })
@@ -130,4 +133,77 @@ async function getSellerApplicationStatus(req, res) {
     });
 }
  
-module.exports = { sellerApplication, getSellerApplicationStatus };
+// get my orders
+async function getMyOrders(req,res){
+    const decoded = req.user;
+
+    try{
+        const orders = await orderModel.find({
+            sellerId:decoded.id
+        })
+
+        if(!orders){
+            return res.status(404).json({
+
+                success:"false",
+                message:"No order available"
+
+            })
+        }
+
+        return res.status(200).json({
+            success:true,
+            message:"Order Fetched Successfully",
+            orders
+        })
+    }catch(error){
+
+        console.log("My order error: ",error);
+
+        return res.status(500).json({
+            success:false,
+            message:"Internal server error"
+        })
+    }
+}
+
+// update order status
+async function updateOrderStatus(req,res){
+    const decoded = req.user;
+
+    try{
+
+        const {orderId,status} = req.body
+
+
+    const order = await orderModel.findOne({
+        _id:orderId
+    },{orderStatus:1});
+
+    if(!order){
+        return res.status(404).json({
+            success:false,
+            message:"Order not found"
+        });
+    }
+
+    order.orderStatus = status
+    await order.save();
+
+    return res.status(200).json({
+        success:true,
+        message:"Order Status Updated Successfully",
+        status:order.orderStatus
+    })
+    
+    }catch(error){
+        console.log("Update Order Status Error: ",error);
+
+        return res.status(500).json({
+            success:false,
+            message:"Internal Server error"
+        })
+    }
+}
+
+module.exports = { sellerApplication, getSellerApplicationStatus, getMyOrders,updateOrderStatus};

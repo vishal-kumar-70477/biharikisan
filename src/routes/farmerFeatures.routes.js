@@ -17,5 +17,10 @@ sellerRouter.post("/application",validateToken,upload.fields([
   {name:"farmerHousePhoto",maxCount:1}
 ]),sellerController.sellerApplication);
 
+sellerRouter.get("/orders",validateToken,sellerController.getMyOrders);
+
+sellerRouter.post("/updateOrderStatus",validateToken,sellerController.updateOrderStatus);
+
+
 
 module.exports = sellerRouter;
