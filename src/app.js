@@ -17,6 +17,17 @@ const sellerRouter = require("./routes/farmerFeatures.routes");
 
 const app = express();
 
+
+// Health Check API
+app.get("/health", (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "BihariKisan server is running",
+        status: "OK",
+        timestamp: new Date().toISOString()
+    });
+});
+
 const formatAddress = (address) => {
     if (!address || typeof address !== "object") return "Address not provided";
     const parts = [address.village, address.district, address.state].filter(
