@@ -32,6 +32,11 @@ const driverApplicationSchema = new mongoose.Schema(
       required:true
     },
 
+    landMark:{
+        type:String,
+        required:true
+    },
+
     // Driving Licence
     drivingLicense: {
       licenseNumber: {
