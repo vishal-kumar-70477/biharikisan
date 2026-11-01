@@ -44,8 +44,7 @@ const buyerSchema = new mongoose.Schema({
 
 const buyerModel = new mongoose.model("buyer",buyerSchema);
 
-console.log("Model name:",buyerModel.modelName);
-console.log("Collection name:",buyerModel.collection.name);
+
 
 
 module.exports = buyerModel;

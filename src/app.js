@@ -15,6 +15,11 @@ const buyerFeaturesRouter = require('./routes/buyerFeatures.routes')
 // seller routes
 const sellerRouter = require("./routes/farmerFeatures.routes");
 
+// driver routes
+const driverRouter = require("./routes/driverFeatures.routes");
+
+
+
 const app = express();
 
 
@@ -44,6 +49,12 @@ app.use(express.urlencoded({extended:true}));
 app.use(express.json());
 app.use(cookieParser());
 app.use("/biharikisan/auth",buyerAuthRouter)
+
+
+// driver features routes
+app.use("/biharikisan/driver",driverRouter);
+
+
 // seller feature routes
 app.use("/biharikisan/seller",productsRouter)
 app.use("/biharikisan/buyer",buyerFeaturesRouter)
