@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIHARI KISAN — My Orders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Existing design system (sidebar, topbar, cards, stat cards) -->
+<link rel="stylesheet" href="/css/farmerCss/farmerDash.css">
+<!-- Orders page only (all classes prefixed with orders-) -->
+<link rel="stylesheet" href="/css/farmerCss/farmerOrders.css">
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
+<%- include('../partials/clarity') %>
+</head>
+<body>
+<%- include('../partials/backButton') %>
+<%- include('../partials/mobileBottomNav', { role: 'farmer', active: 'orders' }) %>
+<div class="shell">
+
+  <%- include('../partials/farmerSidebar', { active: 'orders' }) %>
+
+  <header class="topbar">
+    <button class="hamburger" id="hamburgerBtn"><i data-lucide="menu"></i></button>
+    <div class="search-wrap"><i data-lucide="search"></i><input type="text" placeholder="Search crops, schemes, tips..."></div>
+    <div class="top-actions">
+      <div class="weather-chip"><span>☀️</span><span>32°C   <%= data.address %></span></div>
+      <button class="icon-btn"><i data-lucide="bell"></i><span class="dot"></span></button>
+      <div class="profile-btn">
+        <div class="avatar">
+          <%= data.userName
+              .split(" ")
+              .map(name => name[0])
+              .join("")
+              .substring(0, 2)
+              .toUpperCase() %>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main orders-main">
+
+    <!-- ===================== PAGE HEADING ===================== -->
+    <section class="orders-head">
+      <h1>My Orders</h1>
+      <p>Manage and process orders received from buyers.</p>
+    </section>
+
+    <!-- ===================== SUMMARY CARDS (reuse dashboard stat cards) ===================== -->
+    <section class="stats-row" aria-label="Order summary">
+      <div class="stat-card">
+        <div class="stat-icon"><i data-lucide="clipboard-list"></i></div>
+        <div class="stat-value" id="ordersTotalCount">0</div>
+        <div class="stat-label">Total Orders</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orders-icon-warn"><i data-lucide="clock"></i></div>
+        <div class="stat-value" id="ordersPendingCount">0</div>
+        <div class="stat-label">Pending Orders</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orders-icon-info"><i data-lucide="loader"></i></div>
+        <div class="stat-value" id="ordersProcessingCount">0</div>
+        <div class="stat-label">Processing Orders</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i data-lucide="circle-check"></i></div>
+        <div class="stat-value" id="ordersCompletedCount">0</div>
+        <div class="stat-label">Completed Orders</div>
+      </div>
+    </section>
+
+    <!-- ===================== SEARCH + FILTERS ===================== -->
+    <section class="card orders-toolbar" aria-label="Search and filter orders">
+      <div class="orders-search">
+        <i data-lucide="search"></i>
+        <input type="search" id="ordersSearch" placeholder="Search by crop, buyer or order ID..." aria-label="Search orders" autocomplete="off">
+      </div>
+      <div class="orders-filters" id="ordersFilters" role="tablist" aria-label="Filter orders by status">
+        <button type="button" class="orders-chip is-active" data-filter="all" role="tab" aria-selected="true">All Orders <span class="orders-chip-count" data-chip-count="all">0</span></button>
+        <button type="button" class="orders-chip" data-filter="pending" role="tab" aria-selected="false">Pending <span class="orders-chip-count" data-chip-count="pending">0</span></button>
+        <button type="button" class="orders-chip" data-filter="processing" role="tab" aria-selected="false">Processing <span class="orders-chip-count" data-chip-count="processing">0</span></button>
+        <button type="button" class="orders-chip" data-filter="out" role="tab" aria-selected="false">Out for Delivery <span class="orders-chip-count" data-chip-count="out">0</span></button>
+        <button type="button" class="orders-chip" data-filter="delivered" role="tab" aria-selected="false">Delivered <span class="orders-chip-count" data-chip-count="delivered">0</span></button>
+      </div>
+    </section>
+
+    <!-- ===================== ORDER CARDS (rendered by farmerOrders.js) ===================== -->
+    <section class="orders-list" id="ordersList" aria-live="polite">
+      <div class="orders-loading">Loading orders...</div>
+    </section>
+
+    <div class="orders-empty" id="ordersEmpty" hidden>
+      <div class="orders-empty-icon"><i data-lucide="package-search"></i></div>
+      <h3>No orders found</h3>
+      <p>Try a different filter or search term.</p>
+    </div>
+
+  </main>
+</div>
+
+<div class="orders-toast" id="ordersToast" role="status" aria-live="polite" hidden></div>
+
+<script src="/js/farmerJs/farmerOrders.js"></script>
+</body>
+</html>

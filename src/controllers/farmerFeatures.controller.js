@@ -174,11 +174,20 @@ async function updateOrderStatus(req,res){
     try{
 
         const {orderId,status} = req.body
+        if (!orderId || typeof status !== "string") {
+         return res.status(400).json({
+        success: false,
+        message: "Order ID and status are required"
+         });
+        }
+
 
 
     const order = await orderModel.findOne({
-        _id:orderId
-    },{orderStatus:1});
+    _id: orderId,
+    sellerId: decoded.id
+     });
+    
 
     if(!order){
         return res.status(404).json({
@@ -186,7 +195,19 @@ async function updateOrderStatus(req,res){
             message:"Order not found"
         });
     }
-
+    const nextStatus = {
+    pending: "processing",
+    confirmed: "processing",
+    processing: "shipped",
+    shipped: "delivered"
+    };
+    
+if (nextStatus[order.orderStatus] !== status) {
+    return res.status(409).json({
+        success: false,
+        message: "Invalid order status transition"
+    });
+}
     order.orderStatus = status
     await order.save();
 
