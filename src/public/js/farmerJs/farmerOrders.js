@@ -250,14 +250,27 @@ function trackerHtml(order) {
   );
 }
 
-function orderCardHtml(order) {
-  var finished = order.cancelled || order.stage >= MAX_STAGE;
-var btnIcon = order.cancelled ? 'circle-x' : BUTTON_ICONS[order.stage];
-var statusLabel = order.cancelled ? 'Cancelled' : STATUS_LABELS[order.stage];
-var statusClass = order.cancelled ? 'is-pending' : STATUS_CLASSES[order.stage];
-var buttonLabel = order.cancelled ? 'Cancelled' : BUTTON_LABELS[order.stage];
 
-  return (
+function orderCardHtml(order) {
+
+    // Calculate total order amount
+    var total = (
+        order.totalAmount !== undefined &&
+        order.totalAmount !== null &&
+        order.totalAmount !== '' &&
+        Number.isFinite(Number(order.totalAmount))
+    )
+        ? Number(order.totalAmount)
+        : Number(order.weightKg || 0) * Number(order.pricePerKg || 0);
+
+    var finished = order.cancelled || order.stage >= MAX_STAGE;
+    var btnIcon = order.cancelled ? 'circle-x' : BUTTON_ICONS[order.stage];
+    var statusLabel = order.cancelled ? 'Cancelled' : STATUS_LABELS[order.stage];
+    var statusClass = order.cancelled ? 'is-pending' : STATUS_CLASSES[order.stage];
+    var buttonLabel = order.cancelled ? 'Cancelled' : BUTTON_LABELS[order.stage];
+
+    return (
+
     '<article class="card orders-card" data-order-id="' + escapeHtml(order.id) + '">' +
       '<div class="orders-card-main">' +
 
