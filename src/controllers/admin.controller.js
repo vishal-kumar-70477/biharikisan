@@ -5,7 +5,9 @@ const jwt = require("jsonwebtoken");
 const config = require("../config/config");
 const applicationModel = require("../models/applications.model");
 const mongoose = require("mongoose");
-const farmerModel = require("../models/farmer.model")
+const farmerModel = require("../models/farmer.model");
+const driverApplicationModel = require("../models/driverApplication.model");
+const driverModel = require("../models/driver.model");
 
 // admin login
 
@@ -59,9 +61,7 @@ async function adminLogin(req, res) {
         maxAge: 7 * 24 * 60 * 60 * 1000
     });
 
-    if (req.accepts("html")) {
-        return res.redirect("/biharikisan/admin/dashboard");
-    }
+
 
     return res.status(200).json({
         success: true,
@@ -69,10 +69,26 @@ async function adminLogin(req, res) {
     });
 }
 
-async function getApplication(req,res){
-    const applications = await applicationModel.find({});
 
-    return applications
+
+// get driver application
+async function getDriverApplication(req,res){
+    const applications = await driverApplicationModel.find({});
+
+    if(!applications){
+        return res.status(404).json({
+            success:false,
+            message:"Applications not found"
+
+        })
+    }
+
+    return res.status(200).json({
+        success:true,
+        message:"Application fetched successfully",
+        applications
+    })
+    
 }
 
 async function listFarmerApplications(req, res) {
@@ -173,6 +189,7 @@ async function decideFarmerApplication(req, res, status) {
     }
 }
 
+// approve farmer application
 async function applicationApproval(req,res){
 
     
@@ -263,12 +280,113 @@ async function applicationApproval(req,res){
 
 }
 
+// approve driver application
+async function driverApplicationApproval(req,res){
+
+    
+    const {response,reason} = req.body;
+
+    if(!response){
+        return res.status(400).json({
+            success:false,
+            message:"Response for application is required"
+        });
+    }
+
+    const driverId = req.params.driverId;
+
+    const application = await driverApplicationModel.find({
+        driverId
+    });
+
+    if(!application){
+        return res.status(404).json({
+            success:false,
+            message:"Application not found"
+
+        })
+    }
+
+    if(response === "accepted"){
+        
+
+        application.status = "accepted";
+        await application.save();
+
+        if(application.status === "accepted"){
+            const user = await buyerModel.findOne({
+                _id:application.driverId
+            },{verified:1,_id:1});
+
+            user.verified = true;
+            await user.save();
+
+            if(!user){
+                return res.status(404).json({
+                    success:false,
+                    message:"Something went wrong, User not found during approval"
+                });
+            }
+
+             const user_data = {
+                driverId:application.driverId,
+                fullName:application.fullName,
+                mobileNo:application.mobileNo,
+                email:application.email,
+                address:application.address,
+                landMark:application.landMark,
+                drivingLicense:{
+                    licenseNumber:application.drivingLicense.licenseNumber,
+                    licenseImage:application.drivingLicense.licenseImage
+                },
+                vehicleType:application.vehicleType,
+                documents:{
+                    aadhaarImage:application.documents.aadhaarImage,
+                    driverImage:application.documents.driverImage
+                },
+                status:application.status
+
+
+            }
+
+            const driver = await driverModel.insertOne(user_data);
+
+            return res.status(201).json({
+                success:true,
+                message:"Application accepted Successfully"
+            })
+
+
+
+        }
+
+
+
+    }else{
+            
+            application.status = "rejected",
+            application.reason = reason;
+            await application.save();
+
+            return res.status(200).json({
+                success:true,
+                message:"Application rejected Successfully"
+            });
+
+        }
+
+    
+
+
+}
+
 
 module.exports = {
     adminLogin,
-    getApplication,
     listFarmerApplications,
     getFarmerApplication,
     applicationApproval,
-    decideFarmerApplication
+    decideFarmerApplication,
+    getDriverApplication,
+    driverApplicationApproval
 };

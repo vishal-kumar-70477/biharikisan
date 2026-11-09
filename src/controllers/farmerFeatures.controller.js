@@ -3,7 +3,8 @@ const orderModel = require("../models/order.model");
 const buyerModel = require("../models/buyer.model");
 const uploadFile = require("../services/stroge.service");
 const {getApplication} = require("../controllers/admin.controller");
-const {getIO} = require("../sockets/socket")
+const {getIO} = require("../sockets/socket");
+const driverApplicationModel = require("../models/driverApplication.model");
 
 // seller application
 async function sellerApplication(req,res){
@@ -227,4 +228,11 @@ if (nextStatus[order.orderStatus] !== status) {
     }
 }
 
+// show available drivers
+// async function showDrivers(req,res){
+//     const decoded = req.user;
+//     const orderId = req.params.orderId;
+
+   
+// }
 module.exports = { sellerApplication, getSellerApplicationStatus, getMyOrders,updateOrderStatus};

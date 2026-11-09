@@ -74,7 +74,7 @@ const driverApplicationSchema = new mongoose.Schema(
       default: "pending"
     },
 
-    rejectionReason: {
+    reason: {
       type: String,
       default: null
     }

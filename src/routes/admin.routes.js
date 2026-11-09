@@ -66,5 +66,7 @@ adminRouter.get("/buyers",              requireAdmin, page("admin/buyerManagemen
 adminRouter.get("/applications", requireAdmin, adminController.listFarmerApplications);
 adminRouter.get("/applications/:id", requireAdmin, adminController.getFarmerApplication);
 adminRouter.post("/application/approval/:sellerId",validateAdmin,adminController.applicationApproval);
+adminRouter.get("/applications/driver",validateAdmin,adminController.getDriverApplication);
+
 
 module.exports = adminRouter;
