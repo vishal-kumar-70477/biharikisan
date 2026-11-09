@@ -32,6 +32,11 @@ const driverApplicationSchema = new mongoose.Schema(
       required:true
     },
 
+    landMark:{
+        type:String,
+        required:true
+    },
+
     // Driving Licence
     drivingLicense: {
       licenseNumber: {
@@ -69,7 +74,7 @@ const driverApplicationSchema = new mongoose.Schema(
       default: "pending"
     },
 
-    rejectionReason: {
+    reason: {
       type: String,
       default: null
     }

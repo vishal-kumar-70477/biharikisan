@@ -16,20 +16,20 @@ async function driverApplication(req,res){
 
         if(isApplicationExist){
             return res.status(409).json({
-                success:true,
+                success:false,
                 message:"Application already sumbitted"
             })
         }
 
         const userId = decoded.id;
-        const {fullName,email,mobileNo,address,licenseNumber,vehicleType} = req.body;
+        const {fullName,email,mobileNo,address,landMark,licenseNumber,vehicleType} = req.body;
 
-        if(!fullName || !email || !mobileNo || !address || !licenseNumber || !vehicleType){
+        if(!fullName || !email || !mobileNo || !address || !landMark || !licenseNumber || !vehicleType){
 
             return res.status(400).json({
                 success:false,
                 message:"Please fill required field"
-            })
+            });
 
         }
 
@@ -77,6 +77,7 @@ async function driverApplication(req,res){
             mobileNo,
             email,
             address,
+            landMark,
             drivingLicense,
             vehicleType,
             documents

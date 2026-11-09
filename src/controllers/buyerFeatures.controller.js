@@ -142,7 +142,7 @@ async function placeOrder(req, res) {
 
     const buyer = await buyerModel.findById(decoded.id);
 
-    const { quantity, paymentMethod } = req.body;
+    const { quantity, paymentMethod, landMark} = req.body;
     const buyerId = decoded.id;
     const sellerId = product.sellerId;
     const priceAtOrder = product.productPrice;
@@ -182,6 +182,7 @@ async function placeOrder(req, res) {
         sellerName,
         productDesc,
         sellerAddress,
+        landMark,
         productImageUri,
         quantity,
         priceAtOrder,
