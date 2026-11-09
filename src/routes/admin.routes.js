@@ -65,8 +65,13 @@ adminRouter.get("/buyers",              requireAdmin, page("admin/buyerManagemen
 // ---------- Farmer verification API ----------
 adminRouter.get("/applications", requireAdmin, adminController.listFarmerApplications);
 adminRouter.get("/applications/:id", requireAdmin, adminController.getFarmerApplication);
-adminRouter.post("/application/approval/:sellerId",validateAdmin,adminController.applicationApproval);
-adminRouter.get("/applications/driver",validateAdmin,adminController.getDriverApplication);
 
+// ---------- Driver verification API ----------
+adminRouter.get("/driver-applications", requireAdmin, adminController.listDriverApplications);
+adminRouter.get("/driver-applications/:id", requireAdmin, adminController.getDriverApplication);
+adminRouter.patch("/driver-applications/:id/approve", requireAdmin, (req, res) => adminController.decideDriverApplication(req, res, "accepted"));
+adminRouter.patch("/driver-applications/:id/reject", requireAdmin, (req, res) => adminController.decideDriverApplication(req, res, "rejected"));
+
+adminRouter.post("/application/approval/:sellerId", validateAdmin, adminController.applicationApproval);
 
 module.exports = adminRouter;

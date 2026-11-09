@@ -71,24 +71,96 @@ async function adminLogin(req, res) {
 
 
 
-// get driver application
-async function getDriverApplication(req,res){
-    const applications = await driverApplicationModel.find({});
+async function listDriverApplications(req, res) {
+    try {
+        const applications = await driverApplicationModel
+            .find({})
+            .sort({ createdAt: -1 })
+            .select("_id fullName email mobileNo address vehicleType status createdAt updatedAt rejectionReason drivingLicense documents")
+            .lean();
 
-    if(!applications){
-        return res.status(404).json({
-            success:false,
-            message:"Applications not found"
+        return res.status(200).json({ success: true, applications });
+    } catch (error) {
+        console.error("Could not load driver applications:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Could not load driver applications"
+        });
+    }
+}
 
-        })
+async function getDriverApplication(req, res) {
+    const { id } = req.params;
+    if (!mongoose.isObjectIdOrHexString(id)) {
+        return res.status(400).json({ success: false, message: "Invalid application ID" });
     }
 
-    return res.status(200).json({
-        success:true,
-        message:"Application fetched successfully",
-        applications
-    })
-    
+    try {
+        const application = await driverApplicationModel.findById(id).lean();
+        if (!application) {
+            return res.status(404).json({ success: false, message: "Driver application not found" });
+        }
+
+        return res.status(200).json({ success: true, application });
+    } catch (error) {
+        console.error("Could not load driver application:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Could not load driver application"
+        });
+    }
+}
+
+async function decideDriverApplication(req, res, status) {
+    const { id } = req.params;
+    if (!mongoose.isObjectIdOrHexString(id)) {
+        return res.status(400).json({ success: false, message: "Invalid application ID" });
+    }
+
+    const submittedReason = status === "rejected" && req.body && typeof req.body.reason === "string"
+        ? req.body.reason.trim()
+        : "";
+    if (status === "rejected" && submittedReason.length < 5) {
+        return res.status(400).json({
+            success: false,
+            message: "Rejection reason must be at least 5 characters"
+        });
+    }
+    if (submittedReason.length > 500) {
+        return res.status(400).json({ success: false, message: "Rejection reason must be 500 characters or fewer" });
+    }
+
+    try {
+        const application = await driverApplicationModel.findOneAndUpdate(
+            { _id: id, $or: [{ status: "pending" }, { status: { $exists: false } }] },
+            {
+                $set: {
+                    status,
+                    rejectionReason: status === "rejected" ? submittedReason : null
+                }
+            },
+            { new: true, runValidators: true }
+        );
+
+        if (!application) {
+            const existing = await driverApplicationModel.findById(id).select("status");
+            if (!existing) {
+                return res.status(404).json({ success: false, message: "Driver application not found" });
+            }
+            return res.status(409).json({
+                success: false,
+                message: "This application has already been reviewed"
+            });
+        }
+
+        return res.status(200).json({ success: true, application });
+    } catch (error) {
+        console.error("Could not update driver application:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Could not update driver application"
+        });
+    }
 }
 
 async function listFarmerApplications(req, res) {
@@ -387,6 +459,8 @@ module.exports = {
     getFarmerApplication,
     applicationApproval,
     decideFarmerApplication,
+    listDriverApplications,
     getDriverApplication,
+    decideDriverApplication,
     driverApplicationApproval
 };
