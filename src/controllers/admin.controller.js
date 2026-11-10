@@ -61,7 +61,9 @@ async function adminLogin(req, res) {
         maxAge: 7 * 24 * 60 * 60 * 1000
     });
 
-
+    if (req.accepts("html")) {
+        return res.redirect("/biharikisan/admin/dashboard");
+    }
 
     return res.status(200).json({
         success: true,
