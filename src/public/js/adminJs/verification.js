@@ -18,7 +18,7 @@
   var h = UI.h, icon = UI.icon;
   var $ = function (id) { return document.getElementById(id); };
 
-  var STATUS_LABEL = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' };
+  var STATUS_LABEL = { pending: 'Pending', approved: 'Approved', accepted: 'Approved', rejected: 'Rejected' };
   var NON_DOC_KEYS = ['_id', 'id', 'sellerId', 'driverId', '__v', 'email', 'profileImage'];
 
   function formatAddress(a) {
@@ -33,6 +33,7 @@
   function normalize(raw) {
     raw = raw || {};
     var status = String(raw.status || 'pending').toLowerCase();
+    if (status === 'accepted') status = 'approved';
     if (!STATUS_LABEL[status]) status = 'pending';
     return {
       id: String(raw._id || raw.id || raw.applicationId || ''),

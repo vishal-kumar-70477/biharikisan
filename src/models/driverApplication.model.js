@@ -70,7 +70,7 @@ const driverApplicationSchema = new mongoose.Schema(
     // Verification
     status: {
       type: String,
-      enum: ["pending", "accepted", "rejected"],
+      enum: ["pending", "approved", "rejected"],
       default: "pending"
     },
 

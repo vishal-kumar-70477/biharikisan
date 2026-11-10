@@ -10,8 +10,8 @@ async function driverApplication(req,res){
     try{
         
         const isApplicationExist = await driverApplicationModel.findOne({
-            userId:decoded.id,
-            status:"pending" || "accepted"
+            userId: decoded.id,
+            status: { $in: ["pending", "approved", "accepted"] }
         });
 
         if(isApplicationExist){

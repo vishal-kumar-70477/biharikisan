@@ -21,7 +21,7 @@ async function sellerApplication(req,res){
         sellerId:decoded.id
     },{sellerId:1,status:1});
 
-    if(isApplicationExist && (isApplicationExist.status === "pending" || isApplicationExist.status === "accepted")){
+    if(isApplicationExist && (isApplicationExist.status === "pending" || isApplicationExist.status === "approved")){
         return res.status(409).json({
             success:false,
             message:"Application already Sumbitted"

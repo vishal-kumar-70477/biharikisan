@@ -231,7 +231,7 @@ async function decideFarmerApplication(req, res, status) {
                 $set: {
                     status,
                     decidedAt: new Date(),
-                    rejectionReason: submittedReason
+                    rejectionReason: status === "rejected" ? submittedReason : null
                 }
             },
             { new: true, runValidators: true }
@@ -250,7 +250,7 @@ async function decideFarmerApplication(req, res, status) {
 
         await buyerModel.updateOne(
             { _id: application.sellerId },
-            { $set: { verified: status } }
+            { $set: { verified: status === "approved" } }
         );
 
         return res.status(200).json({ success: true, application });
@@ -290,13 +290,13 @@ async function applicationApproval(req,res){
         })
     }
 
-    if(response === "accepted"){
+    if(response === "accepted" || response === "approved"){
         
 
-        application.status = "accepted";
+        application.status = "approved";
         await application.save();
 
-        if(application.status === "accepted"){
+        if(application.status === "approved"){
             const user = await buyerModel.findOne({
                 _id:application.sellerId
             },{verified:1,_id:1});
@@ -381,13 +381,13 @@ async function driverApplicationApproval(req,res){
         })
     }
 
-    if(response === "accepted"){
+    if(response === "accepted" || response === "approved"){
         
 
-        application.status = "accepted";
+        application.status = "approved";
         await application.save();
 
-        if(application.status === "accepted"){
+        if(application.status === "approved"){
             const user = await buyerModel.findOne({
                 _id:application.driverId
             },{verified:1,_id:1});
