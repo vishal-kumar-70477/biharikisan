@@ -4,7 +4,10 @@ const http = require("http");
 const {initializeSocket} = require("./src/sockets/socket");
 const server = http.createServer(app);
 
-connectDb();
+connectDb().catch(() => {
+    console.log("Database connection will be retried on request");
+});
+
 const io = initializeSocket(server);
 
 server.listen(3000,()=>{

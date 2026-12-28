@@ -34,6 +34,23 @@ app.use(express.static(path.join(__dirname, "../../frontend/public")));
 app.use(express.urlencoded({extended:true}));
 app.use(express.json());
 app.use(cookieParser());
+
+
+async function ensureDatabase(req, res, next) {
+    try {
+        await connectDb();
+    } catch (error) {
+        return res.status(503).json({
+            success: false,
+            message: "Database connection failed"
+        });
+    }
+
+    next();
+}
+
+app.use("/biharikisan", ensureDatabase);
+
 app.use("/biharikisan/auth",buyerAuthRouter)
 
 
@@ -51,6 +68,15 @@ app.use("/biharikisan/admin",adminRouter);
 
 app.use("/biharikisan/seller", sellerRouter);
 app.use("/biharikisan/admin", require("../../frontend/routes/adminPages.routes"));
-app.use("/", require("../../frontend/routes/pages.routes"));
+
+app.use("/", (req, res, next) => {
+    if (!req.cookies.refreshToken ||
+        ["/", "/dash/register", "/payment",
+         "/dash/register/farmerDash"].includes(req.path)) {
+        return next();
+    }
+
+    return ensureDatabase(req, res, next);
+}, require("../../frontend/routes/pages.routes"));
 
 module.exports = app;
