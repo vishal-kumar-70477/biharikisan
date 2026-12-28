@@ -7,7 +7,7 @@
      app.use('/api/buyer', buyerRoutes)  ->  router.post('/register', register); router.post('/verify-otp', otpVerification);
   ============================================= */
   // The page and API are served by the same Express app.
-  var API_BASE_URL = '';
+  var API_BASE_URL = 'https://biharikisan.vercel.app';
   var ENDPOINTS = {
     register: '/biharikisan/auth/register',
     verifyOtp: '/biharikisan/auth/otp-verification'
