@@ -1,6 +1,6 @@
 const dotenv = require("dotenv")
 
-dotenv.config({ path: require("path").resolve(__dirname, "../../../.env") });
+dotenv.config();
 
 if(!process.env.MONGO_URI){
     throw console.error("mongodb connection url is not define");

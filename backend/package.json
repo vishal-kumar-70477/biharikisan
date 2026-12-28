@@ -1,16 +1,4 @@
 {
-  "name": "backend",
-  "version": "1.0.0",
-  "description": "",
-  "main": "playground-1.mongodb.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
     "@getbrevo/brevo": "^6.5.0",
     "@imagekit/nodejs": "^7.15.0",
