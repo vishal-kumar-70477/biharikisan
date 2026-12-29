@@ -1,33 +1,37 @@
+const fs = require("fs");
+const path = require("path");
 const dotenv = require("dotenv")
 
-dotenv.config();
+const rootEnvPath = path.resolve(__dirname, "../../../.env");
+const backendEnvPath = path.resolve(__dirname, "../../.env");
+dotenv.config({ path: fs.existsSync(rootEnvPath) ? rootEnvPath : backendEnvPath });
 
 if(!process.env.MONGO_URI){
-    throw console.error("mongodb connection url is not define");
+    throw new Error("mongodb connection url is not defined");
     
 }
 else if(!process.env.JWT_SECRET_KEY){
-    throw console.error("jwt secret key is not defined")
+    throw new Error("jwt secret key is not defined")
 
 }
 else if(!process.env.GOOGLE_CLIENT_ID){
-    throw console.error("google client id is not defined")
+    throw new Error("google client id is not defined")
 }
 else if(!process.env.GOOGLE_CLIENT_SECRET){
-    throw console.error("google client secret is not defined")
+    throw new Error("google client secret is not defined")
 
 }
 else if(!process.env.GOOGLE_REFRESH_TOKEN){
-    throw console.error("google refresh token is not defined")
+    throw new Error("google refresh token is not defined")
 }
 else if(!process.env.SENDER){
-    throw console.error("google user is not defined")
+    throw new Error("google user is not defined")
 }
 else if(!process.env.IMAGEKIT_PRIVATE_KEY){
-    throw console.error("image kit private key is required")
+    throw new Error("image kit private key is required")
 }
 else if(!process.env.EMAIL_API_KEY){
-    throw console.error("Email api key is not defined")
+    throw new Error("Email api key is not defined")
 }
 
 const config = {
