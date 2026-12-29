@@ -13,20 +13,24 @@
   --vf-primary: var(--primary, #1B5E20);
   --vf-accent: var(--secondary, #2E7D32);
   --vf-tint: #E8F5E9;
-  --vf-ink: #1B2420;
-  --vf-muted: #6B7280;
+  --vf-ink: var(--text, #263238);
+  --vf-muted: var(--text-mute, #5F6B6A);
   --vf-border: #E3E8E3;
-  --vf-warn: #B7791F;
+  --vf-warn: #9A6700;
   --vf-warn-tint: #FFF4E0;
   --vf-ok: #2F7A4A;
   --vf-ok-tint: #E6F4EA;
-  --vf-err: #C0433F;
+  --vf-err: #B3261E;
   --vf-err-tint: #FBEAEA;
 }
 
 .main [hidden] { display: none !important; }
 
 .vf-intro { margin: 4px 0 18px; font-size: 14px; color: var(--vf-muted); }
+ .section-head h2,
+ .vf-status-text,
+ .vf-field label,
+ .vf-title{ text-align:start; }
 
 .vf-box { padding: 24px; margin-bottom: 20px; }
 

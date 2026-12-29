@@ -4,84 +4,48 @@ function safeCreateIcons(){
     }
   }
   safeCreateIcons();
-  document.getElementById('hamburgerBtn').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+  const hamburgerBtn = document.getElementById('hamburgerBtn');
+  const sidebar = document.getElementById('sidebar');
+  hamburgerBtn?.addEventListener('click', () => {
+    if (!sidebar) return;
+    const open = sidebar.classList.toggle('open');
+    hamburgerBtn.setAttribute('aria-expanded', String(open));
+  });
 
 const logoutBtn = document.getElementById("logoutBtn");
 
 logoutBtn.addEventListener("click", async (e) => {
     e.preventDefault();
 
-    console.log("Logout button clicked");
-
+    if (logoutBtn.hasAttribute('aria-busy')) return;
+    const label = logoutBtn.querySelector('.label');
+    const original = label?.textContent;
+    logoutBtn.setAttribute('aria-busy', 'true');
+    if (label) label.textContent = 'Signing out...';
     try {
-        const response = await fetch("/biharikisan/auth/logout", {
-            method: "get",
-            credentials: "include"
-        });
-
-        console.log("Status:", response.status);
-        console.log("URL:", response.url);
-
-        const text = await response.text();
-
-        console.log("Backend response:", text);
-
-        if (!text) {
-            throw new Error("Backend ne empty response diya");
-        }
-
-        const data = JSON.parse(text);
-
-        if (data.success) {
-            window.location.href = "/";
-        } else {
-            alert(data.message);
-        }
-
+        const response = await fetch('/biharikisan/auth/logout', { credentials: 'include' });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || 'Please try again.');
+        window.location.href = '/';
     } catch (error) {
-        console.error("LOGOUT ERROR:", error);
-        alert("Logout failed: " + error.message);
+        logoutBtn.removeAttribute('aria-busy');
+        if (label) label.textContent = original;
+        alert('Could not sign out. ' + error.message);
     }
 });
 
 async function loadTotalProducts() {
+    const count = document.getElementById('totalProductCount');
+    if (!count) return;
+    count.textContent = 'Loading...';
     try {
-        const response = await fetch(
-            "/biharikisan/seller/count-Products",
-            {
-                method: "GET",
-                credentials: "include"
-            }
-        );
-
+        const response = await fetch('/biharikisan/seller/count-Products', { credentials:'include' });
         const result = await response.json();
-
-        console.log("TOTAL PRODUCT RESPONSE:", result);
-
-        const countElement =
-            document.getElementById("totalProductCount");
-
-        if (!countElement) {
-            console.log("totalProductCount element not found");
-            return;
-        }
-
-        if (result.success) {
-            countElement.textContent = result.totalProducts;
-        } else {
-            countElement.textContent = "0";
-            console.log("Count error:", result.message);
-        }
-
-    } catch (error) {
-        console.error("Total product count error:", error);
-
-        const countElement =
-            document.getElementById("totalProductCount");
-
-        if (countElement) {
-            countElement.textContent = "0";
-        }
+        if (!response.ok || !result.success || result.totalProducts == null) throw new Error('Count unavailable');
+        count.textContent = result.totalProducts;
+    } catch {
+        count.innerHTML = 'Unavailable <button class="dashboard-retry" type="button">Retry count</button>';
+        count.querySelector('button').onclick = loadTotalProducts;
     }
 }
 
@@ -96,12 +60,12 @@ loadTotalProducts();
 function escapeHTMLDash(str) {
     const d = document.createElement("div");
     d.textContent = str == null ? "" : String(str);
-    return d.innerHTML;
+    return d.innerHTML.replaceAll('"', '&quot;');
 }
 
 function formatPriceDash(v) {
     const n = Number(v);
-    if (Number.isNaN(n)) return v;
+    if (v == null || v === '' || !Number.isFinite(n)) return 'Price unavailable';
     return `₹${n.toLocaleString("en-IN")}`;
 }
 
@@ -110,12 +74,12 @@ function topProductCardHTML(p) {
     return `
       <div class="product-mini-card">
         <div class="product-mini-img">
-          ${img ? `<img src="${img}" alt="${escapeHTMLDash(p.productDesc || "Product")}" loading="lazy">` : ""}
+          ${img ? `<img src="${escapeHTMLDash(img)}" alt="${escapeHTMLDash(p.productDesc || "Product")}" loading="lazy">` : "No photo"}
         </div>
         <div class="product-mini-body">
           <div class="product-mini-desc">${escapeHTMLDash(p.productDesc || "Untitled product")}</div>
           <div class="product-mini-meta">
-            <span class="product-mini-qty">${escapeHTMLDash(p.productQuantity)} kg</span>
+            <span class="product-mini-qty">${p.productQuantity == null ? "Quantity unavailable" : escapeHTMLDash(p.productQuantity) + " kg"}</span>
             <span class="product-mini-price">${formatPriceDash(p.productPrice)}</span>
           </div>
         </div>
@@ -140,18 +104,8 @@ async function loadTopProducts() {
 
         const result = await response.json();
 
-        if (!response.ok || !result.success) {
-            grid.innerHTML = `
-              <div class="top-products-empty">
-                <i data-lucide="alert-triangle"></i>
-                <div>Couldn't load products right now.</div>
-              </div>
-            `;
-            safeCreateIcons();
-            return;
-        }
-
-        const products = Array.isArray(result.data) ? result.data : [];
+        if (!response.ok || !result.success || !Array.isArray(result.data)) throw new Error('Products unavailable');
+        const products = result.data;
 
         if (products.length === 0) {
             grid.innerHTML = `
@@ -170,14 +124,8 @@ async function loadTopProducts() {
         safeCreateIcons();
 
     } catch (error) {
-        console.error("Top products load error:", error);
-        grid.innerHTML = `
-          <div class="top-products-empty">
-            <i data-lucide="alert-triangle"></i>
-            <div>Network error — couldn't load products.</div>
-          </div>
-        `;
-        safeCreateIcons();
+        grid.innerHTML = '<div class="top-products-empty dashboard-error">Could not load products. <button type="button" class="dashboard-retry">Retry</button></div>';
+        grid.querySelector('button').onclick = loadTopProducts;
     }
 }
 

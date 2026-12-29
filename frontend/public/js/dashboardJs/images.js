@@ -1,0 +1,14 @@
+// Handle cached failures as well as lazy and dynamically inserted photos.
+(() => {
+  const selector = '.listing-emoji img, .product-mini-img img';
+  function fallback(image) {
+    if (!image.matches?.(selector)) return;
+    const message = document.createElement('span');
+    message.textContent = 'No photo';
+    image.replaceWith(message);
+  }
+  document.addEventListener('error', event => fallback(event.target), true);
+  document.querySelectorAll(selector).forEach(image => {
+    if (image.complete && !image.naturalWidth) fallback(image);
+  });
+})();

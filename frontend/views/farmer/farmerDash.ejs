@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="/css/farmerCss/farmerDash.css">
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
 <%- include('../partials/clarity') %>
+<link rel="stylesheet" href="/css/dashboardCss/shared.css">
+<script defer src="/js/dashboardJs/images.js"></script>
 </head>
 <body>
 <%- include('../partials/backButton') %>
@@ -18,11 +20,10 @@
   <%- include('../partials/farmerSidebar', { active: 'dashboard' }) %>
 
   <header class="topbar">
-    <button class="hamburger" id="hamburgerBtn"><i data-lucide="menu"></i></button>
-    <div class="search-wrap"><i data-lucide="search"></i><input type="text" placeholder="Search crops, schemes, tips..."></div>
+    <button class="hamburger" id="hamburgerBtn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><i data-lucide="menu"></i></button>
+    <div class="search-wrap"><i data-lucide="search"></i><input type="text" aria-label="Search crops, schemes, tips" placeholder="Search crops, schemes, tips..."></div>
     <div class="top-actions">
-      <div class="weather-chip"><span>☀️</span><span>32°C   <%= data.address %></span></div>
-      <button class="icon-btn"><i data-lucide="bell"></i><span class="dot"></span></button>
+      <button class="icon-btn" type="button" aria-label="Notifications"><i data-lucide="bell"></i><span class="dot" aria-hidden="true"></span></button>
       <div class="profile-btn">
         <div class="avatar">
           <%= data.userName
@@ -39,17 +40,14 @@
   <main class="main">
     <section class="hero">
       <div class="hero-left">
-        <div class="hero-greet">Welcome back, <span id="userName"> <%= data.userName %> </span> 👋</div>
-        <div class="hero-sub">Good Morning · <%= data.address %> · 3.2 acres registered</div>
+        <h1 class="hero-greet">Welcome back, <bdi id="userName"><%= data.userName %></bdi></h1>
+        <div class="hero-sub"><%= data.address %></div>
         <div class="hero-tags">
-          <div class="hero-tag"><i data-lucide="cloud-sun"></i> 32°C · Good day for irrigation</div>
-          <div class="hero-tag"><i data-lucide="sprout"></i> Wheat crop in Grain Filling stage</div>
-          <div class="hero-tag"><i data-lucide="landmark"></i> 1 new scheme you're eligible for</div>
           <a class="hero-tag" href="/farmerVerification" style="text-decoration:none;color:inherit;"><i data-lucide="badge-check"></i> Get your farm verified</a>
         </div>
       </div>
       <div class="hero-right">
-        <svg class="hero-illustration" viewBox="0 0 240 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg class="hero-illustration" aria-hidden="true" viewBox="0 0 240 220" fill="none" xmlns="http://www.w3.org/2000/svg">
           <ellipse cx="120" cy="200" rx="100" ry="12" fill="rgba(0,0,0,0.08)"/>
           <path d="M120 190 L120 90" stroke="#C8E6C9" stroke-width="6" stroke-linecap="round"/>
           <path d="M120 100 C90 90 70 60 80 30 C105 40 120 65 120 100 Z" fill="#A5D6A7"/>
@@ -61,44 +59,22 @@
       </div>
     </section>
 
-    <section class="stats-row">
-      <div class="stat-card"><div class="stat-icon"><i data-lucide="layout-grid"></i></div><div class="stat-value">3.2 acres</div><div class="stat-label">Total Land</div></div>
-      <div class="stat-card"><div class="stat-icon"><i data-lucide="sprout"></i></div><div class="stat-value" id="totalProductCount">0</div><div class="stat-label">Total Product</div></div>
-      <div class="stat-card"><div class="stat-icon"><i data-lucide="calendar-clock"></i></div><div class="stat-value">18 days</div><div class="stat-label">Next Harvest</div></div>
-      <div class="stat-card"><div class="stat-icon"><i data-lucide="landmark"></i></div><div class="stat-value">₹6,000</div><div class="stat-label">Scheme Benefits Claimed</div></div>
-    </section>
+    <p class="dashboard-note" role="status">Listed products <strong id="totalProductCount">Loading...</strong></p>
 
     <!-- ===================== TOP PRODUCTS (live) ===================== -->
-    <section class="card" style="padding:20px;">
+    <section class="dashboard-section">
       <div class="section-head">
-        <h2>Top Products</h2>
+        <h2>Latest products</h2>
         <a class="link" href="/farmer/allproduct">View all</a>
       </div>
-      <div class="top-products-grid" id="topProductsGrid">
+      <div class="top-products-grid" id="topProductsGrid" aria-live="polite">
         <div class="top-products-loading">Loading your products...</div>
       </div>
     </section>
 
-    <!-- ===================== ACTIVE DELIVERY ===================== -->
-    <section class="card" style="padding:20px;">
-      <div class="section-head">
-        <h2>Active Delivery</h2>
-        <a class="link" href="#">Delivery Tracking</a>
-      </div>
-      <!--
-        NOTE: no delivery backend/model exists yet, so this is a static
-        placeholder card. Swap this block for a real fetch once the
-        Delivery Tracking API is ready.
-      -->
-      <div class="delivery-card">
-        <div class="delivery-avatar">SY</div>
-        <div class="delivery-info">
-          <div class="delivery-title">Wheat 200kg — on the way</div>
-          <div class="delivery-sub">Driver: Suresh Yadav · ETA 25 min</div>
-        </div>
-        <a class="delivery-track-btn" href="#">Track</a>
-      </div>
-      <div class="delivery-note">Sample data — live delivery tracking coming soon.</div>
+    <section class="dashboard-section">
+      <div class="section-head"><h2>Deliveries</h2></div>
+      <p class="dashboard-note">Live delivery tracking is not available yet.</p>
     </section>
 
     <!-- ===================== QUICK ACCESS ===================== -->

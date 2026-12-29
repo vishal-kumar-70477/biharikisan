@@ -7,12 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/dashboardCss/dash.css">
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
-<link
-  href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css"
-  rel="stylesheet"
-/>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
 <%- include('../partials/clarity') %>
+<link rel="stylesheet" href="/css/dashboardCss/shared.css">
 </head>
 <body>
 
@@ -39,33 +36,33 @@
 
       <a class="top-right-item lang-item" href="?lang=hi"
          aria-label="Switch language, currently English" title="Switch language">
-        <i class="ri-global-line"></i>
+        <i data-lucide="globe" aria-hidden="true"></i>
         <span class="label">EN</span>
       </a>
 
       <!-- href kept as fallback; JS opens the role chooser modal on click -->
       <a class="top-right-item login-item" href="/dash/register" id="loginBtn"
          aria-label="Login or view your account" title="Login">
-        <i class="ri-login-circle-line"></i>
+        <i data-lucide="log-in" aria-hidden="true"></i>
         <span class="label" id="loginLabel">Login</span>
       </a>
 
       <a class="top-right-item orders-item" href="/dash/orders"
          aria-label="Track your orders" title="Orders">
-        <i class="ri-truck-line"></i>
+        <i data-lucide="truck" aria-hidden="true"></i>
         <span class="label">Orders</span>
       </a>
 
       <a class="top-right-item cart-item" href="/dash/cart"
          aria-label="View cart, 0 items" title="Cart" id="cartLink">
-        <i class="ri-shopping-bag-4-fill"></i>
+        <i data-lucide="shopping-bag" aria-hidden="true"></i>
         <span class="label">Cart</span>
         <span class="count" id="cartCount">0</span>
       </a>
 
       <button class="hamburger-btn" id="hamburgerBtn"
               aria-label="Open menu" aria-expanded="false" aria-controls="mobileDrawer" title="Menu">
-        <i class="ri-menu-line"></i>
+        <i data-lucide="menu" aria-hidden="true"></i>
       </button>
 
     </div>
@@ -80,20 +77,20 @@
         <option>Grains</option>
       </select>
       <input type="text" placeholder="Search crops, tools, sellers..." aria-label="Search products">
-      <button aria-label="Search" title="Search"><i class="ri-search-line"></i></button>
+      <button aria-label="Search" title="Search"><i data-lucide="search" aria-hidden="true"></i></button>
     </div>
   </div>
 </header>
 
 <nav class="catnav" aria-label="Product categories">
-  <a class="cat-link active" data-cat="vegetables">Vegetables</a>
-  <a class="cat-link" data-cat="fruits">Fruits</a>
-  <a class="cat-link" data-cat="grains">Grains &amp; Pulses</a>
-  <a class="cat-link" data-cat="tools">Farming Tools</a>
-  <a class="cat-link" data-cat="prices">Market Prices</a>
-  <a class="cat-link" data-cat="weather">Weather</a>
-  <a class="cat-link" data-cat="schemes">Govt. Schemes</a>
-  <a class="cat-link" data-cat="help">Help</a>
+  <button type="button" class="cat-link active" aria-pressed="true" data-cat="vegetables">Vegetables</button>
+  <button type="button" class="cat-link" aria-pressed="false" data-cat="fruits">Fruits</button>
+  <button type="button" class="cat-link" aria-pressed="false" data-cat="grains">Grains &amp; Pulses</button>
+  <button type="button" class="cat-link" aria-pressed="false" data-cat="tools">Farming Tools</button>
+  <button type="button" class="cat-link" aria-pressed="false" data-cat="prices">Market Prices</button>
+  <button type="button" class="cat-link" aria-pressed="false" data-cat="weather">Weather</button>
+  <button type="button" class="cat-link" aria-pressed="false" data-cat="schemes">Govt. Schemes</button>
+  <button type="button" class="cat-link" aria-pressed="false" data-cat="help">Help</button>
   <a class="cat-link highlight" data-cat="sell" href="/dash/register">Sell on Bihari Kisan</a>
 </nav>
 
@@ -102,23 +99,20 @@
 <aside class="mobile-drawer" id="mobileDrawer" aria-hidden="true" aria-label="Main menu">
   <div class="drawer-header">
     <span>Menu</span>
-    <button id="closeDrawer" aria-label="Close menu" title="Close menu"><i class="ri-close-line"></i></button>
+    <button id="closeDrawer" aria-label="Close menu" title="Close menu"><i data-lucide="x" aria-hidden="true"></i></button>
   </div>
-  <a class="drawer-item" href="/dash/orders"><i class="ri-truck-line"></i> My Orders</a>
-  <a class="drawer-item" href="/dash/register"><i class="ri-user-line"></i> My Account</a>
-  <a class="drawer-item" href="/dash/addresses"><i class="ri-map-pin-line"></i> Saved Addresses</a>
-  <a class="drawer-item" href="/dash/help"><i class="ri-customer-service-2-line"></i> Help &amp; Support</a>
-  <a class="drawer-item" href="/dash/about"><i class="ri-information-line"></i> About Bihari Kisan</a>
-  <a class="drawer-item" href="?lang=hi"><i class="ri-translate-2"></i> हिन्दी / English</a>
+  <a class="drawer-item" href="/dash/orders"><i data-lucide="truck" aria-hidden="true"></i> My Orders</a>
+  <a class="drawer-item" href="/dash/register"><i data-lucide="user" aria-hidden="true"></i> My Account</a>
+  <a class="drawer-item" href="/dash/addresses"><i data-lucide="map-pin" aria-hidden="true"></i> Saved Addresses</a>
+  <a class="drawer-item" href="/dash/help"><i data-lucide="headset" aria-hidden="true"></i> Help &amp; Support</a>
+  <a class="drawer-item" href="/dash/about"><i data-lucide="info" aria-hidden="true"></i> About Bihari Kisan</a>
+  <a class="drawer-item" href="?lang=hi"><i data-lucide="languages" aria-hidden="true"></i> हिन्दी / English</a>
 </aside>
 
 <section class="hero">
-  <button class="hero-nav-btn left" aria-label="Previous">
-    <i class="ri-arrow-left-double-fill"></i>
-  </button>
   <div class="hero-text">
     <div class="hero-eyebrow">Sell your harvest</div>
-    <div class="hero-headline">Zero commission<br>this week</div>
+    <h1 class="hero-headline">Zero commission<br>this week</h1>
     <div class="hero-links">
       <span>Top mandis</span>
       <span>Trusted buyers</span>
@@ -132,37 +126,34 @@
     <img src="/photos/headerImg.avif" 
     alt="Farmer harvesting crops in a green field">
   </div>
-  <button class="hero-nav-btn right" aria-label="Next">
-    <i class="ri-arrow-right-double-fill"></i>
-  </button>
 </section>
 
 <section class="grid-wrap">
   <div class="cat-card">
-    <h3>Fresh from the farm | Vegetables, grains &amp; pulses</h3>
+    <h2>Vegetables, grains &amp; pulses</h2>
     <div class="cat-sub">
       <a class="cat-item" >
-        <img src="/photos/tomato.avif" alt="Tomatoes">
+        <img loading="lazy" decoding="async" src="/photos/tomato.avif" alt="Tomatoes">
         <span>Tomato</span>
       </a>
       <a class="cat-item" >
-        <img src="/photos/potato.avif" alt="Potatoes">
+        <img loading="lazy" decoding="async" src="/photos/potato.avif" alt="Potatoes">
         <span>Potato</span>
       </a>
       <a class="cat-item" >
-        <img src="/photos/onion.avif" alt="Onions">
+        <img loading="lazy" decoding="async" src="/photos/onion.avif" alt="Onions">
         <span>Onion</span>
       </a>
       <a class="cat-item" >
-        <img src="/photos/rice.avif" alt="Rice">
+        <img loading="lazy" decoding="async" src="/photos/rice.avif" alt="Rice">
         <span>Rice</span>
       </a>
       <a class="cat-item" >
-        <img src="/photos/wheat.avif" alt="Wheat">
+        <img loading="lazy" decoding="async" src="/photos/wheat.avif" alt="Wheat">
         <span>Wheat</span>
       </a>
       <a class="cat-item" >
-        <img src="/photos/Mustard seeds.avif" alt="Mustard seeds">
+        <img loading="lazy" decoding="async" src="/photos/Mustard seeds.avif" alt="Mustard seeds">
         <span>Mustard</span>
       </a>
     </div>
@@ -170,30 +161,30 @@
   </div>
 
   <div class="cat-card">
-    <h3>Farm essentials | Tools &amp; farmer support</h3>
+    <h2>Farm tools &amp; support</h2>
     <div class="cat-sub">
       <a class="cat-item">
-        <img src="/photos/handTool.avif" alt="Hand tools">
+        <img loading="lazy" decoding="async" src="/photos/handTool.avif" alt="Hand tools">
         <span>Hand tools</span>
       </a>
       <a class="cat-item" >
-        <img src="/photos/seeds.avif" alt="Seeds">
+        <img loading="lazy" decoding="async" src="/photos/seeds.avif" alt="Seeds">
         <span>Seeds</span>
       </a>
       <a class="cat-item">
-        <img src="/photos/fertiliser.avif" alt="Fertiliser">
+        <img loading="lazy" decoding="async" src="/photos/fertiliser.avif" alt="Fertiliser">
         <span>Fertiliser</span>
       </a>
       <a class="cat-item">
-        <img src="/photos/gov schem.avif" alt="Government scheme documents">
+        <img loading="lazy" decoding="async" src="/photos/gov schem.avif" alt="Government scheme documents">
         <span>Schemes</span>
       </a>
       <a class="cat-item">
-        <img src="/photos/weather.avif" alt="Weather forecast sky">
+        <img loading="lazy" decoding="async" src="/photos/weather.avif" alt="Weather forecast sky">
         <span>Weather</span>
       </a>
       <a class="cat-item">
-        <img src="/photos/support.avif" alt="Support helpline">
+        <img loading="lazy" decoding="async" src="/photos/support.avif" alt="Support helpline">
         <span>Helpline</span>
       </a>
     </div>
@@ -203,22 +194,22 @@
 
 <section class="trust-strip">
   <div class="trust-item">
-    <div class="trust-icon"><i class="ri-verified-badge-fill"></i></div>
+    <div class="trust-icon"><i data-lucide="badge-check" aria-hidden="true"></i></div>
     <h4>Verified buyers only</h4>
     <p>Every buyer is ID-checked before listing access</p>
   </div>
   <div class="trust-item">
-    <div class="trust-icon"><i class="ri-paypal-line"></i></div>
+    <div class="trust-icon"><i data-lucide="banknote" aria-hidden="true"></i></div>
     <h4>Direct payment, no middleman</h4>
     <p>Money goes straight to your bank or UPI</p>
   </div>
   <div class="trust-item">
-    <div class="trust-icon"><i class="ri-translate-2"></i></div>
+    <div class="trust-icon"><i data-lucide="languages" aria-hidden="true"></i></div>
     <h4>Use in Hindi or English</h4>
     <p>Built for first-time smartphone users</p>
   </div>
   <div class="trust-item">
-    <div class="trust-icon"><i class="ri-customer-service-2-line"></i></div>
+    <div class="trust-icon"><i data-lucide="headset" aria-hidden="true"></i></div>
     <h4>Help in your language</h4>
     <p>Call or WhatsApp our support team anytime</p>
   </div>
@@ -227,8 +218,8 @@
 
 <section class="section-block">
   <div class="section-head">
-    <h2>Today's mandi prices</h2>
-    <a class="link">See all prices</a>
+    <h2>Sample mandi prices (&#8377;/quintal)</h2>
+
   </div>
   <div class="price-row">
     <div class="price-card">
@@ -271,7 +262,7 @@
 </section>
 <section class="seller-cta">
   <div class="seller-cta-text">
-    <h2>Naye ho? Apna pehla product 2 minute mein bechein.</h2>
+    <h2>Apni pehli fasal bechein</h2>
     <p>Create a free account, upload a photo of your crop, and get offers from verified buyers near you — no paperwork, no fees to join.</p>
     <div class="seller-cta-actions">
       <a class="btn-white" href="/dash/register">Create free account</a>
@@ -279,7 +270,7 @@
     </div>
   </div>
   <div class="seller-cta-img">
-    <img src="/photos/farmer prooft..avif" alt="Farmer using a smartphone in a field">
+    <img loading="lazy" decoding="async" src="/photos/farmer prooft..avif" alt="Farmer using a smartphone in a field">
   </div>
 </section>
 
@@ -289,12 +280,12 @@
     <p>Check prices, weather and orders on the go — works even on low network.</p>
   </div>
   <div class="app-store-badges">
-    <a class="store-badge"><i class="ri-smartphone-line"></i> Download for Android</a>
-    <a class="store-badge"><i class="ri-apple-line"></i> Download for iOS</a>
+    <a class="store-badge"><i data-lucide="smartphone" aria-hidden="true"></i> Download for Android</a>
+    <a class="store-badge"><i data-lucide="smartphone" aria-hidden="true"></i> Download for iOS</a>
   </div>
 </section>
 
-<div class="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to top</div>
+<button type="button" class="back-to-top">Back to top</button>
 
 <footer>
   <div class="footer-grid">
@@ -337,7 +328,7 @@
 <div class="role-overlay" id="roleOverlay" aria-hidden="true">
   <div class="role-modal" role="dialog" aria-modal="true" aria-labelledby="roleTitle">
     <button class="role-close" id="roleClose" aria-label="Close" title="Close" type="button">
-      <i class="ri-close-line"></i>
+      <i data-lucide="x" aria-hidden="true"></i>
     </button>
 
     <!-- Step 1: choose role -->
@@ -347,13 +338,13 @@
 
       <div class="role-cards">
         <button class="role-card" id="cardUser" type="button">
-          <span class="role-icon"><i class="ri-user-3-line"></i></span>
+          <span class="role-icon"><i data-lucide="user" aria-hidden="true"></i></span>
           <h3>User</h3>
           <p>Kisan ya buyer — login ya naya account</p>
         </button>
 
         <button class="role-card" id="cardAdmin" type="button">
-          <span class="role-icon admin"><i class="ri-shield-user-line"></i></span>
+          <span class="role-icon admin"><i data-lucide="shield-check" aria-hidden="true"></i></span>
           <h3>Admin</h3>
           <p>Sirf authorised admin login</p>
         </button>
@@ -362,8 +353,8 @@
 
     <!-- Step 2: admin login (NO register option) -->
     <div class="role-step" id="stepAdmin" hidden>
-      <button class="role-back" data-back type="button"><i class="ri-arrow-left-line"></i> Back</button>
-      <h2>Admin Login</h2>
+      <button class="role-back" data-back type="button"><i data-lucide="arrow-left" aria-hidden="true"></i> Back</button>
+      <h2 id="adminTitle">Admin login</h2>
       <form action="/biharikisan/admin/login" method="POST" class="role-form">
         <label>Email
           <input type="email" name="email" required autocomplete="username">
@@ -379,7 +370,7 @@
 
 <script src="/js/dashboardJs/dash.js"></script>
 <script>
-  lucide.createIcons();
+  window.lucide?.createIcons();
 </script>
 </body>
 </html>

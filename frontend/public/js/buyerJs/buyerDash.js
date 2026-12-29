@@ -5,42 +5,29 @@
     }
   }
   safeCreateIcons();
-  document.getElementById('hamburgerBtn').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+  document.getElementById('hamburgerBtn').addEventListener('click', () => {
+    const open = document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('hamburgerBtn').setAttribute('aria-expanded', String(open));
+});
 
   const logoutBtn = document.getElementById("logoutBtn");
 //logout
 logoutBtn.addEventListener("click", async (e) => {
     e.preventDefault();
 
-    console.log("Logout button clicked");
-
+    if (logoutBtn.hasAttribute('aria-busy')) return;
+    const label = logoutBtn.querySelector('.label');
+    const original = label?.textContent;
+    logoutBtn.setAttribute('aria-busy', 'true');
+    if (label) label.textContent = 'Signing out...';
     try {
-        const response = await fetch("/biharikisan/auth/logout", {
-            method: "get",
-            credentials: "include"
-        });
-
-        console.log("Status:", response.status);
-        console.log("URL:", response.url);
-
-        const text = await response.text();
-
-        console.log("Backend response:", text);
-
-        if (!text) {
-            throw new Error("Backend ne empty response diya");
-        }
-
-        const data = JSON.parse(text);
-
-        if (data.success) {
-            window.location.href = "/";
-        } else {
-            alert(data.message);
-        }
-
+        const response = await fetch('/biharikisan/auth/logout', { credentials: 'include' });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || 'Please try again.');
+        window.location.href = '/';
     } catch (error) {
-        console.error("LOGOUT ERROR:", error);
-        alert("Logout failed: " + error.message);
+        logoutBtn.removeAttribute('aria-busy');
+        if (label) label.textContent = original;
+        alert('Could not sign out. ' + error.message);
     }
 }); 

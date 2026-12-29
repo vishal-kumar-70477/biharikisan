@@ -40,6 +40,8 @@
   function toast(message, isError) {
     const el = document.createElement("div");
     el.className = "vf-toast" + (isError ? " vf-toast-error" : "");
+    el.setAttribute("role", isError ? "alert" : "status");
+    el.setAttribute("aria-live", isError ? "assertive" : "polite");
     el.textContent = message;
     $("vfToasts").appendChild(el);
     setTimeout(() => el.remove(), 4500);

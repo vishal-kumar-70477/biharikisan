@@ -17,9 +17,38 @@
   const overlay = document.getElementById('drawerOverlay');
   const closeDrawerBtn = document.getElementById('closeDrawer');
 
+  const modal = document.querySelector('.role-modal');
+  const form = modal.querySelector('form');
+  const submit = form.querySelector('[type=submit]');
+  const label = submit.textContent;
+
+  document.querySelector('.back-to-top').addEventListener('click', () => {
+    window.scrollTo({top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  });
+
+  function fitDialog() {
+    const view = window.visualViewport;
+    if (!view || !roleOverlay.classList.contains('open')) return;
+    roleOverlay.style.setProperty('--view-height', view.height + 'px');
+    roleOverlay.style.setProperty('--view-top', view.offsetTop + 'px');
+    if (form.contains(document.activeElement)) document.activeElement.scrollIntoView({block:'nearest'});
+  }
+  window.visualViewport?.addEventListener('resize', fitDialog);
+  window.visualViewport?.addEventListener('scroll', fitDialog);
+  form.addEventListener('submit', event => {
+    if (submit.disabled) return event.preventDefault();
+    submit.disabled = true;
+    submit.textContent = 'Signing in...';
+  });
+  window.addEventListener('pageshow', () => {
+    submit.disabled = false;
+    submit.textContent = label;
+  });
+
   function openDrawer() {
     if (!drawer || !overlay || !hamburgerBtn) return;
     drawer.classList.add('open');
+    closeDrawerBtn.focus();
     overlay.classList.add('open');
     drawer.setAttribute('aria-hidden', 'false');
     hamburgerBtn.setAttribute('aria-expanded', 'true');
@@ -28,6 +57,7 @@
 
   function closeDrawer() {
     if (!drawer || !overlay || !hamburgerBtn) return;
+    if (drawer.classList.contains('open')) hamburgerBtn.focus();
     drawer.classList.remove('open');
     overlay.classList.remove('open');
     drawer.setAttribute('aria-hidden', 'true');
@@ -42,8 +72,12 @@
   /* ---------------- Category active-state (visual only) ---------------- */
   document.querySelectorAll('.cat-link[data-cat]').forEach((link) => {
     link.addEventListener('click', function () {
-      document.querySelectorAll('.cat-link').forEach((el) => el.classList.remove('active'));
+      document.querySelectorAll('.cat-link').forEach((el) => {
+        el.classList.remove('active');
+        if (el.matches('button')) el.setAttribute('aria-pressed', 'false');
+      });
       this.classList.add('active');
+      if (this.matches('button')) this.setAttribute('aria-pressed', 'true');
     });
   });
 
@@ -57,6 +91,7 @@
   const cardAdmin   = document.getElementById('cardAdmin');
 
   function showStep(step) {
+    modal.setAttribute('aria-labelledby', step === 'admin' ? 'adminTitle' : 'roleTitle');
     if (stepChoose) stepChoose.hidden = step !== 'choose';
     if (stepAdmin)  stepAdmin.hidden  = step !== 'admin';
   }
@@ -67,11 +102,13 @@
     roleOverlay.classList.add('open');
     roleOverlay.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    fitDialog();
     if (cardUser) cardUser.focus();
   }
 
   function closeRoleModal() {
     if (!roleOverlay) return;
+    if (roleOverlay.classList.contains('open')) loginBtn.focus();
     roleOverlay.classList.remove('open');
     roleOverlay.setAttribute('aria-hidden', 'true');
     // Don't unlock scroll if the mobile drawer is still open
@@ -106,7 +143,7 @@
   }
 
   document.querySelectorAll('[data-back]').forEach((b) =>
-    b.addEventListener('click', () => showStep('choose'))
+    b.addEventListener('click', () => { showStep('choose'); cardAdmin.focus(); })
   );
 
   if (roleClose) roleClose.addEventListener('click', closeRoleModal);
@@ -118,6 +155,15 @@
 
   /* ---------------- Escape key: close whichever is open ---------------- */
   document.addEventListener('keydown', function (e) {
+    const panel = roleOverlay.classList.contains('open') ? modal : drawer.classList.contains('open') ? drawer : null;
+    if (panel && e.key === 'Tab') {
+      const items = [...panel.querySelectorAll('a[href], button:enabled, input')].filter(el => el.getClientRects().length);
+      const first = items[0], last = items.at(-1);
+      if (document.activeElement === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    }
     if (e.key !== 'Escape') return;
     closeRoleModal();
     closeDrawer();

@@ -7,9 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/buyerCss/buyerDash.css">
-<link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css" rel="stylesheet"/>
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
  <%- include('../partials/clarity') %>
+<link rel="stylesheet" href="/css/dashboardCss/shared.css">
+<script defer src="/js/dashboardJs/images.js"></script>
 </head>
 <body>
 <%- include('../partials/backButton') %>
@@ -21,15 +22,15 @@
       <div class="tagline">Buyer Dashboard</div>
     </div>
     <nav class="nav-scroll">
-      <a class="nav-item active" href="#"><i class="ri-apps-fill"></i><span class="label">Dashboard</span></a>
-      <a class="nav-item" href="/allproduct"><i class="ri-shopping-basket-fill"></i><span class="label">Browse Crops</span></a>
-      <a class="nav-item" href="/buyer/myOrder"><i class="ri-survey-fill"></i><span class="label">My Orders</span>
+      <a class="nav-item active" href="#"><i data-lucide="layout-grid" aria-hidden="true"></i><span class="label">Dashboard</span></a>
+      <a class="nav-item" href="/allproduct"><i data-lucide="shopping-basket" aria-hidden="true"></i><span class="label">Browse Crops</span></a>
+      <a class="nav-item" href="/buyer/myOrder"><i data-lucide="clipboard-list" aria-hidden="true"></i><span class="label">My Orders</span>
 </a>
-      <a class="nav-item" href="#"><i class="ri-group-fill"></i><span class="label">Saved Sellers</span></a>
-      <a class="nav-item" href="#"><i class="ri-wallet-fill"></i><span class="label">Payments</span></a>
-      <a class="nav-item" href="#"><i class="ri-truck-fill"></i><span class="label">Track Delivery</span></a>
-      <a class="nav-item" href="#"><i class="ri-hand-heart-fill"></i></i><span class="label">Help &amp; Support</span></a>
-      <a class="nav-item" href="#"><i class="ri-user-settings-fill"></i><span class="label">Settings</span></a>
+      <a class="nav-item" href="#"><i data-lucide="users" aria-hidden="true"></i><span class="label">Saved Sellers</span></a>
+      <a class="nav-item" href="#"><i data-lucide="wallet" aria-hidden="true"></i><span class="label">Payments</span></a>
+      <a class="nav-item" href="#"><i data-lucide="truck" aria-hidden="true"></i><span class="label">Track Delivery</span></a>
+      <a class="nav-item" href="#"><i data-lucide="hand-heart" aria-hidden="true"></i><span class="label">Help &amp; Support</span></a>
+      <a class="nav-item" href="#"><i data-lucide="settings" aria-hidden="true"></i><span class="label">Settings</span></a>
     </nav>
     <div class="sidebar-foot">
       <a class="nav-item logout-item"  id="logoutBtn" href="#"><i data-lucide="log-out"></i><span class="label">Logout</span></a>
@@ -40,10 +41,10 @@
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
   <header class="topbar">
-    <button class="hamburger" id="hamburgerBtn"><i data-lucide="menu"></i></button>
-    <div class="search-wrap"><i class="ri-seo-line"></i><input type="text" placeholder="Search crops, sellers..."></div>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar"><i data-lucide="menu"></i></button>
+    <div class="search-wrap"><i data-lucide="search" aria-hidden="true"></i><input type="text" aria-label="Search crops, sellers" placeholder="Search crops, sellers..."></div>
     <div class="top-actions">
-      <button class="icon-btn"><i class="ri-notification-3-fill"></i></i><span class="dot"></span></button>
+      <button class="icon-btn" aria-label="Notifications"><i data-lucide="bell" aria-hidden="true"></i><span class="dot"></span></button>
       <div class="profile-btn">
     <div class="avatar">
         <%= data.userName
@@ -59,16 +60,15 @@
   <main class="main">
     <section class="hero">
       <div class="hero-left">
-       <div class="hero-greet">Welcome back, <span id="userName"> <%= data.userName %> </span>🤝</div>
-         <div class="hero-sub">Good Morning · <%= data.address %> · 3.2 acres registered</div>
+       <h1 class="hero-greet">Welcome back, <bdi id="userName"><%= data.userName %></bdi></h1>
+         <div class="hero-sub"><%= data.address %></div>
         <div class="hero-tags">
           <div class="hero-tag"><i data-lucide="shield-check"></i> Verified sellers only</div>
           <div class="hero-tag"><i data-lucide="banknote"></i> Direct payment, no middleman</div>
-          <div class="hero-tag"><i data-lucide="package"></i> 2 orders in transit</div>
         </div>
       </div>
       <div class="hero-right">
-        <svg class="hero-illustration" viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg class="hero-illustration" aria-hidden="true" viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
           <ellipse cx="70" cy="108" rx="52" ry="8" fill="rgba(255,255,255,0.15)"/>
           <path d="M40 50h60l-7 46a8 8 0 01-8 7H55a8 8 0 01-8-7l-7-46z" fill="#fff" opacity="0.9"/>
           <path d="M52 50c0-14 8-24 18-24s18 10 18 24" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/>
@@ -79,25 +79,25 @@
     </section>
 
     <section class="stats-row">
-      <div class="stat-card"><div class="stat-icon"><i class="ri-shopping-cart-2-fill"></i></div><div class="stat-value"><%= dashboardStats.activeOrders %></div><div class="stat-label">Active Orders</div></div>
-      <div class="stat-card"><div class="stat-icon"><i class="ri-checkbox-multiple-line"></i></i></div><div class="stat-value"><%= dashboardStats.completedOrders %></div><div class="stat-label">Completed Orders</div></div>
-      <div class="stat-card"><div class="stat-icon"><i class="ri-money-rupee-circle-fill"></i></div><div class="stat-value">₹<%= Number(dashboardStats.totalSpent).toLocaleString('en-IN') %></div><div class="stat-label">Total Spent</div></div>
-      <div class="stat-card"><div class="stat-icon"><i class="ri-home-heart-line"></i></div><div class="stat-value"><%= dashboardStats.savedSellers %></div><div class="stat-label">Saved Sellers</div></div>
+      <div class="stat-card"><div class="stat-icon"><i data-lucide="shopping-cart" aria-hidden="true"></i></div><div class="stat-value"><%= dashboardStats.activeOrders %></div><div class="stat-label">Active Orders</div></div>
+      <div class="stat-card"><div class="stat-icon"><i data-lucide="list-checks" aria-hidden="true"></i></div><div class="stat-value"><%= dashboardStats.completedOrders %></div><div class="stat-label">Completed Orders</div></div>
+      <div class="stat-card"><div class="stat-icon"><i data-lucide="indian-rupee" aria-hidden="true"></i></div><div class="stat-value">₹<%= Number(dashboardStats.totalSpent).toLocaleString('en-IN') %></div><div class="stat-label">Total Spent</div></div>
+      <div class="stat-card"><div class="stat-icon"><i data-lucide="bookmark" aria-hidden="true"></i></div><div class="stat-value"><%= dashboardStats.savedSellers %></div><div class="stat-label">Saved Sellers</div></div>
     </section>
 
     <section class="grid-2col">
       <div class="card" style="padding:20px;">
-        <div class="section-head"><h2>Fresh Orders</h2><a class="link" href="/buyer/myOrder">View all</a></div>
+        <div class="section-head"><h2>Order summary</h2><a class="link" href="/buyer/myOrder">View all</a></div>
         <div class="crop-market-grid" style="padding:0;">
           <% if (orders && orders.length) { %>
             <% orders.forEach(order => { %>
               <div class="listing-card">
                 <div class="listing-top">
-                  <div class="listing-emoji" style="overflow:hidden; border-radius:12px; display:flex; align-items:center; justify-content:center; background:#f5f5f5;">
+                  <div class="listing-emoji">
                     <% if (order.image) { %>
-                      <img src="<%= order.image %>" alt="<%= order.name %>" style="width:100%; height:100%; object-fit:cover; display:block;" />
+                      <img src="<%= order.image %>" alt="<%= order.name %>" loading="lazy" decoding="async" />
                     <% } else { %>
-                      <span style="font-size:1.7rem;">🌾</span>
+                      <i data-lucide="package" aria-hidden="true"></i>
                     <% } %>
                   </div>
                   <div>
@@ -113,34 +113,20 @@
               </div>
             <% }) %>
           <% } else { %>
-            <div class="listing-card" style="grid-column: 1 / -1; background: linear-gradient(135deg, #f0fdf4, #ecfeff); border: 1px dashed #86efac; box-shadow: inset 0 0 0 1px rgba(34,197,94,0.08);">
-              <div class="listing-name" style="font-size: 1.05rem; margin-bottom: 6px; color: #14532d;">No orders placed yet</div>
-              <div class="listing-seller" style="color: #166534;">Your purchased crop items will appear here.</div>
-            </div>
+            <p class="dashboard-note" style="grid-column:1/-1;text-align:center">No orders yet. <a href="/allproduct">Browse crops</a></p>
           <% } %>
         </div>
       </div>
 
       <div class="right-col">
-        <div class="card panel-card">
-          <div class="section-head"><h2 style="font-size:15px;">Track Delivery</h2></div>
-          <div class="track-steps">
-            <div class="track-step"><div class="track-dot done"><i data-lucide="check"></i></div><div><div class="track-title">Order confirmed</div><div class="track-sub">Rice · 5 qtl · Ganga Mandi</div></div></div>
-            <div class="track-step"><div class="track-dot done"><i data-lucide="check"></i></div><div><div class="track-title">Picked up</div><div class="track-sub">Today, 9:40 AM</div></div></div>
-            <div class="track-step"><div class="track-dot"><i data-lucide="truck"></i></div><div><div class="track-title">In transit</div><div class="track-sub">Arriving by 5:00 PM</div></div></div>
-            <div class="track-step"><div class="track-dot"><i data-lucide="home"></i></div><div><div class="track-title">Delivered</div><div class="track-sub">Pending</div></div></div>
-          </div>
-        </div>
-        <div class="card panel-card">
-          <div class="section-head"><h2 style="font-size:15px;">Recommended Sellers</h2></div>
-          <div class="seller-reco"><div class="seller-avatar" style="width:30px;height:30px;font-size:11px;">RF</div><div><div class="reco-name">Ramesh Farms</div><div class="reco-sub">Nalanda · Tomato, Wheat</div></div><div class="reco-badge">4.8★</div></div>
-          <div class="seller-reco"><div class="seller-avatar" style="width:30px;height:30px;font-size:11px;">GM</div><div><div class="reco-name">Ganga Mandi</div><div class="reco-sub">Patna · Rice, Pulses</div></div><div class="reco-badge">4.6★</div></div>
-        </div>
+        <h2>Delivery status</h2>
+        <p class="dashboard-note">Check pickup and delivery updates in <a href="/buyer/myOrder">My orders</a>.</p>
       </div>
     </section>
 
     <section class="card" style="padding:20px;">
-      <div class="section-head"><h2>My Recent Orders</h2><a class="link" href="/buyer/myOrder">View all</a></div>
+      <div class="section-head"><h2>Order details</h2><a class="link" href="/buyer/myOrder">View all</a></div>
+      <div class="order-scroll" role="region" aria-label="Order details" tabindex="0">
       <table class="orders-table">
         <thead><tr><th>Seller</th><th>Crop</th><th>Amount</th><th>Payment</th><th>Delivery</th></tr></thead>
         <tbody>
@@ -174,6 +160,7 @@
           <% } %>
         </tbody>
       </table>
+      </div>
     </section>
   </main>
 </div>

@@ -1,0 +1,398 @@
+/* Loaded only on the five dashboard entry points. */
+:root {
+  --bg: #f5f7f5;
+  --surface: #fff;
+  --white: var(--surface);
+  --primary: #1b5e20;
+  --secondary: #287335;
+  --text: #203127;
+  --text-mute: #506259;
+  --border: #d4ded7;
+  --control-border: #718178;
+  --focus: #075dba;
+  --success: #226630;
+  --warning: #854500;
+  --orange: var(--warning);
+  --error: #aa251e;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 2px 6px #1437210a;
+  --shadow-md: 0 4px 16px #14372112;
+}
+.adm-body {
+  --adm-muted: #525f75;
+  --focus: var(--adm-primary);
+}
+body :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+button:enabled:active,
+a[href]:active {
+  opacity: 0.8;
+}
+button:disabled,
+[aria-busy="true"] {
+  cursor: wait;
+}
+button:disabled {
+  opacity: 0.7;
+}
+:where(
+  button,
+  .icon-btn,
+  .hamburger,
+  .drawer-item,
+  .role-close,
+  .section-head .link
+) {
+  min-block-size: 44px;
+}
+.icon-btn,
+.hamburger,
+.role-close {
+  min-inline-size: 44px;
+}
+.section-head .link {
+  display: inline-flex;
+  align-items: center;
+}
+:where(
+  .main,
+  .adm-content,
+  .role-modal,
+  .grid-wrap,
+  .hero,
+  .section-block,
+  .seller-cta,
+  .app-strip
+) {
+  overflow-wrap: anywhere;
+}
+:is(
+    .main,
+    .adm-content,
+    .grid-wrap,
+    .hero,
+    .grid-2col,
+    .listing-top,
+    .section-head,
+    .cat-sub
+  )
+  > * {
+  min-inline-size: 0;
+}
+.section-head,
+.listing-meta,
+.product-mini-meta,
+.seller-cta-actions,
+.app-store-badges,
+.hero-links {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.section-head h2,
+.cat-card h2,
+.adm-content h2 {
+  font-size: 1.125rem;
+  line-height: 1.35;
+  text-align: start;
+}
+.main {
+  gap: var(--space-6);
+  min-inline-size: 0;
+  text-align: start;
+}
+.main .hero-greet {
+  display: block;
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
+  line-height: 1.3;
+}
+.main .hero-sub {
+  opacity: 1;
+  font-size: 1rem;
+}
+.main .hero {
+  background: var(--primary);
+  color: var(--surface);
+}
+.main .hero-tag {
+  white-space: normal;
+}
+.main .stats-row {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--space-4);
+  border-block: 1px solid var(--border);
+  padding-block: var(--space-4);
+}
+.stats-row .stat-card:not(.is-highlighted) {
+  align-items: flex-start;
+  text-align: start;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  gap: var(--space-2);
+}
+.main .stat-value {
+  font-size: 1.375rem;
+}
+.main .stat-label,
+.main .listing-seller {
+  font-size: 0.875rem;
+  color: var(--text-mute);
+}
+.main .stat-icon {
+  background: var(--hover);
+  color: var(--primary);
+}
+.main .card,
+.main .listing-card,
+.main .product-mini-card {
+  box-shadow: none;
+}
+.main .pill.warning {
+  color: var(--warning);
+}
+.main .pill.success {
+  color: var(--success);
+}
+.orders-table :is(th, td),
+.adm-content th,
+.role-form label {
+  text-align: start;
+}
+.order-scroll {
+  overflow: auto;
+}
+.listing-emoji {
+  overflow: hidden;
+  flex: none;
+  border-radius: var(--radius-sm);
+}
+.listing-emoji img,
+.cat-item img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.listing-emoji img {
+  height: 100%;
+}
+.product-mini-img,
+.listing-emoji {
+  display: grid;
+  place-items: center;
+  color: var(--text-mute);
+}
+[data-lucide]:is(svg) {
+  flex-shrink: 0;
+  stroke-width: 2;
+}
+.nav-item svg,
+.icon-btn svg,
+.drawer-item svg,
+.top-right-item svg,
+.role-card svg {
+  width: 20px;
+  height: 20px;
+}
+.nav-item.active,
+.cat-link.active {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.dashboard-note {
+  color: var(--text-mute);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.dashboard-error {
+  color: var(--error);
+}
+.dashboard-retry {
+  background: var(--primary);
+  color: var(--surface);
+  border: 0;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-sm);
+}
+
+/* Marketplace */
+body > .hero {
+  background: #e5f1e6;
+}
+.hero-text :is(.hero-headline, .hero-eyebrow, .hero-links) {
+  color: var(--primary-dark);
+}
+.hero-headline {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  line-height: 1.15;
+}
+.hero-img img {
+  aspect-ratio: 16/9;
+  box-shadow: none;
+}
+.grid-wrap .cat-card {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+.cat-card h2 {
+  margin-block-end: var(--space-3);
+}
+.cat-item img {
+  border-radius: var(--radius-sm);
+}
+.price-card .chg.down {
+  color: var(--error);
+}
+.price-card .chg.up {
+  color: var(--success);
+}
+.back-to-top {
+  width: 100%;
+}
+.role-overlay:not(.open),
+.mobile-drawer:not(.open) {
+  visibility: hidden;
+}
+.role-overlay {
+  top: var(--view-top, 0px);
+  bottom: auto;
+  height: 100%;
+  height: var(--view-height, 100dvh);
+  padding-block: max(var(--space-3), env(safe-area-inset-top))
+    max(var(--space-3), env(safe-area-inset-bottom));
+}l dashboard 
+.role-modal {
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: var(--space-4);
+}
+.role-close {
+  right: auto;
+  inset-inline-end: var(--space-2);
+}
+.role-modal h2 {
+  padding-inline: var(--space-6);
+  font-size: 1.375rem;
+}
+.role-form input {
+  font-size: 1rem;
+  border-color: var(--control-border);
+  min-height: 48px;
+}
+.role-form input:user-invalid {
+  border-color: var(--error);
+}
+.role-form input:focus-visible {
+  outline: 3px solid var(--focus);
+}
+.role-submit {
+  background: var(--primary);
+}
+@media (max-width: 48rem) {
+  .main .grid-2col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .main .hero-right {
+    display: none;
+  }
+  .main .hero-left {
+    width: 100%;
+    min-width: 0;
+  }
+  .main .job-card,
+  .main .delivery-badges,
+  .main .delivery-card,
+  .app-strip {
+    flex-wrap: wrap;
+  }
+  .search-wrap input,
+  .search-bar input {
+    min-width: 0;
+    font-size: 1rem;
+  }
+  .main .crop-market-grid,
+  .main .top-products-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+}
+@media (max-width: 26rem) {
+  .trust-strip,
+  .footer-grid,
+  .role-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-strip,
+  .app-store-badges {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .topbar-row1 {
+    flex-wrap: wrap;
+  }
+  .main .hero,
+  .seller-cta-text {
+    padding: var(--space-4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.search-bar button { color:var(--surface); }
+.drawer-item svg { color:var(--primary); }
+.listing-emoji { font-size:.75rem; text-align:center; }
+button:disabled:not([type=submit]) { cursor:not-allowed; }
+.main .hero-sub, .main .hero-greet { color:var(--surface); }
+
+#driverDashboard .hero { background:var(--orange); }
+.shell .search-wrap { min-inline-size:0; }
+.shell .search-wrap svg {
+  position: absolute;
+  left: auto;
+  inset-inline-start: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--text-mute);
+  pointer-events: none;
+}
+.shell .search-wrap input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.shell .search-wrap input { padding-inline:42px var(--space-4); border-color:var(--control-border); }
+.shell .top-actions { margin-inline:auto 0; }
+.shell .sidebar { border-right:0; border-inline-end:1px solid var(--border); }
+.hero-links span:nth-child(2) { border-left:0; border-inline-start:1px solid currentColor; padding-inline:var(--space-3) 0; }
+@media (max-width: 860px) {
+  .shell .topbar { min-width:0; gap:var(--space-2); padding-inline:var(--space-3); }
+  .shell .top-actions { gap:var(--space-2); }
+}
+@media (max-width: 30rem) {
+  #driverDashboard .delivery-route { flex-direction:column; align-items:start; gap:var(--space-2); }
+  #driverDashboard .route-line { display:none; }
+  #driverDashboard .status-step { min-width:0; }
+}
