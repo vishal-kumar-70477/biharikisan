@@ -1,5 +1,6 @@
 const express = require("express");
 require("./config/config");
+const connectDb = require("./config/db");
 const cookieParser = require("cookie-parser")
 const path =require("path")
 const productsRouter= require("./routes/products.routes")
@@ -41,7 +42,11 @@ async function ensureDatabase(req, res, next) {
         await connectDb();
         next();
     } catch (error) {
-        console.error("Database middleware error:", error.name, error.code);
+        console.error("Database middleware error:", error.name);
+
+        if (error instanceof ReferenceError) {
+            console.error("Reference error:", error.message);
+        }
 
         return res.status(503).json({
             success: false,
@@ -49,6 +54,8 @@ async function ensureDatabase(req, res, next) {
         });
     }
 }
+
+app.use("/biharikisan", ensureDatabase);
 app.use("/biharikisan", ensureDatabase);
 
 app.use("/biharikisan/auth",buyerAuthRouter)
