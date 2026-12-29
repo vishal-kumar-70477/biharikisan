@@ -14,17 +14,18 @@
     cursor: pointer;
     font-size: 30px;
     line-height: 1;
-    margin-right: 10px;
+    margin-inline-end: 10px;
     transition: background-color 160ms ease, transform 160ms ease;
   }
 
+  :dir(rtl) .page-back-button i { transform: scaleX(-1); }
   .page-back-button:hover {
    
     transform: translateY(-2px);
   }
 
   .page-back-button:focus-visible {
-    outline: 3px solid #f5a623;
+    outline: 3px solid var(--focus, #075dba);
     outline-offset: 3px;
   }
 
@@ -57,7 +58,7 @@
 
     document.addEventListener("DOMContentLoaded", function () {
       var search = document.querySelector(
-        ".topbar .search-wrap, .topbar .search-bar, .bk-header__search, .bk-search, .adm-search"
+        ".topbar .search-wrap, .topbar .search-bar, .bk-header__search, .bk-search, .adm-search, .header__inner .brand"
       );
 
       if (search) {

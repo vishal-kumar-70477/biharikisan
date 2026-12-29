@@ -38,10 +38,12 @@
   form.addEventListener('submit', event => {
     if (submit.disabled) return event.preventDefault();
     submit.disabled = true;
+    submit.setAttribute('aria-busy','true');
     submit.textContent = 'Signing in...';
   });
   window.addEventListener('pageshow', () => {
     submit.disabled = false;
+    submit.removeAttribute('aria-busy');
     submit.textContent = label;
   });
 

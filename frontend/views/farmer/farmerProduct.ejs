@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="/css/farmerCss/farmerProduct.css">
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
 <%- include('../partials/clarity') %>
+<link rel="stylesheet" href="/css/dashboardCss/shared.css">
+<script src="/js/dashboardJs/loading.js"></script>
 </head>
 <body>
 <%- include('../partials/backButton') %>
@@ -19,11 +21,10 @@
   <%- include('../partials/farmerSidebar', { active: 'sell' }) %>
 
   <header class="topbar">
-    <button class="hamburger" id="hamburgerBtn"><i data-lucide="menu"></i></button>
-    <div class="search-wrap"><i data-lucide="search"></i><input type="text" placeholder="Search your listings..."></div>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle navigation" aria-controls="sidebar"><i data-lucide="menu"></i></button>
+    <div class="search-wrap"><i data-lucide="search"></i><input type="text" aria-label="Search your listings" placeholder="Search your listings..."></div>
     <div class="top-actions">
-      <div class="weather-chip"><span>☀️</span><span>32°C   <%= data.address %></span></div>
-      <button class="icon-btn"><i data-lucide="bell"></i><span class="dot"></span></button>
+      <button class="icon-btn" aria-label="Notifications"><i data-lucide="bell"></i><span class="dot"></span></button>
       <div class="profile-btn">
         <div class="avatar">
           <%= data.userName

@@ -423,10 +423,12 @@
 
   function logout(e) {
     if (e) e.preventDefault();
+    const finish = BkLoading.start(e.currentTarget);
+    if (!finish) return;
     fetchJSON(ROUTES.logoutApi).then(function (r) {
       if (r.ok && r.data && r.data.success) window.location.href = ROUTES.afterLogout;
       else toast(describeFailure(r, ROUTES.logoutApi), 'error');
-    });
+    }).finally(finish);
   }
 
   /* ------------------------------------------------------------------ */

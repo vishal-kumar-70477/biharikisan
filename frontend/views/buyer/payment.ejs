@@ -2,14 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Complete Payment — Bihari Kisan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css" rel="stylesheet"/>
+<script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="/css/buyerCss/payment.css">
 <%- include('../partials/clarity') %>
+<link rel="stylesheet" href="/css/dashboardCss/shared.css">
+<script src="/js/dashboardJs/loading.js"></script>
+<script defer src="/js/dashboardJs/images.js"></script>
+<script defer src="/js/buyerJs/buyerDash.js"></script>
 </head>
 <body>
 <%- include('../partials/backButton') %>
@@ -17,35 +21,17 @@
 <div class="shell">
 
   <!-- ================= SIDEBAR (same as Buyer Dashboard) ================= -->
-  <aside class="sidebar" id="sidebar">
-    <div class="brand-block">
-      <div class="brand"><span class="leaf">🌾</span> BIHARI KISAN</div>
-      <div class="tagline">Buyer Dashboard</div>
-    </div>
-    <nav class="nav-scroll">
-      <a class="nav-item" href="/buyerDash"><i class="ri-apps-fill"></i><span class="label">Dashboard</span></a>
-      <a class="nav-item active" href="/allproduct"><i class="ri-shopping-basket-fill"></i><span class="label">Browse Crops</span></a>
-      <a class="nav-item" href="/buyer/myOrder"><i class="ri-survey-fill"></i><span class="label">My Orders</span></a>
-      <a class="nav-item" href="#"><i class="ri-group-fill"></i><span class="label">Saved Sellers</span></a>
-      <a class="nav-item" href="#"><i class="ri-wallet-fill"></i><span class="label">Payments</span></a>
-      <a class="nav-item" href="#"><i class="ri-truck-fill"></i><span class="label">Track Delivery</span></a>
-      <a class="nav-item" href="#"><i class="ri-hand-heart-fill"></i><span class="label">Help &amp; Support</span></a>
-      <a class="nav-item" href="#"><i class="ri-user-settings-fill"></i><span class="label">Settings</span></a>
-    </nav>
-    <div class="sidebar-foot">
-      <a class="nav-item logout-item" href="/"><i class="ri-logout-box-r-line"></i><span class="label">Logout</span></a>
-    </div>
-  </aside>
+  <%- include('../partials/buyerSidebar', { active: 'payments' }) %>
 
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
   <!-- ================= TOPBAR (same as Buyer Dashboard) ================= -->
   <header class="topbar">
-    <button type="button" class="hamburger" id="hamburgerBtn" aria-label="Open menu"><i class="ri-menu-line"></i></button>
-    <div class="search-wrap"><i class="ri-seo-line"></i><input type="text" placeholder="Search crops, sellers..."></div>
+    <button type="button" class="hamburger" id="hamburgerBtn" aria-label="Open menu"><i data-lucide="menu" aria-hidden="true"></i></button>
+    <div class="search-wrap"><i data-lucide="search" aria-hidden="true"></i><input type="text" aria-label="Search crops, sellers" placeholder="Search crops, sellers..."></div>
     <div class="top-actions">
-      <div class="secure-pill"><i class="fa-solid fa-lock"></i> <span>100% Secure</span></div>
-      <button type="button" class="icon-btn" aria-label="Notifications"><i class="ri-notification-3-fill"></i><span class="dot"></span></button>
+
+      <button type="button" class="icon-btn" aria-label="Notifications"><i data-lucide="bell" aria-hidden="true"></i><span class="dot"></span></button>
     </div>
   </header>
 
@@ -60,8 +46,8 @@
     </ol>
 
     <div class="bk-title-block">
-      <h1>Complete your payment</h1>
-      <p>Secure payment for your fresh farm produce</p>
+      <h1>Choose a payment method</h1>
+      <p>Placing an order records your preferred method. No payment is taken here.</p>
     </div>
 
     <div class="bk-layout">
@@ -74,67 +60,31 @@
             <span class="bk-method__icon"><i class="fa-solid fa-mobile-screen-button"></i></span>
             <span class="bk-method__text">
               <strong>UPI</strong>
-              <span>Pay instantly using any UPI app</span>
+              <span>UPI payment preference</span>
             </span>
             <span class="bk-method__radio"></span>
           </div>
-          <div class="bk-method__panel" data-panel="upi">
-            <label for="upiId">UPI ID</label>
-            <div class="bk-input-row">
-              <input type="text" id="upiId" placeholder="yourname@upi" autocomplete="off">
-              <button type="button" class="bk-btn bk-btn--outline" id="verifyUpiBtn">Verify UPI</button>
-            </div>
-            <p class="bk-hint" id="upiHint"></p>
-          </div>
+          <div class="bk-method__panel" data-panel="upi" hidden><p class="bk-hint">No payment details are needed to place your order.</p></div>
 
           <div class="bk-method" data-method="card" role="radio" aria-checked="false" tabindex="0">
             <span class="bk-method__icon"><i class="fa-solid fa-credit-card"></i></span>
             <span class="bk-method__text">
               <strong>Debit / Credit Card</strong>
-              <span>Visa, Mastercard, RuPay accepted</span>
+              <span>Card payment preference</span>
             </span>
             <span class="bk-method__radio"></span>
           </div>
-          <div class="bk-method__panel" data-panel="card" hidden>
-            <div class="bk-form-grid">
-              <div class="bk-field bk-field--full">
-                <label for="cardNumber">Card Number</label>
-                <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" inputmode="numeric" maxlength="19">
-              </div>
-              <div class="bk-field">
-                <label for="cardExpiry">Expiry Date</label>
-                <input type="text" id="cardExpiry" placeholder="MM / YY" maxlength="7">
-              </div>
-              <div class="bk-field">
-                <label for="cardCvv">CVV</label>
-                <input type="password" id="cardCvv" placeholder="•••" maxlength="3" inputmode="numeric">
-              </div>
-              <div class="bk-field bk-field--full">
-                <label for="cardName">Card Holder Name</label>
-                <input type="text" id="cardName" placeholder="Name as on card">
-              </div>
-            </div>
-            <button type="button" class="bk-btn bk-btn--outline" id="saveCardBtn">Save Card &amp; Continue</button>
-          </div>
+          <div class="bk-method__panel" data-panel="card" hidden><p class="bk-hint">No payment details are needed to place your order.</p></div>
 
           <div class="bk-method" data-method="netbanking" role="radio" aria-checked="false" tabindex="0">
             <span class="bk-method__icon"><i class="fa-solid fa-building-columns"></i></span>
             <span class="bk-method__text">
               <strong>Net Banking</strong>
-              <span>All major Indian banks supported</span>
+              <span>Bank payment preference</span>
             </span>
             <span class="bk-method__radio"></span>
           </div>
-          <div class="bk-method__panel" data-panel="netbanking" hidden>
-            <label for="bankSelect">Select your bank</label>
-            <select id="bankSelect">
-              <option>State Bank of India</option>
-              <option>Punjab National Bank</option>
-              <option>Bank of Baroda</option>
-              <option>ICICI Bank</option>
-              <option>HDFC Bank</option>
-            </select>
-          </div>
+          <div class="bk-method__panel" data-panel="netbanking" hidden><p class="bk-hint">No payment details are needed to place your order.</p></div>
 
           <div class="bk-method" data-method="cod" role="radio" aria-checked="false" tabindex="0">
             <span class="bk-method__icon"><i class="fa-solid fa-hand-holding-dollar"></i></span>
@@ -146,20 +96,18 @@
           </div>
           <div class="bk-method__panel" data-panel="cod" hidden>
             <p class="bk-hint"><i class="fa-solid fa-truck"></i> Pay when your order reaches your doorstep.</p>
-            <p class="bk-hint">COD is available for orders under ₹5,000 in your delivery area.</p>
           </div>
 
           <div class="bk-method" data-method="wallet" role="radio" aria-checked="false" tabindex="0">
             <span class="bk-method__icon"><i class="fa-solid fa-wallet"></i></span>
             <span class="bk-method__text">
               <strong>Bihari Kisan Wallet</strong>
-              <span>Balance: ₹0.00</span>
+              <span>Wallet payment preference</span>
             </span>
             <span class="bk-method__radio"></span>
           </div>
-          <div class="bk-method__panel" data-panel="wallet" hidden>
-            <p class="bk-hint">Your wallet balance is too low for this order. Add money or choose another method.</p>
-          </div>
+          <div class="bk-method__panel" data-panel="wallet" hidden><p class="bk-hint">No payment details are needed to place your order.</p></div>
+
         </section>
       </div>
 
@@ -167,26 +115,26 @@
       <aside class="bk-summary">
         <h2>Order Summary</h2>
         <div class="bk-summary__item">
-          <img id="itemImage" src="https://images.unsplash.com/photo-1552642986-ccb41e7059e7?q=80&w=300&auto=format&fit=crop" alt="">
+          <img id="itemImage" alt="">
           <div>
-            <strong id="itemName">Desi Aloo</strong>
-            <span id="itemQty">5 KG</span>
+            <strong id="itemName"></strong>
+            <span id="itemQty"></span>
           </div>
         </div>
         <div class="bk-summary__divider"></div>
-        <div class="bk-summary__row"><span>Product</span><span id="sumProduct">₹1000</span></div>
-        <div class="bk-summary__row"><span>Delivery</span><span id="sumDelivery">₹40</span></div>
-        <div class="bk-summary__row"><span>Platform</span><span id="sumPlatform">₹10</span></div>
+        <div class="bk-summary__row"><span>Product</span><span id="sumProduct"></span></div>
+        <div class="bk-summary__row"><span>Delivery</span><span id="sumDelivery"></span></div>
+        <div class="bk-summary__row"><span>Platform</span><span id="sumPlatform"></span></div>
         <div class="bk-summary__divider"></div>
-        <div class="bk-summary__row bk-summary__row--total"><span>Total</span><span id="sumTotal">₹1050</span></div>
+        <div class="bk-summary__row bk-summary__row--total"><span>Total</span><span id="sumTotal"></span></div>
 
         <div class="bk-security">
           <i class="fa-solid fa-shield-halved"></i>
-          <span>Your payment information is protected with bank-grade encryption.</span>
+          <span>Check payment status in My orders.</span>
         </div>
 
-        <button id="placeOrderBtn" class="bk-btn bk-btn--primary bk-btn--block">
-          <span class="bk-btn__label">Place Secure Order</span>
+        <button aria-live="polite" id="placeOrderBtn" class="bk-btn bk-btn--primary bk-btn--block">
+          <span class="bk-btn__label">Place order</span>
         </button>
       </aside>
     </div>
@@ -198,19 +146,6 @@
 
 </div>
 
-<script>
-  // Mobile sidebar toggle (same behaviour as the dashboard)
-  (function () {
-    var sidebar = document.getElementById('sidebar');
-    var backdrop = document.getElementById('sidebarBackdrop');
-    var btn = document.getElementById('hamburgerBtn');
-    function openNav() { sidebar.classList.add('open'); backdrop.classList.add('show'); }
-    function closeNav() { sidebar.classList.remove('open'); backdrop.classList.remove('show'); }
-    if (btn) btn.addEventListener('click', openNav);
-    if (backdrop) backdrop.addEventListener('click', closeNav);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeNav(); });
-  })();
-</script>
 <script src="/js/buyerJs/payment.js"></script>
 </body>
 </html>

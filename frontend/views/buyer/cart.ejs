@@ -9,6 +9,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="/css/buyerCss/cart.css">
 <%- include('../partials/clarity') %>
+<link rel="stylesheet" href="/css/dashboardCss/shared.css">
+<script src="/js/dashboardJs/loading.js"></script>
+<script defer src="/js/dashboardJs/images.js"></script>
 </head>
 <body>
 <%- include('../partials/backButton') %>
@@ -16,7 +19,7 @@
 
 <header class="bk-header">
   <div class="bk-header__inner">
-    <a class="bk-logo" href="product-details.html" aria-label="Bihari Kisan home">
+    <a class="bk-logo" href="/buyerDash" aria-label="Bihari Kisan home">
       <span class="bk-logo__icon"><i class="fa-solid fa-seedling"></i></span>
       <span class="bk-logo__text">BIHARI<em>KISAN</em></span>
     </a>
@@ -31,7 +34,7 @@
         <i class="fa-regular fa-bell"></i>
         <span class="bk-dot" aria-hidden="true"></span>
       </button>
-      <a class="bk-icon-btn bk-icon-btn--active" href="cart.html" aria-label="Cart">
+      <a class="bk-icon-btn bk-icon-btn--active" href="/cart" aria-label="Cart">
         <i class="fa-solid fa-basket-shopping"></i>
         <span class="bk-badge" id="cartCountBadge">0</span>
       </a>
@@ -54,23 +57,19 @@
 <div class="bk-address-strip">
   <div class="bk-address-strip__inner">
     <i class="fa-solid fa-location-dot"></i>
-    <span class="bk-address-strip__text">
-      Deliver to <strong>Vishal Kumar, 713325</strong>
-      <span class="bk-address-strip__tag">HOME</span>
-      — 54, Karim Dangal, Saraswati Mandir, Nehru Road, Burnpur, Asansol
-    </span>
-    <button class="bk-address-strip__change" id="changeAddressBtn">Change</button>
+    <span class="bk-address-strip__text">Choose your delivery address at checkout.</span>
   </div>
 </div>
 
 <main class="bk-page">
 
   <nav class="bk-breadcrumb" aria-label="Breadcrumb">
-    <a href="product-details.html">Home</a>
+    <a href="/buyerDash">Home</a>
     <i class="fa-solid fa-chevron-right"></i>
     <span aria-current="page">My Cart</span>
   </nav>
 
+  <div class="dashboard-state" id="cartState" role="status">Loading cart...</div>
   <!-- Tabs -->
   <div class="bk-tabs" role="tablist" aria-label="Cart sections">
     <button class="bk-tab is-active" role="tab" aria-selected="true" data-tab="cart" id="tabCart">
@@ -91,9 +90,9 @@
 
         <div id="emptyCartState" class="bk-empty" hidden>
           <div class="bk-empty__icon"><i class="fa-solid fa-basket-shopping"></i></div>
-          <h2>Your cart is looking empty</h2>
+          <h2>Your cart is empty</h2>
           <p>Fresh produce from verified farmers is waiting for you.</p>
-          <a href="product-details.html" class="bk-btn bk-btn--primary">
+          <a href="/allproduct" class="bk-btn bk-btn--primary">
             <i class="fa-solid fa-leaf"></i> Browse Crops
           </a>
         </div>
@@ -179,7 +178,7 @@
 <!-- Reusable cart item template -->
 <template id="cartItemTemplate">
   <article class="bk-cart-item">
-    <img class="bk-cart-item__img" alt="">
+    <img loading="lazy" decoding="async" class="bk-cart-item__img" alt="">
     <div class="bk-cart-item__body">
       <div class="bk-cart-item__top">
         <div>
@@ -201,7 +200,6 @@
         <span class="bk-cart-item__subtotal"></span>
       </div>
 
-      <p class="bk-cart-item__delivery"><i class="fa-solid fa-truck"></i> Delivery in 2–4 working days</p>
 
       <div class="bk-cart-item__actions">
         <button class="bk-item-action bk-action-save"><i class="fa-solid fa-bookmark"></i> Save for later</button>
@@ -215,7 +213,7 @@
 <!-- Reusable saved-for-later item template -->
 <template id="savedItemTemplate">
   <article class="bk-cart-item bk-cart-item--saved">
-    <img class="bk-cart-item__img" alt="">
+    <img loading="lazy" decoding="async" class="bk-cart-item__img" alt="">
     <div class="bk-cart-item__body">
       <h3 class="bk-cart-item__name"></h3>
       <p class="bk-cart-item__seller">

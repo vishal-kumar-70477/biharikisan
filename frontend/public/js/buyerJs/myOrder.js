@@ -1478,6 +1478,7 @@
 
   async function fetchOrders() {
     if (els.loadingState) {
+      BkLoading.skeleton(els.loadingState, 'Loading orders');
       els.loadingState.hidden = false;
     }
 

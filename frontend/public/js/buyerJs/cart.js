@@ -86,7 +86,12 @@ function formatRupees(amount) {
 
 // ================= LOAD CART FROM DATABASE =================
 
-async function loadCart() {
+async function loadCart(retry = false) {
+  const state = document.getElementById('cartState');
+  const layout = document.getElementById('cartLayout');
+  state.hidden = false;
+  if (!retry) BkLoading.skeleton(state, 'Loading cart');
+  layout.style.display = 'none';
 
   try {
 
@@ -109,7 +114,8 @@ async function loadCart() {
         cart = [];
 
         renderAll();
-
+        layout.style.display = '';
+        state.hidden = true;
         return;
 
       }
@@ -142,11 +148,11 @@ async function loadCart() {
 
           sellerName:
             item.sellerName ||
-            "Verified Farmer",
+            "Seller unavailable",
 
           sellerLocation:
             item.sellerLocation ||
-            "Bihar, India",
+            "Location unavailable",
 
           quantity:
             Number(item.quantity) || 1,
@@ -160,23 +166,14 @@ async function loadCart() {
         }));
 
     } else {
-
-      cart = [];
-
+      throw new Error('Cart data unavailable');
     }
-
     renderAll();
-
+    layout.style.display = '';
+    state.hidden = true;
   } catch (error) {
-
-    console.error(
-      "Cart loading error:",
-      error
-    );
-
-    cart = [];
-
-    renderAll();
+    state.innerHTML = 'Could not load your cart. <button type="button" class="dashboard-retry">Retry</button>';
+    state.querySelector('button').onclick = e => BkLoading.run(e.currentTarget, 'Retrying...', () => loadCart(true));
 
   }
 
@@ -715,9 +712,7 @@ cartListEl.addEventListener(
       )
     ) {
 
-      await deleteCartItem(
-        item.productId
-      );
+      await BkLoading.run(e.target.closest('.bk-action-remove'), 'Removing...', () => deleteCartItem(item.productId));
 
       return;
 
@@ -991,24 +986,6 @@ document
 
       checkoutWithItems(
         cart
-      );
-
-    }
-  );
-
-
-// ================= ADDRESS =================
-
-document
-  .getElementById(
-    "changeAddressBtn"
-  )
-  .addEventListener(
-    "click",
-    () => {
-
-      alert(
-        "Address selection would open here."
       );
 
     }

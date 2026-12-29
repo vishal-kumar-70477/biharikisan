@@ -2,13 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>BIHARI KISAN — Browse Crops</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/buyerCss/allProduct.css" />
-<link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css" rel="stylesheet"/>
+<script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
  <%- include('../partials/clarity') %>
+<link rel="stylesheet" href="/css/dashboardCss/shared.css">
+<script src="/js/dashboardJs/loading.js"></script>
+<script defer src="/js/dashboardJs/images.js"></script>
+<script defer src="/js/buyerJs/buyerDash.js"></script>
 </head>
 <body>
 <%- include('../partials/backButton') %>
@@ -16,35 +20,17 @@
 <div class="shell">
 
   <!-- ================= SIDEBAR (same as Buyer Dashboard) ================= -->
-  <aside class="sidebar" id="sidebar">
-    <div class="brand-block">
-      <div class="brand"><span class="leaf">🌾</span> BIHARI KISAN</div>
-      <div class="tagline">Buyer Dashboard</div>
-    </div>
-    <nav class="nav-scroll">
-      <a class="nav-item" href="/buyerDash"><i class="ri-apps-fill"></i><span class="label">Dashboard</span></a>
-      <a class="nav-item active" href="/allproduct"><i class="ri-shopping-basket-fill"></i><span class="label">Browse Crops</span></a>
-      <a class="nav-item" href="/buyer/myOrder"><i class="ri-survey-fill"></i><span class="label">My Orders</span></a>
-      <a class="nav-item" href="#"><i class="ri-group-fill"></i><span class="label">Saved Sellers</span></a>
-      <a class="nav-item" href="#"><i class="ri-wallet-fill"></i><span class="label">Payments</span></a>
-      <a class="nav-item" href="#"><i class="ri-truck-fill"></i><span class="label">Track Delivery</span></a>
-      <a class="nav-item" href="#"><i class="ri-hand-heart-fill"></i><span class="label">Help &amp; Support</span></a>
-      <a class="nav-item" href="#"><i class="ri-user-settings-fill"></i><span class="label">Settings</span></a>
-    </nav>
-    <div class="sidebar-foot">
-      <a class="nav-item logout-item" href="/"><i class="ri-logout-box-r-line"></i><span class="label">Logout</span></a>
-    </div>
-  </aside>
+  <%- include('../partials/buyerSidebar', { active: 'browse' }) %>
 
   <!-- Dim backdrop behind the open mobile sidebar -->
-  <div class="sidebar-backdrop sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="sidebar-backdrop sidebar-overlay" id="sidebarBackdrop"></div>
 
   <!-- ================= TOPBAR (same as Buyer Dashboard) ================= -->
   <header class="topbar">
-    <button type="button" class="hamburger menu-btn" id="menuBtn" aria-label="Open menu"><i class="ri-menu-line"></i></button>
-    <div class="search-wrap"><i class="ri-seo-line"></i><input type="text" id="searchInput" placeholder="Search crops, sellers..."></div>
+    <button type="button" class="hamburger menu-btn" id="hamburgerBtn" aria-label="Open menu"><i data-lucide="menu" aria-hidden="true"></i></button>
+    <div class="search-wrap"><i data-lucide="search" aria-hidden="true"></i><input type="text" id="searchInput" aria-label="Search crops, sellers" placeholder="Search crops, sellers..."></div>
     <div class="top-actions">
-      <button type="button" class="icon-btn" aria-label="Notifications"><i class="ri-notification-3-fill"></i><span class="dot"></span></button>
+      <button type="button" class="icon-btn" aria-label="Notifications"><i data-lucide="bell" aria-hidden="true"></i><span class="dot"></span></button>
       <div class="profile-btn">
         <div class="avatar" id="userAvatar"><%= data.userName
           .split(" ")
@@ -58,7 +44,8 @@
 
   <!-- ================= MAIN ================= -->
   <main class="main">
-    <div id="errorBanner" class="error-banner hidden"></div>
+    <h1>Browse crops</h1>
+    <div id="errorBanner" role="alert" class="error-banner hidden"></div>
 
     <div id="skeletonGrid" class="grid"></div>
 

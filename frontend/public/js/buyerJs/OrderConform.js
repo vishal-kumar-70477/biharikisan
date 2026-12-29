@@ -7,37 +7,6 @@ const API_BASE = "/biharikisan/buyer";
 const ORDER_STATUS_ENDPOINT = `${API_BASE}/view-Order`;
 
 
-/* ==========================================================================
-   FALLBACK ORDER
-   ========================================================================== */
-
-const FALLBACK_CONFIRMED_ORDER = {
-
-  orderId: "BK-2026-001245",
-
-  orderDate: "2026-08-16T00:00:00.000Z",
-
-  productName: "Desi Aloo",
-
-  sellerName: "Piyush Kumar",
-
-  sellerLocation: "Bihar",
-
-  quantity: 5,
-
-  unit: "KG",
-
-  paymentMethod: "upi",
-
-  total: 1050
-
-};
-
-
-/* ==========================================================================
-   FORMAT RUPEES
-   ========================================================================== */
-
 function formatRupees(amount) {
 
   return "₹" + Number(amount).toLocaleString("en-IN");
@@ -50,6 +19,7 @@ function formatRupees(amount) {
    ========================================================================== */
 
 function formatDate(isoString) {
+  if (!isoString || Number.isNaN(Date.parse(isoString))) return 'Unavailable';
 
   try {
 
@@ -95,47 +65,9 @@ const PAYMENT_LABELS = {
    LOAD CONFIRMED ORDER
    ========================================================================== */
 
-function loadConfirmedOrder() {
-
-  try {
-
-    const raw = localStorage.getItem("bkConfirmedOrder");
-
-    if (!raw) {
-
-      return FALLBACK_CONFIRMED_ORDER;
-
-    }
-
-    return {
-
-      ...FALLBACK_CONFIRMED_ORDER,
-
-      ...JSON.parse(raw)
-
-    };
-
-  } catch (err) {
-
-    console.warn(
-      "Could not read confirmed order, using fallback:",
-      err
-    );
-
-    return FALLBACK_CONFIRMED_ORDER;
-
-  }
-
-}
-
-
-/* ==========================================================================
-   GENERATE FARMER AVATAR
-   ========================================================================== */
-
 function generateFarmerAvatar(name) {
 
-  if (!name) {
+  if (!name?.trim()) {
 
     return "BK";
 
@@ -233,9 +165,7 @@ function renderConfirmedOrder(order) {
 
   /* ================= FARMER LOCATION ================= */
 
-  document.getElementById("farmerLocation").innerHTML =
-
-    `<i class="fa-solid fa-location-dot"></i> ${order.sellerLocation}`;
+  document.getElementById("farmerLocation").textContent = order.sellerLocation;
 
 
 
@@ -268,10 +198,16 @@ function renderConfirmedOrder(order) {
    INITIALIZE PAGE
    ========================================================================== */
 
-async function loadOrderFromBackend() {
-  const localOrder = loadConfirmedOrder();
+async function loadOrderFromBackend(retry = false) {
+  const state = document.getElementById('orderState');
+  if (!retry) BkLoading.skeleton(state, 'Loading order details', 2);
 
   try {
+    const localOrder = JSON.parse(localStorage.getItem('bkConfirmedOrder'));
+    if (!localOrder?.orderId) {
+      state.textContent = 'No recent order found. View My Orders to check your purchases.';
+      return;
+    }
     const response = await fetch(
       `${ORDER_STATUS_ENDPOINT}/${localOrder.orderId}`,
       {
@@ -303,9 +239,14 @@ async function loadOrderFromBackend() {
     };
 
     renderConfirmedOrder(confirmedOrder);
+    document.getElementById('orderStatus').textContent = 'Order status: ' + (backendOrder.orderStatus || 'Unavailable');
+    document.getElementById('paymentStatus').textContent = backendOrder.paymentStatus || 'Unavailable';
+    document.querySelectorAll('[data-confirmation]').forEach(el => el.hidden = false);
+    state.hidden = true;
   } catch (error) {
     console.error("Order details load failed:", error);
-    renderConfirmedOrder(localOrder);
+    state.innerHTML = 'Could not load your order. <button type="button" class="dashboard-retry">Retry</button>';
+    state.querySelector('button').onclick = e => BkLoading.run(e.currentTarget, 'Retrying...', () => loadOrderFromBackend(true));
   }
 }
 

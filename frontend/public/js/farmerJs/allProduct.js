@@ -65,8 +65,10 @@
   }
 
   async function loadProducts(){
-    state.mode = 'loading';
-    render();
+    if (!grid.childElementCount) {
+      state.mode = 'loading';
+      render();
+    }
     try {
       const response = await fetch(productsEndpoint, { credentials: 'include' });
       const result = await response.json().catch(() => ({}));
@@ -83,7 +85,7 @@
       grid.innerHTML = `<div class="empty-state"><h3>Could not load products</h3><p>${esc(error.message)}</p><button class="btn-sell" id="retryProductsBtn">Try Again</button></div>`;
       paginationInfo.textContent = '';
       paginationControls.innerHTML = '';
-      document.getElementById('retryProductsBtn')?.addEventListener('click', loadProducts);
+      document.getElementById('retryProductsBtn')?.addEventListener('click', e => BkLoading.run(e.currentTarget, 'Retrying...', loadProducts));
       updateSummary();
     }
   }
@@ -273,6 +275,10 @@
     const actionBtn = e.target.closest('[data-action]');
     if(!actionBtn) return;
     const action = actionBtn.dataset.action;
+    if (action === 'mark-soldout') {
+      BkLoading.run(actionBtn, 'Updating...', () => markSoldOut(actionBtn.dataset.id));
+      return;
+    }
     const id = actionBtn.dataset.id;
     document.querySelectorAll('.more-menu.open').forEach(m=>m.classList.remove('open'));
 
@@ -280,7 +286,6 @@
     else if(action==='view') openViewModal(id);
     else if(action==='delete') openDeleteModal(id);
     else if(action==='duplicate') duplicateProduct(id);
-    else if(action==='mark-soldout') markSoldOut(id);
   });
 
   document.addEventListener('click', e=>{
@@ -350,7 +355,7 @@
   document.getElementById('productCancelBtn').addEventListener('click', closeProductModal);
   productModalOverlay.addEventListener('click', e=>{ if(e.target===productModalOverlay) closeProductModal(); });
 
-  document.getElementById('productSaveBtn').addEventListener('click', async ()=>{
+  document.getElementById('productSaveBtn').addEventListener('click', async (event)=>{
     if(!productForm.reportValidity()) return;
     const data = {
       name: document.getElementById('fProductName').value.trim(),
@@ -373,6 +378,8 @@
     formData.append('productDesc', data.name);
     formData.append('productQuantity', data.stock);
     formData.append('productPrice', data.price);
+    const finish = BkLoading.start(event.currentTarget, 'Saving...');
+    if (!finish) return;
     try {
       const response = await fetch(editEndpoint(state.editingId), {
         method: 'PATCH', credentials: 'include', body: formData
@@ -384,7 +391,7 @@
       await loadProducts();
     } catch(error) {
       showToast(error.message);
-    }
+    } finally { finish(); }
   });
 
   /* ---------------- View modal ---------------- */
@@ -432,7 +439,7 @@
   }
   document.getElementById('deleteCancelBtn').addEventListener('click', ()=>deleteModalOverlay.classList.remove('open'));
   deleteModalOverlay.addEventListener('click', e=>{ if(e.target===deleteModalOverlay) deleteModalOverlay.classList.remove('open'); });
-  document.getElementById('deleteConfirmBtn').addEventListener('click', async ()=>{
+  document.getElementById('deleteConfirmBtn').addEventListener('click', async (event)=>{
     const id = state.pendingDeleteId;
     if(!id) return;
     if(String(id).startsWith('tmp-')){
@@ -441,6 +448,8 @@
       render();
       return;
     }
+    const finish = BkLoading.start(event.currentTarget, 'Deleting...');
+    if (!finish) return;
     try {
       const response = await fetch(deleteEndpoint(id), { method: 'DELETE', credentials: 'include' });
       const result = await response.json().catch(() => ({}));
@@ -450,7 +459,7 @@
       await loadProducts();
     } catch(error) {
       showToast(error.message);
-    }
+    } finally { finish(); }
   });
 
   /* Sidebar / hamburger ab farmerDash.js sambhalta hai, isliye yahan koi code nahi. */

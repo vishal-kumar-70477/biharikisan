@@ -104,7 +104,8 @@
     }
 
     function load() {
-      S.loading = true; S.error = ''; draw();
+      if (!S.initialized) { S.initialized = true; S.loading = true; draw(); }
+      S.error = '';
       return UI.fetchJSON(cfg.endpoint).then(function (r) {
         S.loading = false;
         if (!r.ok) { S.items = []; S.error = UI.describeFailure(r, cfg.endpoint); }
@@ -148,7 +149,7 @@
       }
       if (S.error) {
         el.wrap.hidden = true;
-        setState(stateBlock('plug-zap', 'Not connected yet', S.error, true, h('button', { class: 'adm-btn adm-btn-ghost adm-btn-sm', type: 'button', onclick: load }, icon('refresh-cw'), 'Try again')));
+        setState(stateBlock('plug-zap', 'Not connected yet', S.error, true, h('button', { class: 'adm-btn adm-btn-ghost adm-btn-sm', type: 'button', onclick: e => BkLoading.run(e.currentTarget, 'Retrying...', load) }, icon('refresh-cw'), 'Try again')));
         return;
       }
       var rows = filtered();
@@ -174,7 +175,7 @@
 
     el.search.addEventListener('input', function () { S.q = el.search.value; S.page = 1; draw(); });
     el.status.addEventListener('change', function () { S.status = el.status.value; S.page = 1; draw(); });
-    el.refresh.addEventListener('click', load);
+    el.refresh.addEventListener('click', () => BkLoading.run(el.refresh, null, load));
     UI.onSearch(function (v) { el.search.value = v; S.q = v; S.page = 1; draw(); });
     load();
   }

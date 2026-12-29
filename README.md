@@ -2,7 +2,7 @@
 
 One Express server serves both the EJS pages and the API. Open the project folder containing package.json. Use Node.js 24.
 
-1. Copy your existing .env beside package.json, or copy .env.example to .env and fill in all eight values.
+1. Put your .env beside package.json, or in backend/.env, and fill in all eight values.
 2. Run `npm ci` from this folder.
 3. Run `npm start` or `npm run dev` for watch mode.
 4. Open http://localhost:3000 and check http://localhost:3000/health.

@@ -15,6 +15,8 @@
   href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css"
   rel="stylesheet"
 />
+<link rel="stylesheet" href="/css/dashboardCss/shared.css">
+<script src="/js/dashboardJs/loading.js"></script>
 </head>
 <body>
 <%- include('../partials/backButton') %>
@@ -94,11 +96,10 @@
   </aside>
 
   <header class="topbar">
-    <button class="hamburger" id="hamburgerBtn"><i data-lucide="menu"></i></button>
-    <div class="search-wrap"><i data-lucide="search"></i><input type="text" placeholder="Search crops, schemes, tips..."></div>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle navigation" aria-controls="sidebar"><i data-lucide="menu"></i></button>
+    <div class="search-wrap"><i data-lucide="search"></i><input type="text" aria-label="Search crops, schemes, tips" placeholder="Search crops, schemes, tips..."></div>
     <div class="top-actions">
-      <div class="weather-chip"><span>☀️</span><span>32°C   <%= data.address %></span></div>
-      <button class="icon-btn"><i data-lucide="bell"></i><span class="dot"></span></button>
+      <button class="icon-btn" aria-label="Notifications"><i data-lucide="bell"></i><span class="dot"></span></button>
       <div class="profile-btn">
         <div class="avatar">
           <%= data.userName
@@ -115,7 +116,7 @@
   <main class="main">
 
     <div class="section-head">
-      <h2>Farmer Verification</h2>
+      <h1>Farmer verification</h1>
     </div>
     <p class="vf-intro">Verify your farm to add a trust badge to your crop listings.</p>
 
@@ -282,7 +283,7 @@
   </main>
 </div>
 
-<div class="vf-toasts" id="vfToasts"></div>
+<div class="vf-toasts" id="vfToasts" aria-live="polite"></div>
 
 <script src="/js/farmerJs/farmerVerification.js"></script>
 </body>

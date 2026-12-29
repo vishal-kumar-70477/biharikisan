@@ -148,7 +148,10 @@
 
   function loadApplications() {
     return UI.fetchJSON(APPLICATIONS_ENDPOINT).then(function (r) {
-      if (!r.ok) return;
+      if (!r.ok) {
+        if (!live.verification) { renderVerification(); renderPending(); }
+        return;
+      }
       var list = Array.isArray(r.data) ? r.data : (r.data && (r.data.applications || r.data.data || r.data.items)) || [];
       var c = { pending: 0, approved: 0, rejected: 0 };
       var pend = [];
@@ -177,9 +180,11 @@
 
   renderCards();
   renderRegistrations();
-  renderVerification();
+  BkLoading.skeleton($('ovVerifChart'), 'Loading verifications');
   renderOrders();
-  renderPending();
+  const pendingItem = h('li');
+  $('ovPendingList').replaceChildren(pendingItem);
+  BkLoading.skeleton(pendingItem, 'Loading pending applications');
   renderFeed();
   table($('ovRegTable'), ['Name', 'Role', 'Registered'], SAMPLE.recentUsers);
   table($('ovOrderTable'), ['Order', 'Buyer', 'Crop', 'Amount', 'Status'], SAMPLE.recentOrders, 4);

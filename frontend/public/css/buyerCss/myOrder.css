@@ -84,7 +84,8 @@ img { max-width: 100%; display: block; }
 
 .skip-link {
   position: absolute;
-  left: -999px;
+  inset-inline-start: 12px;
+  clip-path: inset(50%);
   top: 0;
   background: var(--primary);
   color: var(--white);
@@ -92,7 +93,7 @@ img { max-width: 100%; display: block; }
   border-radius: var(--radius-md);
   z-index: 999;
 }
-.skip-link:focus { left: 12px; top: 12px; }
+.skip-link:focus { clip-path: none; top: 12px; }
 
 :focus-visible {
   outline: 2px solid var(--sky);

@@ -26,6 +26,8 @@
 
   $("logoutBtn")?.addEventListener("click", async (e) => {
     e.preventDefault();
+    const finish = BkLoading.start(e.currentTarget);
+    if (!finish) return;
     try {
       const response = await fetch("/biharikisan/auth/logout", { method: "get", credentials: "include" });
       const data = JSON.parse(await response.text());
@@ -33,7 +35,7 @@
       else toast(data.message || "Logout failed", true);
     } catch (error) {
       toast("Logout failed: " + error.message, true);
-    }
+    } finally { finish(); }
   });
 
   // ---------- helpers ----------
@@ -108,7 +110,10 @@
   }
 
   async function loadStatus() {
-    show("loading");
+    if (!submitting) {
+      BkLoading.skeleton($('vfLoading'), 'Checking verification status', 2);
+      show("loading");
+    }
     try {
       const response = await fetch(API_BASE + "/status", {
   method: "GET",

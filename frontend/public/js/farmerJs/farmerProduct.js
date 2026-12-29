@@ -361,10 +361,14 @@
   // LOAD PRODUCTS
   // =========================================================
  
+  let loadVersion = 0;
   async function loadProducts() {
-    grid.innerHTML = skeletonHTML();
-    refreshBtn?.classList.add("is-loading");
-    countEl.textContent = "Loading...";
+    const version = ++loadVersion;
+    const initial = !grid.childElementCount;
+    if (initial) {
+      grid.innerHTML = skeletonHTML();
+      BkLoading.skeleton(countEl, 'Loading listings', 1, 'count');
+    }
  
     try {
       const res = await fetch(ENDPOINTS.view, {
@@ -374,9 +378,10 @@
  
       const data = await res.json().catch(() => ({}));
  
+      if (version !== loadVersion) return;
       if (!res.ok || !data.success) {
         grid.innerHTML = errorHTML(data.message || `Request failed (${res.status}).`);
-        if (totalProductCount) totalProductCount.textContent = "0";
+        if (totalProductCount) totalProductCount.textContent = "Unavailable";
         bindRetry();
         return;
       }
@@ -393,20 +398,21 @@
  
     } catch (err) {
       console.error(err);
+      if (version !== loadVersion) return;
       grid.innerHTML = errorHTML("Network error — check your connection and try again.");
-      if (totalProductCount) totalProductCount.textContent = "0";
+      if (totalProductCount) totalProductCount.textContent = "Unavailable";
       bindRetry();
     } finally {
-      refreshBtn?.classList.remove("is-loading");
+      if (version === loadVersion && grid.querySelector('#puRetryBtn')) countEl.textContent = 'Unavailable';
       if (window.lucide) lucide.createIcons();
     }
   }
  
   function bindRetry() {
-    $("#puRetryBtn")?.addEventListener("click", loadProducts);
+    $("#puRetryBtn")?.addEventListener("click", e => BkLoading.run(e.currentTarget, 'Retrying...', loadProducts));
   }
  
-  refreshBtn?.addEventListener("click", loadProducts);
+  refreshBtn?.addEventListener("click", () => BkLoading.run(refreshBtn, 'Refreshing...', loadProducts));
  
  
   // =========================================================

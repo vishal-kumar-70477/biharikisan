@@ -34,10 +34,10 @@ logoutBtn.addEventListener("click", async (e) => {
     }
 });
 
-async function loadTotalProducts() {
+async function loadTotalProducts(retry = false) {
     const count = document.getElementById('totalProductCount');
     if (!count) return;
-    count.textContent = 'Loading...';
+    if (!retry) BkLoading.skeleton(count, 'Loading product count', 1, 'count');
     try {
         const response = await fetch('/biharikisan/seller/count-Products', { credentials:'include' });
         const result = await response.json();
@@ -45,7 +45,7 @@ async function loadTotalProducts() {
         count.textContent = result.totalProducts;
     } catch {
         count.innerHTML = 'Unavailable <button class="dashboard-retry" type="button">Retry count</button>';
-        count.querySelector('button').onclick = loadTotalProducts;
+        count.querySelector('button').onclick = e => BkLoading.run(e.currentTarget, 'Retrying...', () => loadTotalProducts(true));
     }
 }
 
@@ -87,11 +87,11 @@ function topProductCardHTML(p) {
     `;
 }
 
-async function loadTopProducts() {
+async function loadTopProducts(retry = false) {
     const grid = document.getElementById("topProductsGrid");
     if (!grid) return;
 
-    grid.innerHTML = `<div class="top-products-loading">Loading your products...</div>`;
+    if (!retry) BkLoading.skeleton(grid, 'Loading products', 3, 'cards');
 
     try {
         const response = await fetch(
@@ -125,7 +125,7 @@ async function loadTopProducts() {
 
     } catch (error) {
         grid.innerHTML = '<div class="top-products-empty dashboard-error">Could not load products. <button type="button" class="dashboard-retry">Retry</button></div>';
-        grid.querySelector('button').onclick = loadTopProducts;
+        grid.querySelector('button').onclick = e => BkLoading.run(e.currentTarget, 'Retrying...', () => loadTopProducts(true));
     }
 }
 

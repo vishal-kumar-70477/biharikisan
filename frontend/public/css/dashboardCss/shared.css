@@ -1,4 +1,4 @@
-/* Loaded only on the five dashboard entry points. */
+/* Dashboard pages, account screens and checkout. */
 :root {
   --bg: #f5f7f5;
   --surface: #fff;
@@ -396,3 +396,179 @@ button:disabled:not([type=submit]) { cursor:not-allowed; }
   #driverDashboard .route-line { display:none; }
   #driverDashboard .status-step { min-width:0; }
 }
+
+
+/* Account, inventory, verification and checkout screens */
+:where(.bk-page, .bk-main, .profile-page, .adm-header, .modal, .pu-modal, .address-modal__box) {
+  overflow-wrap: anywhere;
+}
+:is(.bk-layout, .bk-main-col, .bk-info__top, .bk-summary__item, .profile-heading, .adm-toolbar, .bk-farmer-card__body) > * {
+  min-inline-size: 0;
+}
+:is(.main, .bk-page, .bk-main, .profile-page) h1:not(.hero-greet) {
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
+  line-height: 1.3;
+}
+:is(.bk-title-block, .bk-page__title, .profile-heading, .bk-product__name, .section-heading, .vf-title, .bk-field, .address-modal__head),
+:is(.bk-page, .main, .modal, .pu-modal, .adm-content) form label {
+  text-align: start;
+}
+.profile-card, .bk-page .bk-card, .main .pu-upload-card {
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+.bk-page .bk-btn--primary, .main .pu-submit-btn {
+  background: var(--primary);
+  color: var(--surface);
+}
+:is(.bk-page, .bk-main, .main, .adm-content, .modal, .pu-modal) :is(input, textarea, select):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+:is(.address-modal__box, .pu-modal, .modal-overlay .modal, .bk-modal) {
+  max-block-size: calc(100dvh - 2rem - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: var(--space-4);
+}
+:is(.address-modal, .modal-overlay, .pu-modal-overlay, .bk-modal-overlay) {
+  overflow-y: auto;
+  padding-block: max(var(--space-3), env(safe-area-inset-top)) max(var(--space-3), env(safe-area-inset-bottom));
+}
+.av-chip.is-active, .bk-method.is-active strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.bk-page #itemImage, .bk-cart-item__img {
+  object-fit: cover;
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+}
+.bk-gallery__main #mainImage { object-fit: contain; }
+.dashboard-state {
+  text-align: center;
+  padding: var(--space-6);
+  line-height: 1.6;
+  color: var(--text-mute);
+}
+.dashboard-state a { color: var(--primary); text-decoration: underline; }
+.dashboard-state[hidden], [data-confirmation][hidden], #mainImage[hidden] { display: none; }
+@media (max-width: 48rem) {
+  :is(.bk-page,.main,.modal,.pu-modal,.adm-content) :is(input, select, textarea) {
+    font-size: 1rem;
+    max-inline-size: 100%;
+    scroll-margin-block: var(--space-6);
+  }
+  .bk-page .bk-layout { grid-template-columns: minmax(0, 1fr); }
+  .bk-page .bk-summary { position: static; }
+  .bk-page .bk-actions, .bk-page .bk-input-row, .bk-farmer-card__body, .adm-toolbar {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .profile-card { padding: var(--space-4); }
+  .profile-page { margin-block: var(--space-4); }
+}
+@media (max-width: 26rem) {
+  .bk-page .bk-form-grid { grid-template-columns: minmax(0, 1fr); }
+  .bk-page .bk-step { min-inline-size: 0; white-space: normal; }
+  .bk-page .bk-method { padding-inline: var(--space-3); }
+}
+
+#sidebar a[aria-disabled="true"] {
+  color: var(--text-mute);
+  cursor: not-allowed;
+  text-decoration: none;
+}
+#sidebar .bk-nav-link svg, .shell .hamburger svg, .bk-topbar [data-lucide] {
+  width: 20px;
+  height: 20px;
+}
+#sidebar a[aria-current="page"] { font-weight: 700; }
+
+/* Only the loading region paints placeholders. */
+.bk-placeholder {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--space-4);
+  width: 100%;
+  min-width: 0;
+  text-align: start;
+}
+.bk-placeholder > span {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+.bk-placeholder :is(i,b) {
+  display: block;
+  block-size: .75rem;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(100deg, var(--border) 30%, var(--bg) 48%, var(--border) 66%);
+  background-size: 240% 100%;
+  animation: bk-shimmer 1.5s linear infinite;
+}
+.bk-placeholder i { grid-row: span 2; block-size: 3rem; }
+.bk-placeholder b { width: 78%; }
+.bk-placeholder b:last-child { width: 48%; }
+.bk-placeholder--cards { grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
+.bk-placeholder--cards > span { grid-template-columns: minmax(0,1fr); }
+.bk-placeholder--cards i { aspect-ratio: 16/10; block-size: auto; }
+.bk-placeholder--count { display: inline-grid; width: 3rem; vertical-align: middle; }
+.bk-placeholder--count > span { display: block; }
+.bk-placeholder--count i { height: 1em; }
+.bk-placeholder--count b { display: none; }
+@keyframes bk-shimmer { from { background-position: 100% 0; } to { background-position: -75% 0; } }
+
+/* A progress ring for actions, dots for authentication and a small bar for saves. */
+:is(button,a)[aria-busy="true"] { cursor: progress; opacity: 1; }
+:is(button,a)[aria-busy="true"]:where(:not(:has(.pu-spin,.vf-btn-spinner,.fa-spin)))::after {
+  content: "";
+  display: inline-block;
+  width: .9em;
+  height: .9em;
+  flex: none;
+  margin-inline-start: .45em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  vertical-align: middle;
+  animation: bk-turn .75s linear infinite;
+}
+:is(.auth,.role-form) button[aria-busy="true"]::after {
+  width: .3em;
+  height: .3em;
+  margin-inline: .9em .6em;
+  border: 0;
+  background: currentColor;
+  box-shadow: -.5em 0 currentColor, .5em 0 currentColor;
+  animation: bk-dots .7s ease-in-out infinite alternate;
+}
+:is(#productSaveBtn,#addressForm button)[aria-busy="true"]::after {
+  width: 1.4em;
+  height: 3px;
+  border: 0;
+  border-radius: 3px;
+  background: currentColor;
+  animation: bk-bar .7s ease-in-out infinite alternate;
+}
+@keyframes bk-turn { to { transform: rotate(1turn); } }
+@keyframes bk-dots { to { opacity: .4; transform: translateY(-.2em); } }
+@keyframes bk-bar { from { transform: scaleX(.25); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .bk-placeholder :is(i,b) { background: var(--border); }
+}
+
+img.bk-photo-loading {
+  background: linear-gradient(100deg, var(--border) 30%, var(--bg) 48%, var(--border) 66%);
+  background-size: 240% 100%;
+  animation: bk-shimmer 1.5s linear infinite;
+}
+a[data-bk-navigating] {
+  background-image: linear-gradient(currentColor,currentColor);
+  background-position: bottom left;
+  background-repeat: no-repeat;
+  background-size: 30% 3px;
+  animation: bk-travel .8s ease-in-out infinite alternate;
+}
+@keyframes bk-travel { to { background-position: bottom right; } }

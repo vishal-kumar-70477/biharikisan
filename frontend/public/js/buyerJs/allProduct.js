@@ -31,7 +31,7 @@ function currency(n) {
 function escapeHtml(str) {
   const div = document.createElement("div");
   div.textContent = str ?? "";
-  return div.innerHTML;
+  return div.innerHTML.replaceAll('"', '&quot;');
 }
 
 
@@ -55,7 +55,12 @@ function renderSkeletons(count = 6) {
 
 
 function showError(message) {
-  errorBanner.textContent = message;
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.className = 'dashboard-retry';
+  retry.textContent = 'Retry';
+  retry.addEventListener('click', () => BkLoading.run(retry, 'Retrying...', () => fetchProducts(true)));
+  errorBanner.replaceChildren(message + ' ', retry);
   errorBanner.classList.remove("hidden");
 }
 
@@ -66,15 +71,14 @@ function hideError() {
 
 
 // ---- Fetch products ----
-async function fetchProducts() {
-
-  renderSkeletons();
-
-  skeletonGrid.classList.remove("hidden");
-  productGrid.classList.add("hidden");
-  emptyState.classList.add("hidden");
-
-  hideError();
+async function fetchProducts(retry = false) {
+  if (!retry) {
+    renderSkeletons();
+    skeletonGrid.classList.remove("hidden");
+    productGrid.classList.add("hidden");
+    emptyState.classList.add("hidden");
+    hideError();
+  }
 
   try {
 
@@ -85,8 +89,9 @@ async function fetchProducts() {
 
     const data = await res.json();
 
-    if (res.ok && data.success) {
+    if (res.ok && data.success && Array.isArray(data.products)) {
 
+      hideError();
       allProducts = data.products || [];
 
       renderProducts();
@@ -123,6 +128,7 @@ async function fetchProducts() {
 
 // ---- Render products (applies search filter) ----
 function renderProducts() {
+  if (!errorBanner.classList.contains("hidden")) return;
 
   const q = searchTerm.trim().toLowerCase();
 
@@ -198,6 +204,7 @@ function cardTemplate(p) {
         p.productImageUri
           ? `
             <img
+              loading="lazy" decoding="async"
               src="${escapeHtml(p.productImageUri)}"
               alt="${escapeHtml(p.productDesc)}"
             />
@@ -524,28 +531,4 @@ searchInput.addEventListener(
 );
 
 
-// ---- Mobile sidebar drawer ----
-const sidebarEl = document.getElementById("sidebar");
-const menuBtn = document.getElementById("menuBtn");
-const sidebarOverlay = document.getElementById("sidebarOverlay");
-
-function openSidebar() {
-  sidebarEl?.classList.add("open");
-  sidebarOverlay?.classList.add("show");
-}
-
-function closeSidebar() {
-  sidebarEl?.classList.remove("open");
-  sidebarOverlay?.classList.remove("show");
-}
-
-menuBtn?.addEventListener("click", openSidebar);
-sidebarOverlay?.addEventListener("click", closeSidebar);
-
-document
-  .querySelectorAll(".sidebar .nav-link, .sidebar .logout-link")
-  .forEach((link) => link.addEventListener("click", closeSidebar));
-
-
-// ---- Init ----
-fetchProducts();a
+fetchProducts();

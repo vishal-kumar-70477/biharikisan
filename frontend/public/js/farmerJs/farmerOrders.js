@@ -415,12 +415,14 @@ function orderCardHtml(order) {
   }
 
   /* ----- advance an order by exactly one stage ----- */
-  async function advanceOrder(orderId) {
+  async function advanceOrder(orderId, button) {
     var order = state.orders.find(function (o) { return o.id === orderId; });
     if (!order || order.cancelled) return;
     if (order.stage >= MAX_STAGE) return;     // already delivered
     if (busy[orderId]) return;                // ignore double clicks
 
+    const finish = BkLoading.start(button, 'Updating...');
+    if (!finish) return;
     busy[orderId] = true;
     var nextStage = order.stage + 1;          // never skips a stage
 
@@ -433,6 +435,7 @@ function orderCardHtml(order) {
     } catch (err) {
       showToast('Could not update order. Please try again.');
     } finally {
+      finish();
       busy[orderId] = false;
     }
   }
@@ -442,7 +445,7 @@ function orderCardHtml(order) {
     var btn = e.target.closest('[data-action="advance"]');
     if (!btn || btn.disabled) return;
     var card = btn.closest('[data-order-id]');
-    if (card) advanceOrder(card.getAttribute('data-order-id'));
+    if (card) advanceOrder(card.getAttribute('data-order-id'), btn);
   });
 
   // Broken crop image -> show the emoji instead
@@ -489,6 +492,7 @@ function orderCardHtml(order) {
 
   /* ----- init ----- */
   async function init() {
+    BkLoading.skeleton(listEl, 'Loading orders');
     try {
       state.orders = await OrdersApi.fetchOrders();
     } catch (err) {

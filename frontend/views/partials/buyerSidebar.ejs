@@ -1,0 +1,35 @@
+<%
+  const ordersLayout = active === 'orders';
+  const linkClass = ordersLayout ? 'bk-nav-link' : 'nav-item';
+  const links = [
+    ['dashboard', '/buyerDash', 'layout-grid', 'Dashboard'],
+    ['browse', '/allproduct', 'shopping-basket', 'Browse crops'],
+    ['orders', '/buyer/myOrder', 'clipboard-list', 'My orders'],
+    ['cart', '/cart', 'shopping-cart', 'Cart'],
+    ['sellers', '#', 'users', 'Saved sellers'],
+    ['payments', '#', 'wallet', 'Payments'],
+    ['tracking', '/buyer/myOrder', 'truck', 'Track delivery'],
+    ['help', '#', 'hand-heart', 'Help & support'],
+    ['settings', '#', 'settings', 'Settings']
+  ];
+%>
+<aside class="<%= ordersLayout ? 'bk-sidebar' : 'sidebar' %>" id="sidebar">
+  <div class="<%= ordersLayout ? 'bk-sidebar__brand' : 'brand-block' %>">
+    <div class="<%= ordersLayout ? 'bk-brand-line' : 'brand' %>"><span class="leaf">&#127806;</span> BIHARI KISAN</div>
+    <div class="<%= ordersLayout ? 'bk-brand-sub' : 'tagline' %>">Buyer Dashboard</div>
+  </div>
+  <nav class="<%= ordersLayout ? 'bk-sidebar__nav' : 'nav-scroll' %>" aria-label="Buyer navigation">
+    <% links.forEach(([key, href, icon, label]) => { %>
+      <a class="<%= linkClass %><%= key === active ? (ordersLayout ? ' is-active' : ' active') : '' %>"
+         <% if (href !== '#') { %>href="<%= href %>"<% } else { %>aria-disabled="true" title="Unavailable"<% } %>
+         <% if (key === active) { %>aria-current="page"<% } %>>
+        <i data-lucide="<%= icon %>" aria-hidden="true"></i><span class="label"><%= label %></span>
+      </a>
+    <% }) %>
+  </nav>
+  <div class="<%= ordersLayout ? 'bk-sidebar__foot' : 'sidebar-foot' %>">
+    <a class="<%= linkClass %> <%= ordersLayout ? 'bk-nav-link--logout' : 'logout-item' %>" id="logoutBtn" href="/">
+      <i data-lucide="log-out" aria-hidden="true"></i><span class="label">Logout</span>
+    </a>
+  </div>
+</aside>

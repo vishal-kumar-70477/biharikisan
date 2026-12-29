@@ -2,14 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Review Order — Bihari Kisan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css" rel="stylesheet"/>
+<script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="/css/buyerCss/orderSummary.css">
 <%- include('../partials/clarity') %>
+<link rel="stylesheet" href="/css/dashboardCss/shared.css">
+<script src="/js/dashboardJs/loading.js"></script>
+<script defer src="/js/dashboardJs/images.js"></script>
+<script defer src="/js/buyerJs/buyerDash.js"></script>
 </head>
 <body>
 <%- include('../partials/backButton') %>
@@ -17,35 +21,17 @@
 <div class="shell">
 
   <!-- ================= SIDEBAR (same as Buyer Dashboard) ================= -->
-  <aside class="sidebar" id="sidebar">
-    <div class="brand-block">
-      <div class="brand"><span class="leaf">🌾</span> BIHARI KISAN</div>
-      <div class="tagline">Buyer Dashboard</div>
-    </div>
-    <nav class="nav-scroll">
-      <a class="nav-item" href="/buyerDash"><i class="ri-apps-fill"></i><span class="label">Dashboard</span></a>
-      <a class="nav-item active" href="/allproduct"><i class="ri-shopping-basket-fill"></i><span class="label">Browse Crops</span></a>
-      <a class="nav-item" href="/buyer/myOrder"><i class="ri-survey-fill"></i><span class="label">My Orders</span></a>
-      <a class="nav-item" href="#"><i class="ri-group-fill"></i><span class="label">Saved Sellers</span></a>
-      <a class="nav-item" href="#"><i class="ri-wallet-fill"></i><span class="label">Payments</span></a>
-      <a class="nav-item" href="#"><i class="ri-truck-fill"></i><span class="label">Track Delivery</span></a>
-      <a class="nav-item" href="#"><i class="ri-hand-heart-fill"></i><span class="label">Help &amp; Support</span></a>
-      <a class="nav-item" href="#"><i class="ri-user-settings-fill"></i><span class="label">Settings</span></a>
-    </nav>
-    <div class="sidebar-foot">
-      <a class="nav-item logout-item" href="/"><i class="ri-logout-box-r-line"></i><span class="label">Logout</span></a>
-    </div>
-  </aside>
+  <%- include('../partials/buyerSidebar', { active: 'cart' }) %>
 
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
   <!-- ================= TOPBAR (same as Buyer Dashboard) ================= -->
   <header class="topbar">
-    <button type="button" class="hamburger" id="hamburgerBtn" aria-label="Open menu"><i class="ri-menu-line"></i></button>
-    <div class="search-wrap"><i class="ri-seo-line"></i><input type="text" placeholder="Search crops, sellers..."></div>
+    <button type="button" class="hamburger" id="hamburgerBtn" aria-label="Open menu"><i data-lucide="menu" aria-hidden="true"></i></button>
+    <div class="search-wrap"><i data-lucide="search" aria-hidden="true"></i><input type="text" aria-label="Search crops, sellers" placeholder="Search crops, sellers..."></div>
     <div class="top-actions">
-      <button type="button" class="icon-btn" aria-label="Notifications"><i class="ri-notification-3-fill"></i><span class="dot"></span></button>
-      <a href="/cart" class="icon-btn" aria-label="Cart"><i class="ri-shopping-basket-2-fill"></i></a>
+      <button type="button" class="icon-btn" aria-label="Notifications"><i data-lucide="bell" aria-hidden="true"></i><span class="dot"></span></button>
+      <a href="/cart" class="icon-btn" aria-label="Cart"><i data-lucide="shopping-basket" aria-hidden="true"></i></a>
       <div class="profile-btn">
         <div class="avatar"><%= data.userName
             .split(" ")
@@ -103,7 +89,7 @@
 
           <!-- ADDRESS MODAL -->
           <div id="addressModal" class="address-modal" style="display:none;">
-            <div class="address-modal__box">
+            <div class="address-modal__box" role="dialog" aria-modal="true" aria-labelledby="addressModalTitle">
 
               <div class="address-modal__head">
                 <div>
@@ -170,19 +156,18 @@
             <h2><i class="fa-solid fa-basket-shopping"></i> Order Item</h2>
           </div>
           <div class="bk-item" id="orderItem">
-            <img id="itemImage" src="https://images.unsplash.com/photo-1552642986-ccb41e7059e7?q=80&w=300&auto=format&fit=crop" alt="Desi Aloo">
+            <img id="itemImage" alt="">
             <div class="bk-item__body">
-              <h3 id="itemName">Desi Aloo</h3>
+              <h3 id="itemName"></h3>
               <p class="bk-item__seller">
                 <i class="fa-solid fa-circle-check bk-verified"></i>
-                Farmer: <strong id="itemSeller">Piyush Kumar</strong> · <span id="itemLocation">Bihar</span>
+                Farmer: <strong id="itemSeller"></strong> · <span id="itemLocation"></span>
               </p>
-              <p class="bk-item__qty">Quantity: <strong id="itemQty">5 KG</strong> &nbsp;·&nbsp; Price: <strong id="itemPrice">₹200 / KG</strong></p>
-              <p class="bk-item__delivery"><i class="fa-solid fa-truck"></i> Expected delivery: 2–4 working days</p>
+              <p class="bk-item__qty">Quantity: <strong id="itemQty"></strong> &nbsp;·&nbsp; Price: <strong id="itemPrice"></strong></p>
             </div>
             <div class="bk-item__subtotal">
               <span>Subtotal</span>
-              <strong id="itemSubtotal">₹1000</strong>
+              <strong id="itemSubtotal"></strong>
             </div>
           </div>
         </section>
@@ -198,7 +183,7 @@
         <h2>Price Details</h2>
         <div class="bk-summary__row">
           <span>Product Price</span>
-          <span id="sumProduct">₹1000</span>
+          <span id="sumProduct"></span>
         </div>
         <div class="bk-summary__row">
           <span>Delivery Charge</span>
@@ -215,12 +200,9 @@
         <div class="bk-summary__divider"></div>
         <div class="bk-summary__row bk-summary__row--total">
           <span>Total Amount</span>
-          <span id="sumTotal">₹1055</span>
+          <span id="sumTotal"></span>
         </div>
-        <div class="bk-summary__banner">
-          <i class="fa-solid fa-seedling"></i>
-          100% of the farmer support fee goes directly to the grower.
-        </div>
+
         <button id="continueBtn" class="bk-btn bk-btn--primary bk-btn--block">
           Continue to Payment <i class="fa-solid fa-arrow-right"></i>
         </button>
@@ -234,19 +216,6 @@
 
 </div>
 
-<script>
-  // Mobile sidebar toggle (same behaviour as the dashboard)
-  (function () {
-    var sidebar = document.getElementById('sidebar');
-    var backdrop = document.getElementById('sidebarBackdrop');
-    var btn = document.getElementById('hamburgerBtn');
-    function openNav() { sidebar.classList.add('open'); backdrop.classList.add('show'); }
-    function closeNav() { sidebar.classList.remove('open'); backdrop.classList.remove('show'); }
-    if (btn) btn.addEventListener('click', openNav);
-    if (backdrop) backdrop.addEventListener('click', closeNav);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeNav(); });
-  })();
-</script>
 <script src="/js/buyerJs/orderSummary.js"></script>
 </body>
 </html>

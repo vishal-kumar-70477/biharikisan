@@ -51,16 +51,16 @@ function revealProductContent() {
 let PRODUCT = {
   productId: PRODUCT_ID,
   productName: "",
-  productUnit: "Potato",
   sellerId: "",
   sellerName: "",
   sellerLocation: "",
   pricePerUnit: 0,
   unit: "KG",
   availableStock: 0,
-  deliveryCharge: 40,
-  platformFee: 10,
-  farmerSupportFee: 5,
+  // The cart and order endpoint currently use the product subtotal only.
+  deliveryCharge: 0,
+  platformFee: 0,
+  farmerSupportFee: 0,
   image: ""
 };
 
@@ -167,7 +167,20 @@ function setupCartButton() {
 
 // ================= LOAD PRODUCT =================
 
-async function loadProduct() {
+const productFailure = document.getElementById('productFailure');
+const missingPhoto = document.getElementById('missingPhoto');
+productFailure.querySelector('button').addEventListener('click', e => BkLoading.run(e.currentTarget, 'Retrying...', () => loadProduct(true)));
+mainImage.addEventListener('error', () => {
+  mainImage.hidden = true;
+  missingPhoto.hidden = false;
+});
+
+async function loadProduct(retry = false) {
+  if (!retry) {
+    productFailure.hidden = true;
+    loadingShell.style.display = '';
+    loadingShell.setAttribute('aria-busy', 'true');
+  }
 
   try {
 
@@ -181,7 +194,7 @@ async function loadProduct() {
 
     const data = await response.json();
 
-    if (!response.ok) {
+    if (!response.ok || data.price == null || data.availableQuantity == null) {
 
       throw new Error(
         data.message || "Product load failed"
@@ -198,7 +211,7 @@ async function loadProduct() {
       data.productDesc || "Fresh Crop";
 
     PRODUCT.sellerName =
-      data.sellerName || "Verified Farmer";
+      data.sellerName || "Seller unavailable";
 
     PRODUCT.pricePerUnit =
       Number(data.price || 0);
@@ -215,36 +228,9 @@ async function loadProduct() {
 
     // ================= UPDATE PRODUCT NAME =================
 
-    const productNameEl =
-      document.querySelector(".bk-product__name");
-
-    if (productNameEl) {
-
-      productNameEl.innerHTML =
-        `${PRODUCT.productName}
-        <span class="bk-unit-tag">
-          ${PRODUCT.productUnit}
-        </span>`;
-
-    }
-
-
-    // ================= UPDATE SELLER =================
-
-    const sellerNameEl =
-      document.querySelector(".bk-seller__name");
-
-    if (sellerNameEl) {
-
-      sellerNameEl.innerHTML =
-        `${PRODUCT.sellerName}
-        <i
-          class="fa-solid fa-circle-check bk-verified"
-          title="Farm Verified">
-        </i>`;
-
-    }
-
+    document.querySelector('.bk-breadcrumb [aria-current]').textContent = PRODUCT.productName;
+    document.querySelector('.bk-product__name').textContent = PRODUCT.productName;
+    document.querySelector('.bk-seller__name').textContent = PRODUCT.sellerName;
 
     // ================= UPDATE PRICE =================
 
@@ -279,6 +265,8 @@ async function loadProduct() {
 
     // ================= PRODUCT IMAGE =================
 
+    mainImage.hidden = !PRODUCT.image;
+    missingPhoto.hidden = !!PRODUCT.image;
     if (PRODUCT.image) {
 
       mainImage.src =
@@ -295,15 +283,16 @@ async function loadProduct() {
     quantity = 1;
 
     renderQuantity();
+    productFailure.hidden = true;
     revealProductContent();
 
 
   } catch (error) {
 
-    console.error(
-      "Product loading error:",
-      error
-    );
+    loadingShell.style.display = 'none';
+    productFailure.hidden = false;
+  } finally {
+    loadingShell.setAttribute('aria-busy', 'false');
 
   }
 

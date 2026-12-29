@@ -71,8 +71,8 @@
     /* ---------------- data ---------------- */
 
     function load() {
-      S.loading = true; S.error = '';
-      render();
+      if (!S.initialized) { S.initialized = true; S.loading = true; render(); }
+      S.error = '';
       return UI.fetchJSON(cfg.endpoints.list).then(function (r) {
         S.loading = false;
         if (!r.ok) { S.items = []; S.error = UI.describeFailure(r, cfg.endpoints.list); }
@@ -141,7 +141,11 @@
       $('avCountPending').textContent = c.pending;
       $('avCountApproved').textContent = c.approved;
       $('avCountRejected').textContent = c.rejected;
-      els.chips.querySelectorAll('.av-chip').forEach(function (b) { b.classList.toggle('is-active', b.dataset.status === S.status); });
+      els.chips.querySelectorAll('.av-chip').forEach(function (button) {
+        const selected = button.dataset.status === S.status;
+        button.classList.toggle('is-active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
 
       els.tbody.textContent = '';
       els.pager.hidden = true;
@@ -159,7 +163,7 @@
 
       if (S.error) {
         els.tableWrap.hidden = true;
-        var retry = h('button', { class: 'adm-btn adm-btn-ghost adm-btn-sm', type: 'button', onclick: load }, icon('refresh-cw'), 'Try again');
+        var retry = h('button', { class: 'adm-btn adm-btn-ghost adm-btn-sm', type: 'button', onclick: e => BkLoading.run(e.currentTarget, 'Retrying...', load) }, icon('refresh-cw'), 'Try again');
         setState(stateBlock('triangle-alert', 'Could not load ' + cfg.label + ' applications', S.error, retry, true));
         return;
       }
@@ -324,12 +328,12 @@
       modal.setContent(detailContent(it, note));
 
       var actions = [
-        h('button', { class: 'adm-btn adm-btn-ghost adm-spacer', type: 'button', onclick: function () { refreshDetail(); } }, icon('refresh-cw'), 'Refresh')
+        h('button', { class: 'adm-btn adm-btn-ghost adm-spacer', type: 'button', onclick: e => BkLoading.run(e.currentTarget, 'Refreshing...', () => refreshDetail()) }, icon('refresh-cw'), 'Refresh')
       ];
       if (it.status === 'pending') {
         actions.push(
-          h('button', { class: 'adm-btn adm-btn-danger-ghost', type: 'button', onclick: function () { decide('reject'); } }, icon('x'), 'Reject application'),
-          h('button', { class: 'adm-btn adm-btn-success', type: 'button', onclick: function () { decide('approve'); } }, icon('check'), 'Approve application')
+          h('button', { class: 'adm-btn adm-btn-danger-ghost', type: 'button', onclick: e => decide('reject', e.currentTarget) }, icon('x'), 'Reject application'),
+          h('button', { class: 'adm-btn adm-btn-success', type: 'button', onclick: e => decide('approve', e.currentTarget) }, icon('check'), 'Approve application')
         );
       }
       actions.push(h('button', { class: 'adm-btn adm-btn-ghost', type: 'button', onclick: function () { modal.close(); } }, 'Close'));
@@ -359,7 +363,8 @@
       });
     }
 
-    function decide(action) {
+    function decide(action, button) {
+      if (S.deciding) return;
       var it = S.detail;
       if (!it) return;
       var isApprove = action === 'approve';
@@ -373,7 +378,10 @@
         confirmLabel: 'Reject application', tone: 'danger', reason: true, reasonLabel: 'Reason for rejection',
         reasonPlaceholder: 'For example: the Aadhaar photo is blurred, please upload a clear one.'
       }).then(function (c) {
-        if (!c.confirmed) return;
+        if (!c.confirmed || S.deciding) return;
+        const finish = BkLoading.start(button, isApprove ? 'Approving...' : 'Rejecting...');
+        if (!finish) return;
+        S.deciding = true;
         var endpoint = isApprove ? cfg.endpoints.approve(it.id) : cfg.endpoints.reject(it.id);
         return UI.fetchJSON(endpoint, { method: 'PATCH', body: isApprove ? undefined : { reason: c.reason } }).then(function (r) {
           if (!(r.ok && (!r.data || r.data.success !== false))) {
@@ -383,9 +391,9 @@
           UI.toast(isApprove ? 'Application approved' : 'Application rejected', 'success');
           return load().then(function () {
             var fresh = S.items.filter(function (i) { return i.id === it.id; })[0];
-            if (fresh) { S.detail = fresh; renderDetail(); refreshDetail(true); }
+            if (fresh && S.detailId === it.id) { S.detail = fresh; renderDetail(); refreshDetail(true); }
           });
-        });
+        }).finally(() => { S.deciding = false; finish(); });
       });
     }
 
@@ -397,10 +405,7 @@
     els.status.addEventListener('change', function () { S.status = els.status.value; resetPage(); });
     els.from.addEventListener('change', function () { S.from = els.from.value; resetPage(); });
     els.to.addEventListener('change', function () { S.to = els.to.value; resetPage(); });
-    els.refresh.addEventListener('click', function () {
-      els.refresh.disabled = true; els.refresh.classList.add('adm-spin');
-      load().then(function () { els.refresh.disabled = false; els.refresh.classList.remove('adm-spin'); });
-    });
+    els.refresh.addEventListener('click', () => BkLoading.run(els.refresh, null, load));
     els.chips.addEventListener('click', function (e) {
       var b = e.target.closest('.av-chip');
       if (!b) return;

@@ -4,171 +4,142 @@
 
 const API_BASE = "/biharikisan/buyer";
 
-const FALLBACK_ORDER = {
-  productId: "BK-CROP-1042",
-  productName: "Desi Aloo",
-  productImage: "https://images.unsplash.com/photo-1552642986-ccb41e7059e7?q=80&w=300&auto=format&fit=crop",
-  sellerName: "Piyush Kumar",
-  sellerLocation: "Bihar",
-  quantity: 5,
-  unit: "KG",
-  pricePerUnit: 200,
-  subtotal: 1000,
-  deliveryCharge: 40,
-  platformFee: 10,
-  farmerSupportFee: 5,
-  total: 1050
-};
-
 function formatRupees(amount) {
   return "₹" + Number(amount).toLocaleString("en-IN");
 }
 
 function loadOrder() {
-  try {
-    const raw = localStorage.getItem("bkOrder");
-    if (!raw) return FALLBACK_ORDER;
-    return { ...FALLBACK_ORDER, ...JSON.parse(raw) };
-  } catch (err) {
-    console.warn("Could not read saved order, using fallback:", err);
-    return FALLBACK_ORDER;
-  }
+    try {
+        const saved = JSON.parse(localStorage.getItem('bkOrder'));
+        if (saved?.productId && saved.quantity > 0 && Number.isFinite(saved.subtotal)) return saved;
+    } catch {
+        // Storage can be unavailable in private browsing.
+    }
+    const main = document.querySelector('main');
+    main.innerHTML = '<div class="dashboard-state" role="status"><h1>No order to review</h1><a href="/cart">Return to cart</a> or <a href="/allproduct">browse crops</a>.</div>';
+    return null;
 }
 
 const order = loadOrder();
 
-function renderSummary(order) {
-  document.getElementById("itemImage").src = order.productImage;
-  document.getElementById("itemName").textContent = order.productName;
-  document.getElementById("itemQty").textContent = `${order.quantity} ${order.unit}`;
-  document.getElementById("sumProduct").textContent = formatRupees(order.subtotal);
-  document.getElementById("sumDelivery").textContent = formatRupees(order.deliveryCharge);
-  document.getElementById("sumPlatform").textContent = formatRupees(order.platformFee);
-  document.getElementById("sumTotal").textContent = formatRupees(
-    order.subtotal + order.deliveryCharge + order.platformFee
-  );
-}
-renderSummary(order);
+if (order) initPayment(order);
 
-/* ---------- Payment method switching ---------- */
-let selectedMethod = "upi";
-const methodEls = document.querySelectorAll(".bk-method");
-
-function selectMethod(methodEl) {
-  methodEls.forEach((el) => {
-    el.classList.remove("is-active");
-    el.setAttribute("aria-checked", "false");
-  });
-  document.querySelectorAll(".bk-method__panel").forEach((panel) => {
-    panel.hidden = true;
-  });
-
-  methodEl.classList.add("is-active");
-  methodEl.setAttribute("aria-checked", "true");
-  selectedMethod = methodEl.dataset.method;
-
-  const panel = document.querySelector(`.bk-method__panel[data-panel="${selectedMethod}"]`);
-  if (panel) panel.hidden = false;
-}
-
-methodEls.forEach((el) => {
-  el.addEventListener("click", () => selectMethod(el));
-  el.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      selectMethod(el);
-    }
-  });
-});
-
-/* ---------- UPI verify (mock) ---------- */
-const verifyUpiBtn = document.getElementById("verifyUpiBtn");
-if (verifyUpiBtn) {
-  verifyUpiBtn.addEventListener("click", () => {
-    const upiId = document.getElementById("upiId").value.trim();
-    const hint = document.getElementById("upiHint");
-    if (!upiId.includes("@")) {
-      hint.textContent = "Enter a valid UPI ID, e.g. yourname@upi";
-      hint.style.color = "#B23A3A";
-      return;
-    }
-    hint.textContent = `✓ ${upiId} looks good and is ready for payment.`;
-    hint.style.color = "#2D6A4F";
-  });
-}
-
-/* ---------- Card save (mock, no real storage of card data) ---------- */
-const saveCardBtn = document.getElementById("saveCardBtn");
-if (saveCardBtn) {
-  saveCardBtn.addEventListener("click", () => {
-    const number = document.getElementById("cardNumber").value.trim();
-    const name = document.getElementById("cardName").value.trim();
-    if (!number || !name) {
-      alert("Please fill in your card details to continue.");
-      return;
-    }
-    alert("Card details saved securely for this order.");
-  });
-}
-
-/* ---------- Place order ---------- */
-const placeOrderBtn = document.getElementById("placeOrderBtn");
-const btnLabel = placeOrderBtn.querySelector(".bk-btn__label");
-
-function generateOrderId() {
-  const year = new Date().getFullYear();
-  const random = Math.floor(100000 + Math.random() * 900000);
-  return `BK-${year}-${random}`;
-}
-
-async function placeOrder() {
-  if (placeOrderBtn.disabled) return; // prevent duplicate submission
-  placeOrderBtn.disabled = true;
-  btnLabel.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Placing your order...`;
-
-  const finalOrder = {
-    ...order,
-    total: order.subtotal + order.deliveryCharge + order.platformFee,
-    paymentMethod: selectedMethod,
-    orderId: generateOrderId(),
-    orderDate: new Date().toISOString(),
-    status: "Confirmed"
-  };
-
-  try {
-    const response = await fetch(
-      `${API_BASE}/place-Order/${order.productId}`,
-      {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        quantity: order.quantity,
-        paymentMethod: selectedMethod
-      })
-      }
+function initPayment(order) {
+  function renderSummary(order) {
+    const image = document.getElementById("itemImage");
+    image.alt = order.productName;
+    if (order.productImage) image.src = order.productImage;
+    else image.replaceWith('No photo');
+    document.getElementById("itemName").textContent = order.productName;
+    document.getElementById("itemQty").textContent = `${order.quantity} ${order.unit}`;
+    document.getElementById("sumProduct").textContent = formatRupees(order.subtotal);
+    document.getElementById("sumDelivery").textContent = formatRupees(order.deliveryCharge);
+    document.getElementById("sumPlatform").textContent = formatRupees(order.platformFee);
+    document.getElementById("sumTotal").textContent = formatRupees(
+      order.subtotal + order.deliveryCharge + order.platformFee
     );
+  }
+  renderSummary(order);
 
-    const data = await response.json();
+  /* ---------- Payment method switching ---------- */
+  let selectedMethod = "upi";
+  const methodEls = document.querySelectorAll(".bk-method");
 
-    if (!response.ok || !data.success) {
-      throw new Error(data.message || "Order place nahi hua");
-    }
+  function selectMethod(methodEl) {
+    methodEls.forEach((el) => {
+      el.tabIndex = -1;
+      el.classList.remove("is-active");
+      el.setAttribute("aria-checked", "false");
+    });
+    document.querySelectorAll(".bk-method__panel").forEach((panel) => {
+      panel.hidden = true;
+    });
 
-    finalOrder.orderId = data.orderId;
-  } catch (err) {
-    console.error("Order placement failed:", err);
-    alert(err.message || "Order place nahi hua");
-    placeOrderBtn.disabled = false;
-    btnLabel.textContent = "Place Order";
-    return;
+    methodEl.tabIndex = 0;
+    methodEl.classList.add("is-active");
+    methodEl.setAttribute("aria-checked", "true");
+    selectedMethod = methodEl.dataset.method;
+
+    const panel = document.querySelector(`.bk-method__panel[data-panel="${selectedMethod}"]`);
+    if (panel) panel.hidden = false;
   }
 
-  localStorage.setItem("bkConfirmedOrder", JSON.stringify(finalOrder));
+  methodEls.forEach((el, index) => {
+    el.addEventListener("click", () => selectMethod(el));
+    el.addEventListener("keydown", (e) => {
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+        e.preventDefault();
+        const delta = ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 1;
+        const next = methodEls[(index + delta + methodEls.length) % methodEls.length];
+        selectMethod(next);
+        next.focus();
+        return;
+      }
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        selectMethod(el);
+      }
+    });
+  });
 
-  setTimeout(() => {
-    window.location.href = "/orderConform";
-  }, 900);
+  selectMethod(methodEls[0]);
+
+  /* ---------- Place order ---------- */
+  const placeOrderBtn = document.getElementById("placeOrderBtn");
+  const btnLabel = placeOrderBtn.querySelector(".bk-btn__label");
+
+  async function placeOrder() {
+    if (placeOrderBtn.disabled) return; // prevent duplicate submission
+    placeOrderBtn.disabled = true;
+    btnLabel.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Placing your order...`;
+
+    const finalOrder = {
+      ...order,
+      total: order.subtotal + order.deliveryCharge + order.platformFee,
+      paymentMethod: selectedMethod,
+      orderDate: new Date().toISOString()
+    };
+
+    try {
+      const response = await fetch(
+        `${API_BASE}/place-Order/${order.productId}`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            quantity: order.quantity,
+            paymentMethod: selectedMethod
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Order place nahi hua");
+      }
+
+      if (!data.orderId) {
+        window.location.href = '/buyer/myOrder';
+        return;
+      }
+      finalOrder.orderId = data.orderId;
+    } catch (err) {
+      console.error("Order placement failed:", err);
+      alert(err.message || "Order place nahi hua");
+      placeOrderBtn.disabled = false;
+      btnLabel.textContent = "Place Order";
+      return;
+    }
+
+    try {
+      localStorage.setItem("bkConfirmedOrder", JSON.stringify(finalOrder));
+      window.location.href = "/orderConform";
+    } catch {
+      window.location.href = "/buyer/myOrder";
+    }
+  }
+
+  placeOrderBtn.addEventListener("click", placeOrder);
 }
-
-placeOrderBtn.addEventListener("click", placeOrder);

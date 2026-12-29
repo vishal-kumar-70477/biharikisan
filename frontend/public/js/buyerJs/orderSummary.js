@@ -8,36 +8,20 @@ const EDIT_ADDRESS_ENDPOINT = `${API_BASE}/edit-Address`;
 const ADD_ADDRESS_ENDPOINT = `${API_BASE}/add-Address`;
 const VIEW_ADDRESS_ENDPOINT = `${API_BASE}/view-Addresses`;
 
-const FALLBACK_ORDER = {
-    productId: "BK-CROP-1042",
-    productName: "Desi Aloo",
-    productImage: "https://images.unsplash.com/photo-1552642986-ccb41e7059e7?q=80&w=300&auto=format&fit=crop",
-    sellerName: "Piyush Kumar",
-    sellerLocation: "Bihar",
-    quantity: 5,
-    unit: "KG",
-    pricePerUnit: 200,
-    subtotal: 1000,
-    deliveryCharge: 0,
-    platformFee: 0,
-    farmerSupportFee: 0,
-    total: 1000
-};
-
 function formatRupees(amount) {
     return "₹" + Number(amount || 0).toLocaleString("en-IN");
 }
 
 function loadOrder() {
     try {
-        const raw = localStorage.getItem("bkOrder");
-        if (!raw) return FALLBACK_ORDER;
-        const parsed = JSON.parse(raw);
-        return { ...FALLBACK_ORDER, ...parsed };
-    } catch (error) {
-        console.warn("Could not read saved order:", error);
-        return FALLBACK_ORDER;
+        const saved = JSON.parse(localStorage.getItem('bkOrder'));
+        if (saved?.productId && saved.quantity > 0 && Number.isFinite(saved.subtotal)) return saved;
+    } catch {
+        // Storage can be unavailable in private browsing.
     }
+    const main = document.querySelector('main');
+    main.innerHTML = '<div class="dashboard-state" role="status"><h1>No order to review</h1><a href="/cart">Return to cart</a> or <a href="/allproduct">browse crops</a>.</div>';
+    return null;
 }
 
 function renderOrder(order) {
@@ -54,7 +38,11 @@ function renderOrder(order) {
     const sumFarmerFee = document.getElementById("sumFarmerFee");
     const sumTotal = document.getElementById("sumTotal");
 
-    if (itemImage) { itemImage.src = order.productImage || ""; itemImage.alt = order.productName || "Product"; }
+    if (itemImage) {
+        itemImage.alt = order.productName || 'Product';
+        if (order.productImage) itemImage.src = order.productImage;
+        else itemImage.replaceWith('No photo');
+    }
     if (itemName) itemName.textContent = order.productName || "";
     if (itemSeller) itemSeller.textContent = order.sellerName || "";
     if (itemLocation) itemLocation.textContent = order.sellerLocation || "";
@@ -82,7 +70,8 @@ const continueBtn = document.getElementById("continueBtn");
 
 let addressMode = "edit";
 let savedAddresses = { address: null, address2: null };
-let selectedAddressKey = localStorage.getItem("bkSelectedAddressKey") || "address";
+let selectedAddressKey = "address";
+try { selectedAddressKey = localStorage.getItem("bkSelectedAddressKey") || "address"; } catch { /* Handled by loadOrder */ }
 
 function getSelectedAddress() {
     if (!savedAddresses) return null;
@@ -101,12 +90,7 @@ async function loadAddresses() {
     const addressList = document.getElementById("addressList");
     if (!addressList) { console.warn("addressList element not found."); return; }
 
-    addressList.innerHTML = `
-        <div class="address-loading">
-            <i class="fa-solid fa-spinner fa-spin"></i>
-            <span>Loading address...</span>
-        </div>
-    `;
+    if (!addressList.querySelector('input')) BkLoading.skeleton(addressList, 'Loading addresses', 2);
 
     try {
         const response = await fetch(VIEW_ADDRESS_ENDPOINT, {
@@ -250,7 +234,9 @@ function showEmptyAddress(addressList) {
     `;
 }
 
+let addressTrigger;
 async function openAddressModal(mode) {
+    addressTrigger = document.activeElement;
     if (!addressModal || !addressForm) { console.warn("Address modal elements not found."); return; }
 
     addressMode = mode;
@@ -291,7 +277,7 @@ async function openAddressModal(mode) {
     addressModal.style.display = "flex";
     document.body.classList.add("address-modal-open");
 
-    setTimeout(() => { if (addressVillage) addressVillage.focus(); }, 100);
+    addressVillage?.focus();
 }
 
 function closeModal() {
@@ -299,6 +285,7 @@ function closeModal() {
     addressModal.style.display = "none";
     document.body.classList.remove("address-modal-open");
     if (addressForm) addressForm.reset();
+    addressTrigger?.focus();
 }
 
 if (changeAddressBtn) {
@@ -326,6 +313,14 @@ if (addressModal) {
 }
 
 document.addEventListener("keydown", (event) => {
+    if (event.key === "Tab" && addressModal?.style.display === "flex") {
+        const fields = addressModal.querySelectorAll('button:enabled, input:enabled:not([type=hidden])');
+        const first = fields[0], last = fields[fields.length - 1];
+        if (document.activeElement === (event.shiftKey ? first : last)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+        }
+    }
     if (event.key === "Escape" && addressModal && addressModal.style.display === "flex") {
         closeModal();
     }
@@ -350,6 +345,13 @@ if (addressForm) {
             return;
         }
 
+        const save = addressForm.querySelector('[type=submit]');
+        if (save.disabled) return;
+        const label = save.innerHTML;
+        save.disabled = true;
+        save.setAttribute('aria-busy','true');
+        save.textContent = 'Saving...';
+        addressForm.setAttribute('aria-busy', 'true');
         const addressData = { village, district, state, pincode };
 
         try {
@@ -387,6 +389,11 @@ if (addressForm) {
         } catch (error) {
             console.error("ADDRESS ERROR:", error);
             alert(error.message || "Something went wrong while saving address.");
+        } finally {
+            save.disabled = false;
+            save.removeAttribute('aria-busy');
+            save.innerHTML = label;
+            addressForm.removeAttribute("aria-busy");
         }
     });
 }
@@ -402,6 +409,7 @@ if (continueBtn) {
         console.log("FINAL SELECTED ADDRESS:", selectedAddressKey, selectedAddress);
 
         const order = loadOrder();
+        if (!order) return;
         order.deliveryAddress = selectedAddress;
         order.selectedAddressKey = selectedAddressKey;
 
@@ -416,5 +424,7 @@ if (continueBtn) {
 }
 
 const order = loadOrder();
-renderOrder(order);
-loadAddresses();
+if (order) {
+    renderOrder(order);
+    loadAddresses();
+}

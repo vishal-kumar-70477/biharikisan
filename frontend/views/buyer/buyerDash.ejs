@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BIHARI KISAN — Buyer Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -10,32 +10,15 @@
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
  <%- include('../partials/clarity') %>
 <link rel="stylesheet" href="/css/dashboardCss/shared.css">
+<script src="/js/dashboardJs/loading.js"></script>
 <script defer src="/js/dashboardJs/images.js"></script>
+<script defer src="/js/buyerJs/buyerDash.js"></script>
 </head>
-<body>
+<body class="buyer-dashboard">
 <%- include('../partials/backButton') %>
 <%- include('../partials/mobileBottomNav', { role: 'buyer', active: 'dashboard' }) %>
 <div class="shell">
-  <aside class="sidebar" id="sidebar">
-    <div class="brand-block">
-      <div class="brand"><span class="leaf">🌾</span> BIHARI KISAN</div>
-      <div class="tagline">Buyer Dashboard</div>
-    </div>
-    <nav class="nav-scroll">
-      <a class="nav-item active" href="#"><i data-lucide="layout-grid" aria-hidden="true"></i><span class="label">Dashboard</span></a>
-      <a class="nav-item" href="/allproduct"><i data-lucide="shopping-basket" aria-hidden="true"></i><span class="label">Browse Crops</span></a>
-      <a class="nav-item" href="/buyer/myOrder"><i data-lucide="clipboard-list" aria-hidden="true"></i><span class="label">My Orders</span>
-</a>
-      <a class="nav-item" href="#"><i data-lucide="users" aria-hidden="true"></i><span class="label">Saved Sellers</span></a>
-      <a class="nav-item" href="#"><i data-lucide="wallet" aria-hidden="true"></i><span class="label">Payments</span></a>
-      <a class="nav-item" href="#"><i data-lucide="truck" aria-hidden="true"></i><span class="label">Track Delivery</span></a>
-      <a class="nav-item" href="#"><i data-lucide="hand-heart" aria-hidden="true"></i><span class="label">Help &amp; Support</span></a>
-      <a class="nav-item" href="#"><i data-lucide="settings" aria-hidden="true"></i><span class="label">Settings</span></a>
-    </nav>
-    <div class="sidebar-foot">
-      <a class="nav-item logout-item"  id="logoutBtn" href="#"><i data-lucide="log-out"></i><span class="label">Logout</span></a>
-    </div>
-  </aside>
+  <%- include('../partials/buyerSidebar', { active: 'dashboard' }) %>
 
   <!-- NEW: dim backdrop behind the open mobile sidebar -->
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -69,11 +52,31 @@
       </div>
       <div class="hero-right">
         <svg class="hero-illustration" aria-hidden="true" viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <ellipse cx="70" cy="108" rx="52" ry="8" fill="rgba(255,255,255,0.15)"/>
-          <path d="M40 50h60l-7 46a8 8 0 01-8 7H55a8 8 0 01-8-7l-7-46z" fill="#fff" opacity="0.9"/>
-          <path d="M52 50c0-14 8-24 18-24s18 10 18 24" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/>
-          <circle cx="58" cy="70" r="6" fill="#FFD54F"/><circle cx="72" cy="66" r="7" fill="#EF5350"/>
-          <circle cx="84" cy="72" r="6" fill="#66BB6A"/><circle cx="66" cy="80" r="6" fill="#FFA726"/>
+          <defs>
+            <linearGradient id="bag" x2=".8" y2="1">
+              <stop stop-color="#fff"/><stop offset=".62" stop-color="#e8f4ff"/><stop offset="1" stop-color="#9cc7ff"/>
+            </linearGradient>
+            <linearGradient id="handle" x2="1" y2=".3">
+              <stop stop-color="#ffc34d"/><stop offset=".45" stop-color="#fff2a8"/><stop offset="1" stop-color="#e69324"/>
+            </linearGradient>
+            <radialGradient id="fruit" cx=".3" cy=".2" r=".85">
+              <stop stop-color="#ffaca1"/><stop offset=".46" stop-color="#ff5542"/><stop offset="1" stop-color="#bc251e"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="73" cy="108" rx="46" ry="6" fill="#053778" opacity=".32"/>
+          <g transform="rotate(-7 70 60)">
+            <path d="M28 42 49 33H117L102 48Z" fill="#648fc5"/>
+            <path d="M57 40C57 3 94 3 94 40" stroke="#e7972f" stroke-width="7"/>
+            <path d="M68 44Q62 13 32 17Q36 40 68 44" fill="#98df59"/>
+            <path d="M72 46Q86 12 116 16Q109 45 72 46" fill="#59bc61"/>
+            <circle cx="78" cy="40" r="16" fill="url(#fruit)"/>
+            <path d="M72 27 78 30 87 23 81 31 89 33 77 34Z" fill="#297e45"/>
+            <path d="M97 45 117 33 112 88Q112 93 107 96L94 103Z" fill="#79abea"/>
+            <path d="M28 42H102L98 97Q98 104 91 104H40Q33 104 33 97Z" fill="url(#bag)"/>
+            <path d="M47 51C47 86 84 86 84 51" stroke="#719ddb" stroke-opacity=".5" stroke-width="8" stroke-linecap="round"/>
+            <path d="M47 49C47 82 84 82 84 49" stroke="url(#handle)" stroke-width="7" stroke-linecap="round"/>
+          </g>
+          <path d="M16 25v12m-6-6h12m100 34v9m-4.5-4.5h9" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
         </svg>
       </div>
     </section>
@@ -86,7 +89,7 @@
     </section>
 
     <section class="grid-2col">
-      <div class="card" style="padding:20px;">
+      <div class="card">
         <div class="section-head"><h2>Order summary</h2><a class="link" href="/buyer/myOrder">View all</a></div>
         <div class="crop-market-grid" style="padding:0;">
           <% if (orders && orders.length) { %>
@@ -124,7 +127,7 @@
       </div>
     </section>
 
-    <section class="card" style="padding:20px;">
+    <section class="card">
       <div class="section-head"><h2>Order details</h2><a class="link" href="/buyer/myOrder">View all</a></div>
       <div class="order-scroll" role="region" aria-label="Order details" tabindex="0">
       <table class="orders-table">
@@ -164,7 +167,6 @@
     </section>
   </main>
 </div>
-<script src="/js/buyerJs/buyerDash.js"></script>
 
 </body>
 </html>
