@@ -5,12 +5,12 @@
     { key: 'farm',         href: '/farmer/allproduct',   icon: 'sprout',           label: 'My Farm' },
     { key: 'sell',         href: '/farmerProduct',       icon: 'shopping-basket',  label: 'Sell My Crop' },
     { key: 'verification', href: '/farmerVerification',  icon: 'badge-check',      label: 'Farmer Verification' },
-    { key: 'weather',      href: '#',                    icon: 'cloud-sun',        label: 'Weather & Advisory' },
     { key: 'orders',       href: '/farmerOrders',        icon: 'package',          label: 'Orders' },
-    { key: 'market',       href: '#',                    icon: 'line-chart',       label: 'Market Prices' },
-    { key: 'schemes',      href: '#',                    icon: 'landmark',         label: 'Government Schemes' },
-    { key: 'help',         href: '#',                    icon: 'life-buoy',        label: 'Help & Support' },
-    { key: 'settings',     href: '#',                    icon: 'settings',         label: 'Settings' }
+    { key: 'weather',      href: '#',                    icon: 'cloud-sun',        label: 'Weather & Advisory', comingSoon: true },
+    { key: 'market',       href: '#',                    icon: 'line-chart',       label: 'Market Prices', comingSoon: true },
+    { key: 'schemes',      href: '#',                    icon: 'landmark',         label: 'Government Schemes', comingSoon: true },
+    { key: 'help',         href: '#',                    icon: 'life-buoy',        label: 'Help & Support', comingSoon: true },
+    { key: 'settings',     href: '#',                    icon: 'settings',         label: 'Settings', comingSoon: true }
   ];
 %>
 <aside class="sidebar" id="sidebar">
@@ -20,10 +20,18 @@
   </div>
   <nav class="nav-scroll">
     <% links.forEach(function (l) { %>
-      <a class="nav-item <%= current === l.key ? 'active' : '' %>" href="<%= l.href %>">
-        <i data-lucide="<%= l.icon %>"></i>
-        <span class="label"><%= l.label %></span>
-      </a>
+      <% if (l.comingSoon) { %>
+        <div class="nav-item nav-item--coming-soon" aria-disabled="true">
+          <i data-lucide="<%= l.icon %>"></i>
+          <span class="label"><%= l.label %></span>
+          <span class="coming-soon-badge">Coming soon</span>
+        </div>
+      <% } else { %>
+        <a class="nav-item <%= current === l.key ? 'active' : '' %>" href="<%= l.href %>">
+          <i data-lucide="<%= l.icon %>"></i>
+          <span class="label"><%= l.label %></span>
+        </a>
+      <% } %>
     <% }) %>
   </nav>
   <div class="sidebar-foot">

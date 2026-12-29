@@ -42,6 +42,13 @@
   .nav-item svg{ width:19px; height:19px; color:var(--text-mute); flex-shrink:0; }
   .nav-item:hover{ background:var(--hover); color:var(--primary-dark); }
   .nav-item:hover svg{ color:var(--secondary); }
+  .nav-item--coming-soon{ cursor:not-allowed; }
+  .nav-item--coming-soon .label{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#899392; }
+  .nav-item--coming-soon svg{ color:#a5afae; }
+  .nav-item--coming-soon:hover{ background:transparent; color:var(--text); }
+  .nav-item--coming-soon:hover .label{ color:#899392; }
+  .nav-item--coming-soon:hover svg{ color:#a5afae; }
+  .coming-soon-badge{ flex:0 0 auto; margin-left:auto; padding:4px 8px; border:1px solid #F3D27A; border-radius:999px; background:#FFF0C2; color:#8A4B08; font-size:9px; font-weight:700; white-space:nowrap; }
   .nav-item.active{ background:var(--primary); color:#fff; box-shadow:var(--shadow-sm); }
   .nav-item.active svg{ color:#fff; }
   .sidebar-foot{ padding:16px 14px 20px; border-top:1px solid var(--border); }
