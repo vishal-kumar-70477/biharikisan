@@ -39,16 +39,16 @@ app.use(cookieParser());
 async function ensureDatabase(req, res, next) {
     try {
         await connectDb();
+        next();
     } catch (error) {
+        console.error("Database middleware error:", error.name, error.code);
+
         return res.status(503).json({
             success: false,
             message: "Database connection failed"
         });
     }
-
-    next();
 }
-
 app.use("/biharikisan", ensureDatabase);
 
 app.use("/biharikisan/auth",buyerAuthRouter)
