@@ -94,8 +94,7 @@ button:disabled {
 .listing-meta,
 .product-mini-meta,
 .seller-cta-actions,
-.app-store-badges,
-.hero-links {
+.app-store-badges {
   flex-wrap: wrap;
   gap: var(--space-2);
 }
@@ -206,8 +205,7 @@ button:disabled {
   width: 20px;
   height: 20px;
 }
-.nav-item.active,
-.cat-link.active {
+.nav-item.active {
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -229,31 +227,8 @@ button:disabled {
 }
 
 /* Marketplace */
-body > .hero {
-  background: #e5f1e6;
-}
-.hero-text :is(.hero-headline, .hero-eyebrow, .hero-links) {
-  color: var(--primary-dark);
-}
-.hero-headline {
-  font-size: clamp(1.75rem, 4vw, 2.75rem);
-  line-height: 1.15;
-}
-.hero-img img {
-  aspect-ratio: 16/9;
-  box-shadow: none;
-}
-.grid-wrap .cat-card {
-  padding: 0;
-  background: transparent;
-  box-shadow: none;
-  transform: none;
-}
 .cat-card h2 {
   margin-block-end: var(--space-3);
-}
-.cat-item img {
-  border-radius: var(--radius-sm);
 }
 .price-card .chg.down {
   color: var(--error);
@@ -275,7 +250,7 @@ body > .hero {
   height: var(--view-height, 100dvh);
   padding-block: max(var(--space-3), env(safe-area-inset-top))
     max(var(--space-3), env(safe-area-inset-bottom));
-}l dashboard 
+}
 .role-modal {
   max-height: 100%;
   overflow-y: auto;
@@ -342,9 +317,6 @@ body > .hero {
     flex-direction: column;
     align-items: stretch;
   }
-  .topbar-row1 {
-    flex-wrap: wrap;
-  }
   .main .hero,
   .seller-cta-text {
     padding: var(--space-4);
@@ -386,7 +358,6 @@ button:disabled:not([type=submit]) { cursor:not-allowed; }
 .shell .search-wrap input { padding-inline:42px var(--space-4); border-color:var(--control-border); }
 .shell .top-actions { margin-inline:auto 0; }
 .shell .sidebar { border-right:0; border-inline-end:1px solid var(--border); }
-.hero-links span:nth-child(2) { border-left:0; border-inline-start:1px solid currentColor; padding-inline:var(--space-3) 0; }
 @media (max-width: 860px) {
   .shell .topbar { min-width:0; gap:var(--space-2); padding-inline:var(--space-3); }
   .shell .top-actions { gap:var(--space-2); }
