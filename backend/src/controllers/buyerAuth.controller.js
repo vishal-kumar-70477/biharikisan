@@ -392,7 +392,8 @@ async function loginByOtp(req,res){
 
     return res.status(200).json({
         success:true,
-        message:"Logged In Successfully"
+        message:"Logged In Successfully",
+        role:user.role
     });
 
 

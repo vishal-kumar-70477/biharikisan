@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify OTP | Bihari Kisan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/loginCss/otp-verification.css">
+</head>
+<body>
+  <main class="page">
+    <header class="auth-header">
+      <a class="brand" href="/" aria-label="Bihari Kisan home"><span class="brand-mark">🌾</span><span>BIHARI <em>KISAN</em></span></a>
+      <a class="market-link" href="/">Explore marketplace <span aria-hidden="true">↗</span></a>
+    </header>
+    <section class="auth-card" aria-labelledby="otp-title">
+      <div class="auth-art" aria-hidden="true"><span class="art-kicker">BIHAR KE KHETON SE</span><span class="art-title">Growing trust,<br><em>one harvest at a time.</em></span><span class="art-leaf">✳</span></div>
+      <div class="auth-content">
+      <a class="back-link" href="/login-with-otp">← Change email</a>
+      <div class="eyebrow">EMAIL VERIFICATION</div>
+      <h1 id="otp-title">Check your inbox</h1>
+      <p class="sub">Enter the 6-digit sign-in code sent to <strong><%= email %></strong>.</p>
+      <p class="form-message" id="otpMessage" role="alert" aria-live="polite" hidden></p>
+      <form class="form" id="otpVerificationForm" novalidate>
+        <input type="hidden" name="email" value="<%= email %>">
+        <label class="field">
+          <span class="field__label">One-time code</span>
+          <input class="field__input otp-input" type="text" name="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="••••••" aria-describedby="otp-help" required>
+        </label>
+        <p class="field-help" id="otp-help">Enter all six digits from the email.</p>
+        <button class="submit-button" type="submit">Verify and log in <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="secure-note"><span aria-hidden="true">●</span> Never share your sign-in code with anyone.</p>
+      </div>
+    </section>
+    <footer class="auth-footer">© <%= new Date().getFullYear() %> Bihari Kisan <span>Connecting farms to communities.</span></footer>
+  </main>
+  <script src="/js/loginJs/otp-verification.js" defer></script>
+</body>
+</html>

@@ -19,6 +19,16 @@ router.get("/dash/register", (req, res) => {
     res.render("login/register");
 });
 
+router.get("/login-with-otp", (req, res) => {
+    res.render("login/email-login");
+});
+
+router.get("/login-with-otp/verify", (req, res) => {
+    const email = String(req.query.email || "").trim();
+    if (!email) return res.redirect("/login-with-otp");
+    res.render("login/otp-verification", { email });
+});
+
 router.get("/", (req, res) => {
     res.render("dashboard/dash");
 });

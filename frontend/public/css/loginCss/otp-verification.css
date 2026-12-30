@@ -1,0 +1,6 @@
+@import url('/css/loginCss/email-login.css');
+.auth-content strong { color: var(--green-dark); overflow-wrap: anywhere; }
+.otp-input { max-width: 100%; height: 62px; border-width: 1.5px; text-align: center; font-size: 1.65rem; font-weight: 800; letter-spacing: .5em; padding-left: calc(1rem + .5em); }
+.otp-input::placeholder { color: #c4cec2; letter-spacing: .46em; }
+.otp-input[aria-invalid="true"] { border-color: #b93d2d; box-shadow: 0 0 0 3px #b93d2d18; }
+.field-help { margin: -.8rem 0 0; color: var(--muted); font-size: .78rem; }

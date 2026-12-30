@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login with email | Bihari Kisan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/loginCss/email-login.css">
+</head>
+<body>
+  <main class="page">
+    <header class="auth-header">
+      <a class="brand" href="/" aria-label="Bihari Kisan home"><span class="brand-mark">🌾</span><span>BIHARI <em>KISAN</em></span></a>
+      <a class="market-link" href="/">Explore marketplace <span aria-hidden="true">↗</span></a>
+    </header>
+    <section class="auth-card" aria-labelledby="email-title">
+      <div class="auth-art" aria-hidden="true"><span class="art-kicker">BIHAR KE KHETON SE</span><span class="art-title">Growing trust,<br><em>one harvest at a time.</em></span><span class="art-leaf">✳</span></div>
+      <div class="auth-content">
+      <a class="back-link" href="/dash/register">← Back to login</a>
+      <div class="eyebrow">SECURE SIGN IN</div>
+      <h1 id="email-title">Login with email</h1>
+      <p class="sub">Enter your email address and we’ll send you a one-time code.</p>
+      <p class="form-message" id="emailMessage" role="alert" aria-live="polite" hidden></p>
+      <form class="form" id="emailLoginForm" novalidate>
+        <label class="field">
+          <span class="field__label">Email address</span>
+          <input class="field__input" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+        </label>
+        <button class="submit-button" type="submit">Send login code <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="secure-note"><span aria-hidden="true">●</span> Your sign-in code is private and expires shortly.</p>
+      </div>
+    </section>
+    <footer class="auth-footer">© <%= new Date().getFullYear() %> Bihari Kisan <span>Connecting farms to communities.</span></footer>
+  </main>
+  <script src="/js/loginJs/email-login.js" defer></script>
+</body>
+</html>
