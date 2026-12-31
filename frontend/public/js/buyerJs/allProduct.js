@@ -2,6 +2,7 @@
 const API_BASE = "/biharikisan/buyer";
 
 const PRODUCTS_ENDPOINT = `${API_BASE}/browse-Products`;
+const SEARCH_ENDPOINT = `${API_BASE}/search`;
 
 // ---- State ----
 let allProducts = [];
@@ -16,6 +17,8 @@ const emptyTitle = document.getElementById("emptyTitle");
 const emptySub = document.getElementById("emptySub");
 const errorBanner = document.getElementById("errorBanner");
 const searchInput = document.getElementById("searchInput");
+const searchForm = document.getElementById("productSearchForm");
+const searchButton = document.getElementById("searchButton");
 
 
 // ---- Helpers ----
@@ -126,15 +129,8 @@ async function fetchProducts(retry = false) {
 function renderProducts() {
   if (!errorBanner.classList.contains("hidden")) return;
 
-  const q = searchTerm.trim().toLowerCase();
-
-  const filtered = !q
-    ? allProducts
-    : allProducts.filter(
-        (p) =>
-          p.productDesc?.toLowerCase().includes(q) ||
-          p.sellerName?.toLowerCase().includes(q)
-      );
+  const q = searchTerm.trim();
+  const filtered = allProducts;
 
 
   document.getElementById('cropCount').textContent = filtered.length + (filtered.length === 1 ? ' crop' : ' crops');
@@ -311,16 +307,49 @@ function attachCardHandlers(product, card) {
 }
 
 // ---- Search ----
-searchInput.addEventListener(
-  "input",
-  (e) => {
+searchForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  searchTerm = searchInput.value.trim();
 
-    searchTerm =
-      e.target.value;
-
-    renderProducts();
+  if (!searchTerm) {
+    fetchProducts();
+    return;
   }
-);
 
+  searchButton.disabled = true;
+  searchButton.textContent = "Searching...";
+  renderSkeletons();
+  skeletonGrid.classList.remove("hidden");
+  productGrid.classList.add("hidden");
+  emptyState.classList.add("hidden");
+  hideError();
+
+  try {
+    const res = await fetch(`${SEARCH_ENDPOINT}?q=${encodeURIComponent(searchTerm)}`, {
+      method: "GET",
+      credentials: "include",
+    });
+    const data = await res.json();
+
+    if (!res.ok || !data.success) {
+      throw new Error(data.message || "Could not search crops.");
+    }
+
+    allProducts = Array.isArray(data.products)
+      ? data.products.map((product) => ({
+          ...product,
+          productId: product.productId || product._id,
+        }))
+      : [];
+    renderProducts();
+  } catch (err) {
+    console.error("Search products error:", err);
+    showError(err.message || "Could not connect to the marketplace.");
+  } finally {
+    skeletonGrid.classList.add("hidden");
+    searchButton.disabled = false;
+    searchButton.textContent = "Search";
+  }
+});
 
 fetchProducts();

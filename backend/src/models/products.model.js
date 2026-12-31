@@ -41,7 +41,12 @@ const productSchema = new mongoose.Schema({
     }
 },{
     timestamps:true
-})
+});
+
+productSchema.index({
+    sellerName:"text",
+    productDesc:"text"
+});
 
 const productModel = new mongoose.model("products",productSchema);
 

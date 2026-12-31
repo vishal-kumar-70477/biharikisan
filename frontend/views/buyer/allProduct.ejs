@@ -34,10 +34,11 @@
         <h1>Browse crops</h1>
         <span id="cropCount" aria-live="polite"></span>
       </div>
-      <label class="buyer-search">
-        <i class="ri-search-line" aria-hidden="true"></i>
+      <form class="buyer-search" id="productSearchForm" role="search">
+        
         <input type="search" id="searchInput" aria-label="Search crops or sellers" placeholder="Search crops or sellers">
-      </label>
+        <button type="submit" id="searchButton"><i class="ri-search-line" aria-hidden="true"></i></button>
+      </form>
     <div id="errorBanner" role="alert" class="error-banner hidden"></div>
 
     <div id="skeletonGrid" class="grid"></div>
