@@ -1,0 +1,8 @@
+<ol class="checkout-steps" aria-label="Checkout progress">
+  <% ['Product', 'Address', 'Review', 'Payment'].forEach((label, i) => { %>
+    <li class="<%= i < current ? 'is-done' : '' %>" <%- i === current ? 'aria-current="step"' : '' %>>
+      <span aria-hidden="true"><%= i < current ? '\u2713' : i + 1 %></span>
+      <%= label %>
+    </li>
+  <% }) %>
+</ol>

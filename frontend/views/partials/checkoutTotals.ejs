@@ -1,0 +1,14 @@
+<details class="checkout-breakdown" open>
+  <summary>
+    <span>Order total</span>
+    <strong id="sumTotal"></strong>
+  </summary>
+  <dl class="checkout-costs">
+    <div><dt>Produce</dt><dd id="sumProduct"></dd></div>
+    <div><dt>Delivery</dt><dd id="sumDelivery"></dd></div>
+    <div><dt>Platform fee</dt><dd id="sumPlatform"></dd></div>
+    <% if (review) { %>
+      <div><dt>Farmer support fee</dt><dd id="sumFarmerFee"></dd></div>
+    <% } %>
+  </dl>
+</details>

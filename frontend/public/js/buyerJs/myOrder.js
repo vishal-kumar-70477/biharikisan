@@ -323,7 +323,6 @@
 
   let state = {
     statFilter: 'All',
-    statusFilter: 'All',
     dateFilter: 'All',
     sort: 'newest',
     search: '',
@@ -346,11 +345,9 @@
     loadMoreBtn: document.getElementById('loadMoreBtn'),
     clearFiltersBtn: document.getElementById('clearFiltersBtn'),
     orderSearch: document.getElementById('orderSearch'),
-    globalSearch: document.getElementById('globalSearch'),
-    statusFilter: document.getElementById('statusFilter'),
     dateFilter: document.getElementById('dateFilter'),
     sortOrder: document.getElementById('sortOrder'),
-    statCards: document.querySelectorAll('.bk-stat-card'),
+    statCards: document.querySelectorAll('[data-stat-filter]'),
     cardTemplate: document.getElementById('orderCardTemplate'),
     trackModal: document.getElementById('trackModal'),
     trackModalBody: document.getElementById('trackModalBody'),
@@ -360,7 +357,6 @@
     confirmCancelBtn: document.getElementById('confirmCancelBtn'),
     toast: document.getElementById('toast'),
     toastMessage: document.getElementById('toastMessage'),
-    heroTotalCount: document.getElementById('heroTotalCount'),
     sidebar: document.getElementById('sidebar'),
     sidebarOverlay: document.getElementById('sidebarOverlay'),
     menuToggle: document.getElementById('menuToggle')
@@ -434,9 +430,15 @@
      STATS
   --------------------------------------------------------- */
 
+  // Keep the precise delivery stage on the card while grouping both transit stages.
+  function filterStatus(order) {
+    return order.status === 'Picked Up' ? 'Out for Delivery' : order.status;
+  }
+
   function computeStatCounts() {
     const counts = {
       All: ORDERS.length,
+      Confirmed: 0,
       Preparing: 0,
       'Out for Delivery': 0,
       Delivered: 0,
@@ -444,8 +446,9 @@
     };
 
     ORDERS.forEach(order => {
-      if (counts[order.status] !== undefined) {
-        counts[order.status]++;
+      const status = filterStatus(order);
+      if (Object.hasOwn(counts, status)) {
+        counts[status]++;
       }
     });
 
@@ -463,10 +466,6 @@
           ? counts[key]
           : 0;
     });
-
-    if (els.heroTotalCount) {
-      els.heroTotalCount.textContent = counts.All;
-    }
   }
 
   /* ---------------------------------------------------------
@@ -478,15 +477,10 @@
 
     if (state.statFilter !== 'All') {
       list = list.filter(
-        order => order.status === state.statFilter
+        order => filterStatus(order) === state.statFilter
       );
     }
 
-    if (state.statusFilter !== 'All') {
-      list = list.filter(
-        order => order.status === state.statusFilter
-      );
-    }
 
     if (state.dateFilter === '30') {
       list = list.filter(
@@ -686,16 +680,9 @@
     if (paymentInfo) {
       const isPaid = order.paymentStatus === 'Successful';
 
-      if (
-        order.paymentMethod === 'Cash on Delivery' &&
-        !isPaid
-      ) {
-        paymentInfo.textContent =
-          'Cash on Delivery — Payment Pending';
-      } else {
-        paymentInfo.textContent =
-          `Paid via ${order.paymentMethod} — ${isPaid ? 'Payment Successful' : 'Payment Pending'}`;
-      }
+      paymentInfo.textContent = isPaid
+        ? `Paid via ${order.paymentMethod}`
+        : `${order.paymentMethod} · ${order.paymentStatus}`;
 
       paymentInfo.classList.toggle('is-success', isPaid);
       paymentInfo.classList.toggle('is-pending', !isPaid);
@@ -734,7 +721,7 @@
         } else {
           deliveryNote.innerHTML = `
             ${icon('calendar-clock', 'bk-inline-icon bk-inline-icon--sky')}
-            Expected Delivery <strong>${order.expectedDelivery}</strong>
+            Expected delivery <strong>${escapeHtml(order.expectedDelivery)}</strong>
           `;
         }
       }
@@ -941,96 +928,21 @@
   function setStatFilter(value) {
     state.statFilter = value;
     state.visibleCount = PAGE_SIZE;
-
     els.statCards.forEach(card => {
-      card.classList.toggle(
-        'is-active',
-        card.dataset.statFilter === value
-      );
+      card.setAttribute('aria-pressed', String(card.dataset.statFilter === value));
     });
-
-    if (els.statusFilter) {
-      if (
-        [
-          'Preparing',
-          'Out for Delivery',
-          'Delivered',
-          'Cancelled'
-        ].includes(value)
-      ) {
-        els.statusFilter.value = value;
-        state.statusFilter = value;
-      } else {
-        els.statusFilter.value = 'All';
-        state.statusFilter = 'All';
-      }
-    }
-
     renderOrders();
   }
 
   els.statCards.forEach(card => {
-    card.addEventListener('click', () => {
-      setStatFilter(card.dataset.statFilter);
-    });
+    card.addEventListener('click', () => setStatFilter(card.dataset.statFilter));
   });
 
-  /* ---------------------------------------------------------
-     TOOLBAR EVENTS
-  --------------------------------------------------------- */
-
-  function syncSearchInputs(value) {
-    state.search = value;
+  els.orderSearch.addEventListener('input', event => {
+    state.search = event.target.value;
     state.visibleCount = PAGE_SIZE;
-
-    if (els.orderSearch) {
-      els.orderSearch.value = value;
-    }
-
-    if (els.globalSearch) {
-      els.globalSearch.value = value;
-    }
-
     renderOrders();
-  }
-
-  if (els.orderSearch) {
-    els.orderSearch.addEventListener(
-      'input',
-      event => syncSearchInputs(event.target.value)
-    );
-  }
-
-  if (els.globalSearch) {
-    els.globalSearch.addEventListener(
-      'input',
-      event => syncSearchInputs(event.target.value)
-    );
-  }
-
-  if (els.statusFilter) {
-    els.statusFilter.addEventListener(
-      'change',
-      event => {
-        state.statusFilter = event.target.value;
-        state.statFilter =
-          event.target.value === 'All'
-            ? 'All'
-            : event.target.value;
-
-        state.visibleCount = PAGE_SIZE;
-
-        els.statCards.forEach(card => {
-          card.classList.toggle(
-            'is-active',
-            card.dataset.statFilter === state.statFilter
-          );
-        });
-
-        renderOrders();
-      }
-    );
-  }
+  });
 
   if (els.dateFilter) {
     els.dateFilter.addEventListener(
@@ -1065,33 +977,22 @@
       if (
         els.clearFiltersBtn.dataset.mode === 'retry'
       ) {
-        fetchOrders();
+        fetchOrders(true);
         return;
       }
 
       state = {
         statFilter: 'All',
-        statusFilter: 'All',
         dateFilter: 'All',
         sort: 'newest',
         search: '',
         visibleCount: PAGE_SIZE
       };
 
-      if (els.orderSearch) els.orderSearch.value = '';
-      if (els.globalSearch) els.globalSearch.value = '';
-      if (els.statusFilter) els.statusFilter.value = 'All';
-      if (els.dateFilter) els.dateFilter.value = 'All';
-      if (els.sortOrder) els.sortOrder.value = 'newest';
-
-      els.statCards.forEach(card => {
-        card.classList.toggle(
-          'is-active',
-          card.dataset.statFilter === 'All'
-        );
-      });
-
-      renderOrders();
+      els.orderSearch.value = '';
+      els.dateFilter.value = 'All';
+      els.sortOrder.value = 'newest';
+      setStatFilter('All');
     });
   }
 
@@ -1476,13 +1377,16 @@
      FETCH ORDERS
   --------------------------------------------------------- */
 
-  async function fetchOrders() {
-    if (els.loadingState) {
+  async function fetchOrders(retry = false) {
+    const controls = document.querySelectorAll('.buyer-filters, .buyer-sort');
+    controls.forEach(group => { group.inert = true; });
+
+    if (!retry && els.loadingState) {
       BkLoading.skeleton(els.loadingState, 'Loading orders');
       els.loadingState.hidden = false;
     }
 
-    if (els.emptyState) {
+    if (!retry && els.emptyState) {
       els.emptyState.hidden = true;
     }
 
@@ -1498,26 +1402,18 @@
       const url =
         `${CONFIG.API_BASE_URL}${CONFIG.ORDERS_ENDPOINT}`;
 
-      console.log('Fetching orders from:', url);
-
-      const response = await fetch(url, {
-        method: 'GET',
-        credentials: 'include',
-        headers: {
-          Accept: 'application/json'
-        }
-      });
-
-      let data = {};
-
-      try {
-        data = await response.json();
-      } catch (jsonError) {
-        console.error(
-          'Invalid JSON response:',
-          jsonError
-        );
-      }
+      const request = async () => {
+        const response = await fetch(url, {
+          method: 'GET',
+          credentials: 'include',
+          headers: { Accept: 'application/json' }
+        });
+        const data = await response.json().catch(() => null);
+        return { response, data };
+      };
+      const { response, data } = retry
+        ? await BkLoading.run(els.clearFiltersBtn, 'Retrying...', request)
+        : await request();
 
       if (response.status === 401) {
         if (els.loadingState) {
@@ -1553,43 +1449,17 @@
         }
 
         showErrorState(
-          data.message ||
+          data?.message ||
           `Server error (${response.status}).`
         );
 
         return;
       }
 
-      /*
-        Supports:
-        {
-          success: true,
-          orders: [...]
-        }
-
-        Also supports:
-        {
-          orders: [...]
-        }
-
-        And direct array:
-        [...]
-      */
-
-      let rawOrders = [];
-
-      if (Array.isArray(data)) {
-        rawOrders = data;
-      } else if (Array.isArray(data.orders)) {
-        rawOrders = data.orders;
-      } else if (
-        data.data &&
-        Array.isArray(data.data.orders)
-      ) {
-        rawOrders = data.data.orders;
-      }
-
+      const rawOrders = Array.isArray(data) ? data : data?.orders ?? data?.data?.orders;
+      if (!Array.isArray(rawOrders)) throw new Error('Missing orders');
       ORDERS = rawOrders.map(normalizeOrder);
+      controls.forEach(group => { group.inert = false; });
 
       if (els.loadingState) {
         els.loadingState.hidden = true;
@@ -1598,10 +1468,6 @@
       renderStatCounts();
       renderOrders();
 
-      console.log(
-        'Orders loaded successfully:',
-        ORDERS
-      );
 
     } catch (error) {
       console.error(

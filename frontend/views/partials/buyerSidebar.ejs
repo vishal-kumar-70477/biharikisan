@@ -1,5 +1,5 @@
 <%
-  const ordersLayout = active === 'orders';
+  const ordersLayout = active === 'orders' && !locals.checkout;
   const linkClass = ordersLayout ? 'bk-nav-link' : 'nav-item';
   const links = [
     ['dashboard', '/buyerDash', 'layout-grid', 'Dashboard'],

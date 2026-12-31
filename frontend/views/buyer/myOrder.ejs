@@ -14,11 +14,11 @@
 <link rel="stylesheet" href="/css/buyerCss/myOrder.css" />
 <%- include('../partials/clarity') %>
 <link rel="stylesheet" href="/css/dashboardCss/shared.css">
+<link rel="stylesheet" href="/css/buyerCss/buyerPages.css">
 <script src="/js/dashboardJs/loading.js"></script>
 <script defer src="/js/buyerJs/buyerDash.js"></script>
 </head>
-<body>
-<%- include('../partials/backButton') %>
+<body class="buyer-page buyer-orders">
 <%- include('../partials/mobileBottomNav', { role: 'buyer', active: 'orders' }) %>
 
 <a class="skip-link" href="#main-content">Skip to orders</a>
@@ -33,152 +33,67 @@
   <div class="bk-app__content">
 
     <!-- ================= TOPBAR (same as Buyer Dashboard) ================= -->
-    <header class="bk-header">
-      <div class="bk-header__inner">
-
-        <button class="bk-menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
-          <svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></svg>
-        </button>
-
-        <div class="bk-header__search">
-          <svg class="lucide-ico bk-header__search-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg>
-          <input type="search" id="globalSearch" placeholder="Search crops, sellers..." aria-label="Search crops, sellers" />
-        </div>
-
-        <div class="bk-header__actions">
-          <button class="bk-icon-btn" type="button" aria-label="Notifications">
-            <i data-lucide="bell" aria-hidden="true"></i>
-            <span class="bk-badge-dot" aria-hidden="true"></span>
-          </button>
-          <div class="bk-profile">
-            <span class="bk-avatar"><%= data.userName
-              .split(" ")
-              .map(name => name[0])
-              .join("")
-              .substring(0, 2)
-              .toUpperCase() %></span>
-          </div>
-        </div>
-
-      </div>
-    </header>
+    <%- include('../partials/buyerHeader', { page: 'myOrder' }) %>
 
     <main id="main-content" class="bk-main">
 
-  <section class="bk-hero">
-    <div class="bk-hero__text">
-      <h1>My Orders</h1>
-      <p>Track your fresh farm produce orders and purchases.</p>
-    </div>
-    <div class="bk-hero__total" aria-hidden="true">
-      <div class="bk-hero__total-icon"><svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V12" /> <path d="m16 17 2 2 4-4" /> <path d="M21 11.127V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.32-.753" /> <path d="M3.29 7 12 12l8.71-5" /> <path d="m7.5 4.27 8.997 5.148" /></svg></div>
-      <div class="bk-hero__total-copy">
-        <span class="bk-hero__total-label">Total Orders</span>
-        <span class="bk-hero__total-value" id="heroTotalCount">12</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="bk-stats" aria-label="Order status summary filters">
-    <button class="bk-stat-card is-active" type="button" data-stat-filter="All">
-      <span class="bk-stat-icon bk-stat-icon--all"><svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /></svg></span>
-      <span class="bk-stat-info">
-        <span class="bk-stat-count" data-count="All">12</span>
-        <span class="bk-stat-label">All Orders</span>
-      </span>
-    </button>
-    <button class="bk-stat-card" type="button" data-stat-filter="Preparing">
-      <span class="bk-stat-icon bk-stat-icon--processing"><svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4" /> <path d="m16.2 7.8 2.9-2.9" /> <path d="M18 12h4" /> <path d="m16.2 16.2 2.9 2.9" /> <path d="M12 18v4" /> <path d="m4.9 19.1 2.9-2.9" /> <path d="M2 12h4" /> <path d="m4.9 4.9 2.9 2.9" /></svg></span>
-      <span class="bk-stat-info">
-        <span class="bk-stat-count" data-count="Preparing">2</span>
-        <span class="bk-stat-label">Processing</span>
-      </span>
-    </button>
-    <button class="bk-stat-card" type="button" data-stat-filter="Out for Delivery">
-      <span class="bk-stat-icon bk-stat-icon--transit"><svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" /> <path d="M15 18H9" /> <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" /> <circle cx="17" cy="18" r="2" /> <circle cx="7" cy="18" r="2" /></svg></span>
-      <span class="bk-stat-info">
-        <span class="bk-stat-count" data-count="Out for Delivery">1</span>
-        <span class="bk-stat-label">Out for Delivery</span>
-      </span>
-    </button>
-    <button class="bk-stat-card" type="button" data-stat-filter="Delivered">
-      <span class="bk-stat-icon bk-stat-icon--delivered"><svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.801 10A10 10 0 1 1 17 3.335" /> <path d="m9 11 3 3L22 4" /></svg></span>
-      <span class="bk-stat-info">
-        <span class="bk-stat-count" data-count="Delivered">8</span>
-        <span class="bk-stat-label">Delivered</span>
-      </span>
-    </button>
-    <button class="bk-stat-card" type="button" data-stat-filter="Cancelled">
-      <span class="bk-stat-icon bk-stat-icon--cancelled"><svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="m15 9-6 6" /> <path d="m9 9 6 6" /></svg></span>
-      <span class="bk-stat-info">
-        <span class="bk-stat-count" data-count="Cancelled">1</span>
-        <span class="bk-stat-label">Cancelled</span>
-      </span>
-    </button>
-  </section>
-
-  <section class="bk-toolbar" aria-label="Filter and sort orders">
-    <div class="bk-toolbar__search">
-      <svg class="lucide-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg>
-      <input type="search" id="orderSearch" placeholder="Search by Order ID, product or farmer..." aria-label="Search orders" />
-    </div>
-
-    <div class="bk-toolbar__selects">
-      <label class="bk-select">
-        <span class="bk-select__label">Status</span>
-        <select id="statusFilter" aria-label="Filter by status">
-          <option value="All">All Orders</option>
-          <option value="Confirmed">Confirmed</option>
-          <option value="Preparing">Preparing</option>
-          <option value="Out for Delivery">Out for Delivery</option>
-          <option value="Delivered">Delivered</option>
-          <option value="Cancelled">Cancelled</option>
-        </select>
-      </label>
-
-      <label class="bk-select">
-        <span class="bk-select__label">Date</span>
+      <h1>My orders</h1>
+      <section class="buyer-filters" aria-label="Filter by order status">
+        <% [
+          ['All', 'All orders', 'stack'],
+          ['Confirmed', 'Confirmed', 'file-check'],
+          ['Preparing', 'Preparing', 'box-3'],
+          ['Out for Delivery', 'On the way', 'truck'],
+          ['Delivered', 'Delivered', 'checkbox-circle'],
+          ['Cancelled', 'Cancelled', 'close-circle']
+        ].forEach(([status, label, icon]) => { %>
+          <button type="button" data-stat-filter="<%= status %>" aria-pressed="<%= status === 'All' %>">
+            <i class="ri-<%= icon %>-line" aria-hidden="true"></i>
+            <strong data-count="<%= status %>">&ndash;</strong>
+            <span><%= label %></span>
+          </button>
+        <% }) %>
+      </section>
+      <section class="buyer-sort" aria-label="Search and sort orders">
+        <label class="buyer-search">
+          <i class="ri-search-line" aria-hidden="true"></i>
+          <input type="search" id="orderSearch" placeholder="Order ID, crop or farmer" aria-label="Search by order ID, crop or farmer">
+        </label>
         <select id="dateFilter" aria-label="Filter by date">
-          <option value="All">All Time</option>
-          <option value="30">Last 30 Days</option>
-          <option value="90">Last 3 Months</option>
-          <option value="year">This Year</option>
+          <option value="All">All dates</option>
+          <option value="30">Last 30 days</option>
+          <option value="90">Last 3 months</option>
+          <option value="year">This year</option>
         </select>
-      </label>
-
-      <label class="bk-select">
-        <span class="bk-select__label">Sort</span>
         <select id="sortOrder" aria-label="Sort orders">
-          <option value="newest">Newest First</option>
-          <option value="oldest">Oldest First</option>
-          <option value="amount-high">Amount: High to Low</option>
-          <option value="amount-low">Amount: Low to High</option>
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="amount-high">Highest total</option>
+          <option value="amount-low">Lowest total</option>
         </select>
-      </label>
-    </div>
-  </section>
+      </section>
 
-  <section class="bk-orders" aria-label="Your orders">
-    <div id="loadingState" class="bk-loading">
-      <span class="bk-spinner" aria-hidden="true"></span>
-      <span>Loading your orders...</span>
-    </div>
+      <section class="bk-orders" aria-label="Your orders">
+        <div id="loadingState" class="bk-loading">
+          <span class="bk-spinner" aria-hidden="true"></span>
+          <span>Loading your orders...</span>
+        </div>
 
-    <div id="ordersList" class="bk-orders__list"></div>
+        <div id="ordersList" class="bk-orders__list"></div>
 
-    <div id="emptyState" class="bk-empty" hidden>
-      <div class="bk-empty__icon" id="emptyStateIcon"><svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V12" /> <path d="M20.27 18.27 22 20" /> <path d="M21 10.498V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l.98-.559" /> <path d="M3.29 7 12 12l8.71-5" /> <path d="m7.5 4.27 8.997 5.148" /> <circle cx="18.5" cy="16.5" r="2.5" /></svg></div>
-      <h3 id="emptyStateHeading">No orders found</h3>
-      <p id="emptyStateMessage">Try changing your filters or search for another order.</p>
-      <button class="bk-btn bk-btn--primary" id="clearFiltersBtn" type="button">Clear Filters</button>
-    </div>
+        <div id="emptyState" class="bk-empty" hidden>
+          <div class="bk-empty__icon" id="emptyStateIcon"><svg class="lucide-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V12" /> <path d="M20.27 18.27 22 20" /> <path d="M21 10.498V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l.98-.559" /> <path d="M3.29 7 12 12l8.71-5" /> <path d="m7.5 4.27 8.997 5.148" /> <circle cx="18.5" cy="16.5" r="2.5" /></svg></div>
+          <h3 id="emptyStateHeading">No orders found</h3>
+          <p id="emptyStateMessage">Try changing your filters or search for another order.</p>
+          <button class="bk-btn bk-btn--primary" id="clearFiltersBtn" type="button">Clear Filters</button>
+        </div>
 
-    <div class="bk-load-more-wrap">
-      <button class="bk-btn bk-btn--outline" id="loadMoreBtn" type="button">Load More Orders</button>
-    </div>
-  </section>
+        <div class="bk-load-more-wrap">
+          <button class="bk-btn bk-btn--outline" id="loadMoreBtn" type="button">Load More Orders</button>
+        </div>
+      </section>
 
-</main>
+    </main>
 
   </div>
 </div>
@@ -223,8 +138,11 @@
     </div>
 
     <div class="bk-tracker-wrap">
-      <ol class="bk-tracker"></ol>
       <div class="bk-delivery-note"></div>
+      <details class="buyer-tracking">
+        <summary>Delivery progress</summary>
+        <ol class="bk-tracker"></ol>
+      </details>
     </div>
 
     <div class="bk-cancelled-note" hidden>

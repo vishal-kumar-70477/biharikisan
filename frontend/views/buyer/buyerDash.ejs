@@ -10,160 +10,66 @@
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
  <%- include('../partials/clarity') %>
 <link rel="stylesheet" href="/css/dashboardCss/shared.css">
+<link rel="stylesheet" href="/css/buyerCss/buyerPages.css">
 <script src="/js/dashboardJs/loading.js"></script>
 <script defer src="/js/dashboardJs/images.js"></script>
 <script defer src="/js/buyerJs/buyerDash.js"></script>
 </head>
-<body class="buyer-dashboard">
-<%- include('../partials/backButton') %>
+<body class="buyer-page buyer-home">
 <%- include('../partials/mobileBottomNav', { role: 'buyer', active: 'dashboard' }) %>
 <div class="shell">
   <%- include('../partials/buyerSidebar', { active: 'dashboard' }) %>
 
-  <!-- NEW: dim backdrop behind the open mobile sidebar -->
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-  <header class="topbar">
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar"><i data-lucide="menu"></i></button>
-    <div class="search-wrap"><i data-lucide="search" aria-hidden="true"></i><input type="text" aria-label="Search crops, sellers" placeholder="Search crops, sellers..."></div>
-    <div class="top-actions">
-      <button class="icon-btn" aria-label="Notifications"><i data-lucide="bell" aria-hidden="true"></i><span class="dot"></span></button>
-      <div class="profile-btn">
-    <div class="avatar">
-        <%= data.userName
-            .split(" ")
-            .map(name => name[0])
-            .join("")
-            .substring(0, 2)
-            .toUpperCase() %>
-    </div>
-</div>
-  </header>
+  <%- include('../partials/buyerHeader', { page: 'buyerDash' }) %>
 
   <main class="main">
-    <section class="hero">
-      <div class="hero-left">
-       <h1 class="hero-greet">Welcome back, <bdi id="userName"><%= data.userName %></bdi></h1>
-         <div class="hero-sub"><%= data.address %></div>
-        <div class="hero-tags">
-          <div class="hero-tag"><i data-lucide="shield-check"></i> Verified sellers only</div>
-          <div class="hero-tag"><i data-lucide="banknote"></i> Direct payment, no middleman</div>
-        </div>
-      </div>
-      <div class="hero-right">
-        <svg class="hero-illustration" aria-hidden="true" viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="bag" x2=".8" y2="1">
-              <stop stop-color="#fff"/><stop offset=".62" stop-color="#e8f4ff"/><stop offset="1" stop-color="#9cc7ff"/>
-            </linearGradient>
-            <linearGradient id="handle" x2="1" y2=".3">
-              <stop stop-color="#ffc34d"/><stop offset=".45" stop-color="#fff2a8"/><stop offset="1" stop-color="#e69324"/>
-            </linearGradient>
-            <radialGradient id="fruit" cx=".3" cy=".2" r=".85">
-              <stop stop-color="#ffaca1"/><stop offset=".46" stop-color="#ff5542"/><stop offset="1" stop-color="#bc251e"/>
-            </radialGradient>
-          </defs>
-          <ellipse cx="73" cy="108" rx="46" ry="6" fill="#053778" opacity=".32"/>
-          <g transform="rotate(-7 70 60)">
-            <path d="M28 42 49 33H117L102 48Z" fill="#648fc5"/>
-            <path d="M57 40C57 3 94 3 94 40" stroke="#e7972f" stroke-width="7"/>
-            <path d="M68 44Q62 13 32 17Q36 40 68 44" fill="#98df59"/>
-            <path d="M72 46Q86 12 116 16Q109 45 72 46" fill="#59bc61"/>
-            <circle cx="78" cy="40" r="16" fill="url(#fruit)"/>
-            <path d="M72 27 78 30 87 23 81 31 89 33 77 34Z" fill="#297e45"/>
-            <path d="M97 45 117 33 112 88Q112 93 107 96L94 103Z" fill="#79abea"/>
-            <path d="M28 42H102L98 97Q98 104 91 104H40Q33 104 33 97Z" fill="url(#bag)"/>
-            <path d="M47 51C47 86 84 86 84 51" stroke="#719ddb" stroke-opacity=".5" stroke-width="8" stroke-linecap="round"/>
-            <path d="M47 49C47 82 84 82 84 49" stroke="url(#handle)" stroke-width="7" stroke-linecap="round"/>
-          </g>
-          <path d="M16 25v12m-6-6h12m100 34v9m-4.5-4.5h9" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
-        </svg>
-      </div>
+    <section class="buyer-welcome">
+      <p>Welcome back</p>
+      <h1 id="userName"><bdi><%= data.userName %></bdi></h1>
+      <% if (data.address) { %>
+        <p><i class="ri-map-pin-line" aria-hidden="true"></i> <%= data.address %></p>
+      <% } %>
+      <a href="/allproduct">Browse crops <i class="ri-arrow-right-line" aria-hidden="true"></i></a>
     </section>
 
     <section class="stats-row">
-      <div class="stat-card"><div class="stat-icon"><i data-lucide="shopping-cart" aria-hidden="true"></i></div><div class="stat-value"><%= dashboardStats.activeOrders %></div><div class="stat-label">Active Orders</div></div>
-      <div class="stat-card"><div class="stat-icon"><i data-lucide="list-checks" aria-hidden="true"></i></div><div class="stat-value"><%= dashboardStats.completedOrders %></div><div class="stat-label">Completed Orders</div></div>
-      <div class="stat-card"><div class="stat-icon"><i data-lucide="indian-rupee" aria-hidden="true"></i></div><div class="stat-value">₹<%= Number(dashboardStats.totalSpent).toLocaleString('en-IN') %></div><div class="stat-label">Total Spent</div></div>
-      <div class="stat-card"><div class="stat-icon"><i data-lucide="bookmark" aria-hidden="true"></i></div><div class="stat-value"><%= dashboardStats.savedSellers %></div><div class="stat-label">Saved Sellers</div></div>
+      <div class="stat-card"><div class="stat-icon"><i data-lucide="shopping-cart" aria-hidden="true"></i></div><div class="stat-value"><%= dashboardStats.activeOrders %></div><div class="stat-label">Active orders</div></div>
+      <div class="stat-card"><div class="stat-icon"><i data-lucide="list-checks" aria-hidden="true"></i></div><div class="stat-value"><%= dashboardStats.completedOrders %></div><div class="stat-label">Completed</div></div>
+      <div class="stat-card"><div class="stat-icon"><i data-lucide="indian-rupee" aria-hidden="true"></i></div><div class="stat-value">₹<%= Number(dashboardStats.totalSpent).toLocaleString('en-IN') %></div><div class="stat-label">Total spent</div></div>
+      <div class="stat-card"><div class="stat-icon"><i data-lucide="bookmark" aria-hidden="true"></i></div><div class="stat-value"><%= dashboardStats.savedSellers %></div><div class="stat-label">Saved sellers</div></div>
     </section>
 
-    <section class="grid-2col">
-      <div class="card">
-        <div class="section-head"><h2>Order summary</h2><a class="link" href="/buyer/myOrder">View all</a></div>
-        <div class="crop-market-grid" style="padding:0;">
-          <% if (orders && orders.length) { %>
-            <% orders.forEach(order => { %>
-              <div class="listing-card">
-                <div class="listing-top">
-                  <div class="listing-emoji">
-                    <% if (order.image) { %>
-                      <img src="<%= order.image %>" alt="<%= order.name %>" loading="lazy" decoding="async" />
-                    <% } else { %>
-                      <i data-lucide="package" aria-hidden="true"></i>
-                    <% } %>
-                  </div>
-                  <div>
-                    <div class="listing-name"><%= order.name %></div>
-                    <div class="listing-seller"><i data-lucide="map-pin"></i><%= order.seller %></div>
-                  </div>
-                </div>
-                <div class="listing-meta">
-                  <div class="listing-price">₹<%= Number(order.amount).toLocaleString('en-IN') %></div>
-                  <div class="listing-qty"><%= order.quantity %> kg</div>
-                </div>
-                <div class="listing-btn"><%= order.orderStatus %></div>
+    <section class="buyer-recent">
+      <div class="buyer-section-title">
+        <h2>Recent orders</h2>
+        <a href="/buyer/myOrder">View all <i class="ri-arrow-right-line" aria-hidden="true"></i></a>
+      </div>
+      <% if (orders && orders.length) { %>
+        <ul class="buyer-order-list">
+          <% orders.slice(0, 5).forEach(order => { %>
+            <li>
+              <% if (order.image) { %>
+                <img class="buyer-thumbnail" src="<%= order.image %>" alt="" loading="lazy" decoding="async">
+              <% } else { %>
+                <i class="ri-box-3-line" aria-hidden="true"></i>
+              <% } %>
+              <div>
+                <strong><%= order.name %></strong>
+                <span><%= order.quantity %> kg &middot; <%= order.seller %></span>
               </div>
-            <% }) %>
-          <% } else { %>
-            <p class="dashboard-note" style="grid-column:1/-1;text-align:center">No orders yet. <a href="/allproduct">Browse crops</a></p>
-          <% } %>
-        </div>
-      </div>
-
-      <div class="right-col">
-        <h2>Delivery status</h2>
-        <p class="dashboard-note">Check pickup and delivery updates in <a href="/buyer/myOrder">My orders</a>.</p>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="section-head"><h2>Order details</h2><a class="link" href="/buyer/myOrder">View all</a></div>
-      <div class="order-scroll" role="region" aria-label="Order details" tabindex="0">
-      <table class="orders-table">
-        <thead><tr><th>Seller</th><th>Crop</th><th>Amount</th><th>Payment</th><th>Delivery</th></tr></thead>
-        <tbody>
-          <% if (orders && orders.length) { %>
-            <% orders.forEach(order => { %>
-              <tr>
-                <td>
-                  <div class="seller-cell">
-                    <div class="seller-avatar"><%= order.seller.slice(0, 2).toUpperCase() %></div>
-                    <%= order.seller %>
-                  </div>
-                </td>
-                <td><%= order.name %> · <%= order.quantity %> kg</td>
-                <td>₹<%= Number(order.amount).toLocaleString('en-IN') %></td>
-                <td>
-                  <span class="pill <%= order.paymentStatus === 'paid' ? 'success' : 'warning' %>">
-                    <%= order.paymentStatus %>
-                  </span>
-                </td>
-                <td>
-                  <span class="pill <%= order.orderStatus === 'delivered' ? 'success' : order.orderStatus === 'confirmed' ? 'info' : 'warning' %>">
-                    <%= order.orderStatus %>
-                  </span>
-                </td>
-              </tr>
-            <% }) %>
-          <% } else { %>
-            <tr>
-              <td colspan="5" style="text-align:center; color:#166534; background:linear-gradient(135deg, #f0fdf4, #ecfeff); padding:22px; font-weight:600;">No orders placed yet.</td>
-            </tr>
-          <% } %>
-        </tbody>
-      </table>
-      </div>
+              <div class="buyer-order-price">
+                <strong>&#8377;<%= Number(order.amount).toLocaleString('en-IN') %></strong>
+                <span><%= order.orderStatus %></span>
+              </div>
+              <span class="buyer-payment">Payment &middot; <%= order.paymentStatus %></span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } else { %>
+        <p class="buyer-placeholder">Your orders will appear here after checkout.</p>
+      <% } %>
     </section>
   </main>
 </div>

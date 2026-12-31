@@ -1,0 +1,29 @@
+<header class="buyer-header">
+  <div class="buyer-header__row">
+    <% if (page !== 'cart') { %>
+      <button class="buyer-menu" id="<%= page === 'myOrder' ? 'menuToggle' : 'hamburgerBtn' %>"
+              type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+        <i class="ri-menu-line" aria-hidden="true"></i>
+      </button>
+    <% } %>
+    <%- include('backButton') %>
+    <a class="buyer-wordmark" href="/buyerDash">
+      <i class="ri-seedling-fill" aria-hidden="true"></i> Bihari Kisan
+    </a>
+    <% if (page !== 'cart') { %>
+      <a class="buyer-basket" href="/cart" aria-label="My cart">
+        <i class="ri-shopping-cart-2-line" aria-hidden="true"></i>
+        <% if (page === 'viewProduct') { %><span id="cartBadge" hidden></span><% } %>
+      </a>
+    <% } else { %>
+      <a class="buyer-browse-link" href="/allproduct">Browse crops</a>
+    <% } %>
+    <div class="profile-btn buyer-account" aria-label="Account menu">
+      <% if (typeof data !== 'undefined' && data?.userName) { %>
+        <span id="userAvatar"><%= data.userName.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase() %></span>
+      <% } else { %>
+        <i class="ri-user-line" aria-hidden="true"></i>
+      <% } %>
+    </div>
+  </div>
+</header>

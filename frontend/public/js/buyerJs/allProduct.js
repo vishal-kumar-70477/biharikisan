@@ -3,10 +3,6 @@ const API_BASE = "/biharikisan/buyer";
 
 const PRODUCTS_ENDPOINT = `${API_BASE}/browse-Products`;
 
-const ORDER_ENDPOINT = (productId) =>
-  `${API_BASE}/place-Order/${productId}`; // -> placeOrder
-
-
 // ---- State ----
 let allProducts = [];
 let searchTerm = "";
@@ -99,7 +95,7 @@ async function fetchProducts(retry = false) {
     } else {
 
       showError(
-        data.message || "Products load nahi ho paaye"
+        data.message || "Could not load crops."
       );
 
       allProducts = [];
@@ -112,7 +108,7 @@ async function fetchProducts(retry = false) {
     console.error("Fetch products error:", err);
 
     showError(
-      "Server se connect nahi ho paaya"
+      "Could not connect to the marketplace."
     );
 
     allProducts = [];
@@ -141,6 +137,8 @@ function renderProducts() {
       );
 
 
+  document.getElementById('cropCount').textContent = filtered.length + (filtered.length === 1 ? ' crop' : ' crops');
+
   if (filtered.length === 0) {
 
     productGrid.classList.add("hidden");
@@ -150,18 +148,18 @@ function renderProducts() {
     if (q) {
 
       emptyTitle.textContent =
-        "Koi crop match nahi hua";
+        "No matching crops";
 
       emptySub.textContent =
-        "Kuch aur search karke dekhein";
+        "Try another crop or seller.";
 
     } else {
 
       emptyTitle.textContent =
-        "Abhi koi crop listed nahi hai";
+        "No crops listed yet";
 
       emptySub.textContent =
-        "Farmers ke listing karte hi yahan dikhega";
+        "New listings will appear here.";
     }
 
     return;
@@ -176,9 +174,7 @@ function renderProducts() {
     filtered.map((p) => cardTemplate(p)).join("");
 
 
-  filtered.forEach((p) =>
-    attachCardHandlers(p)
-  );
+  filtered.forEach((product, index) => attachCardHandlers(product, productGrid.children[index]));
 }
 
 
@@ -189,223 +185,45 @@ function cardTemplate(p) {
 
   const outOfStock = available <= 0;
 
-  const initial =
-    (p.sellerName || "?")
-      .trim()
-      .charAt(0);
-
-
+  const disabled = outOfStock ? 'disabled' : '';
   return `
-  <div class="card" data-product-id="${p.productId}">
-
-    <div class="card-image-wrap">
-
-      ${
-        p.productImageUri
-          ? `
-            <img
-              loading="lazy" decoding="async"
-              src="${escapeHtml(p.productImageUri)}"
-              alt="${escapeHtml(p.productDesc)}"
-            />
-          `
-          : `
-            <svg
-              width="28"
-              height="28"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#2E5C8A"
-              stroke-width="1.5"
-            >
-              <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
-
-              <path d="m3.3 7 8.7 5 8.7-5"></path>
-
-              <path d="M12 22V12"></path>
-            </svg>
-          `
-      }
-
-
-      <div class="price-chip">
-        ${currency(p.productPrice)}
-        <span> /unit</span>
+    <article class="crop-tile" data-product-id="${escapeHtml(p.productId)}">
+      <div class="crop-photo">
+        ${p.productImageUri
+          ? `<img loading="lazy" decoding="async" src="${escapeHtml(p.productImageUri)}" alt="">`
+          : '<span>No photo</span>'}
       </div>
-
-
-      ${
-        outOfStock
-          ? `<div class="stock-badge">Out of stock</div>`
-          : ""
-      }
-
-    </div>
-
-
-    <div class="card-body">
-
-      <div class="card-seller">
-
-        <span class="seller-avatar">
-          ${escapeHtml(initial)}
-        </span>
-
-        <span class="seller-name">
-          ${escapeHtml(p.sellerName)}
-        </span>
-
-        <span
-          class="available-pill"
-          data-available
-        >
-          ${available} available
-        </span>
-
-      </div>
-
-
-      <p
-        class="card-desc"
-        title="${escapeHtml(p.productDesc)}"
-      >
-        ${escapeHtml(p.productDesc)}
-      </p>
-
-
-      <div
-        class="card-footer"
-        data-footer
-      >
-
-        <div class="qty-row">
-
-          <div class="qty-control">
-
-            <button
-              type="button"
-              data-action="dec"
-              ${outOfStock ? "disabled" : ""}
-              aria-label="Decrease quantity"
-            >
-
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <line
-                  x1="5"
-                  y1="12"
-                  x2="19"
-                  y2="12"
-                ></line>
-              </svg>
-
-            </button>
-
-
-            <input
-              type="number"
-              value="1"
-              min="1"
-              max="${available}"
-              data-qty-input
-              ${outOfStock ? "disabled" : ""}
-            />
-
-
-            <button
-              type="button"
-              data-action="inc"
-              ${outOfStock ? "disabled" : ""}
-              aria-label="Increase quantity"
-            >
-
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <line
-                  x1="12"
-                  y1="5"
-                  x2="12"
-                  y2="19"
-                ></line>
-
-                <line
-                  x1="5"
-                  y1="12"
-                  x2="19"
-                  y2="12"
-                ></line>
-              </svg>
-
-            </button>
-
-          </div>
-
-
-          <span
-            class="qty-total"
-            data-total
-          >
-            Total ${currency(p.productPrice)}
-          </span>
-
+      <div class="crop-info">
+        <h2>${escapeHtml(p.productDesc)}</h2>
+        <p>${escapeHtml(p.sellerName)}</p>
+        <div class="crop-price">
+          <strong>${currency(p.productPrice)}<small> / unit</small></strong>
+          <span>${outOfStock ? 'Sold out' : escapeHtml(available) + ' available'}</span>
         </div>
-
-
-        <!-- VIEW PRODUCT BUTTON -->
-        <button
-          type="button"
-          class="order-btn"
-          data-action="order"
-          ${outOfStock ? "disabled" : ""}
-        >
-          ${outOfStock ? "Out of stock" : "View Product"}
-        </button>
-
-
-        <p
-          class="order-error hidden"
-          data-error
-        ></p>
-
       </div>
-
-    </div>
-
-  </div>`;
+      <div class="crop-controls">
+        <div class="crop-stepper">
+          <button type="button" data-action="dec" aria-label="Decrease quantity" ${disabled}>&minus;</button>
+          <input aria-label="Quantity" type="number" inputmode="numeric" value="1" min="1"
+                 max="${escapeHtml(available)}" data-qty-input ${disabled}>
+          <button type="button" data-action="inc" aria-label="Increase quantity" ${disabled}>+</button>
+        </div>
+        <span data-total aria-live="polite">Total ${currency(p.productPrice)}</span>
+        ${outOfStock
+          ? '<button type="button" class="crop-view" disabled>Sold out</button>'
+          : `<a class="crop-view" href="/viewproduct/${encodeURIComponent(p.productId)}">View crop</a>`}
+      </div>
+    </article>`;
 }
 
 
 // ---- Card interactivity ----
-function attachCardHandlers(product) {
-
-  const card =
-    productGrid.querySelector(
-      `[data-product-id="${product.productId}"]`
-    );
-
-  if (!card) return;
-
-
+function attachCardHandlers(product, card) {
   const qtyInput =
     card.querySelector("[data-qty-input]");
 
   const totalEl =
     card.querySelector("[data-total]");
-
-  const availableEl =
-    card.querySelector("[data-available]");
 
   const decBtn =
     card.querySelector('[data-action="dec"]');
@@ -413,18 +231,7 @@ function attachCardHandlers(product) {
   const incBtn =
     card.querySelector('[data-action="inc"]');
 
-  const orderBtn =
-    card.querySelector('[data-action="order"]');
-
-  const errorEl =
-    card.querySelector("[data-error]");
-
-  const footer =
-    card.querySelector("[data-footer]");
-
-
-  let available =
-    product.productQuantity;
+  const available = product.productQuantity;
 
 
   function clamp(v) {
@@ -501,22 +308,7 @@ function attachCardHandlers(product) {
     updateTotal
   );
 
-// ---- View Product ----
-orderBtn?.addEventListener(
-  "click",
-  () => {
-
-    // View Product par sirf product details page open hoga
-    // Koi order API call nahi hogi
-    // Quantity decrease/increase nahi hogi
-
-    window.location.href =
-      `/viewproduct/${product.productId}`;
-
-  }
-);
 }
-
 
 // ---- Search ----
 searchInput.addEventListener(

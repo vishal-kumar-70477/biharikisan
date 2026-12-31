@@ -1,646 +1,155 @@
-/* ==========================================================================
-   BIHARI KISAN — Product Details Page Logic
-   ========================================================================== */
-
-const API_BASE = "/biharikisan/buyer";
-
-const CART_ENDPOINT = (productId) =>
-  `${API_BASE}/add-To-Cart/${productId}`;
-
-const PRODUCT_ENDPOINT = (productId) =>
-  `${API_BASE}/order-Page/${productId}`;
-
-const ORDER_ENDPOINT = (productId) =>
-  `${API_BASE}/place-Order/${productId}`;
-
-const VIEW_CART_ENDPOINT =
-  `${API_BASE}/view-Cart`;
-
-
-// ================= DOM =================
-
-const qtyValueEl = document.getElementById("qtyValue");
-const qtySummaryEl = document.getElementById("qtySummary");
-const totalValueEl = document.getElementById("totalValue");
-
-const qtyMinusBtn = document.getElementById("qtyMinus");
-const qtyPlusBtn = document.getElementById("qtyPlus");
-
-const addToCartBtn = document.getElementById("addToCartBtn");
-const buyNowBtn = document.getElementById("buyNowBtn");
-
-const mainImage = document.getElementById("mainImage");
-
-const cartBadge = document.getElementById("cartBadge");
-const loadingShell = document.querySelector(".product-loading-shell");
-const contentShell = document.querySelector(".product-content-shell");
-
-function revealProductContent() {
-  if (loadingShell) {
-    loadingShell.style.display = "none";
-  }
-
-  if (contentShell) {
-    contentShell.style.display = "grid";
-  }
-}
-
-
-// ================= PRODUCT =================
-
-let PRODUCT = {
-  productId: PRODUCT_ID,
-  productName: "",
-  sellerId: "",
-  sellerName: "",
-  sellerLocation: "",
-  pricePerUnit: 0,
-  unit: "KG",
-  availableStock: 0,
-  // The cart and order endpoint currently use the product subtotal only.
-  deliveryCharge: 0,
-  platformFee: 0,
-  farmerSupportFee: 0,
-  image: ""
-};
-
-
-// ================= STATE =================
-
+const API_BASE = '/biharikisan/buyer';
+const detail = document.getElementById('productDetail');
+const productId = detail.dataset.id;
+const photo = document.getElementById('mainImage');
+const missingPhoto = document.getElementById('missingPhoto');
+const loading = document.getElementById('productLoading');
+const failure = document.getElementById('productFailure');
+const feedback = document.getElementById('productFeedback');
+const badge = document.getElementById('cartBadge');
+const addButton = document.getElementById('addToCartBtn');
+const buyButton = document.getElementById('buyNowBtn');
+const minus = document.getElementById('qtyMinus');
+const plus = document.getElementById('qtyPlus');
+let product;
 let quantity = 1;
 
-const MIN_QTY = 1;
-
-
-// ================= HELPERS =================
-
-function formatRupees(amount) {
-  return "₹" + Number(amount).toLocaleString("en-IN");
+function showCartCount(count) {
+  if (!Number.isInteger(count) || count < 0) return;
+  badge.textContent = count;
+  badge.hidden = count === 0;
+  badge.parentElement.setAttribute('aria-label', 'My cart, ' + count + ' items');
 }
-
-
-// ================= CART BADGE =================
-
-function setCartBadge(count) {
-
-  if (!cartBadge) return;
-
-  cartBadge.textContent = Number(count);
-
-}
-
-
-function increaseCartBadge() {
-
-  if (!cartBadge) return;
-
-  const currentCount =
-    Number(cartBadge.textContent || 0);
-
-  cartBadge.textContent =
-    currentCount + 1;
-
-}
-
-
-// ================= LOAD CART COUNT =================
 
 async function loadCartCount() {
-
   try {
-
-    const response = await fetch(
-      VIEW_CART_ENDPOINT,
-      {
-        method: "GET",
-        credentials: "include"
-      }
-    );
-
+    const response = await fetch(API_BASE + '/view-Cart', { credentials: 'include' });
     const data = await response.json();
+    // A later add-to-cart response takes precedence over this initial request.
+    if (response.ok && data.success && !badge.textContent) showCartCount(data.cartCount ?? data.items?.length);
+  } catch {
+    // The product can still be viewed if the count is unavailable.
+  }
+}
 
-    if (!response.ok) {
+function updateQuantity(next) {
+  const maximum = Math.floor(product.availableQuantity);
+  quantity = Math.min(Math.max(next, 1), maximum);
+  document.getElementById('qtyValue').textContent = quantity;
+  document.getElementById('totalValue').textContent = BuyerCheckout.rupees(quantity * product.price);
+  minus.disabled = quantity <= 1;
+  plus.disabled = quantity >= maximum;
+  if (!addButton.hasAttribute('aria-busy')) addButton.disabled = quantity === 0;
+  if (!buyButton.hasAttribute('aria-busy')) buyButton.disabled = quantity === 0;
+  feedback.hidden = true;
+}
+
+async function loadProduct() {
+  try {
+    const response = await fetch(API_BASE + '/order-Page/' + productId, { credentials: 'include' });
+    const data = await response.json();
+    if (!response.ok || data.price == null || data.availableQuantity == null ||
+        !Number.isFinite(+data.price) || !Number.isFinite(+data.availableQuantity)) {
+      throw new Error('Missing product information');
+    }
+    product = data;
+    product.availableQuantity = Math.max(0, Number(data.availableQuantity));
+    product.price = Number(data.price);
+    product.productDesc ||= 'Fresh crop';
+    product.sellerName ||= document.getElementById('farmerName').textContent || 'Seller unavailable';
+    product.sellerAddress ||= document.getElementById('farmerLocation').textContent;
+    document.title = product.productDesc + ' · Bihari Kisan';
+    document.getElementById('productName').textContent = product.productDesc;
+    BuyerCheckout.showFarmer(product.sellerName, product.sellerAddress);
+    const price = document.getElementById('unitPrice');
+    price.textContent = BuyerCheckout.rupees(product.price);
+    const unit = document.createElement('small');
+    unit.textContent = ' / kg';
+    price.append(unit);
+    const stock = document.getElementById('stock');
+    stock.textContent = product.availableQuantity >= 1
+      ? product.availableQuantity.toLocaleString('en-IN') + ' kg available' : 'Sold out';
+    stock.classList.toggle('sold-out', product.availableQuantity < 1);
+    photo.hidden = !product.productImageUri;
+    missingPhoto.hidden = !photo.hidden;
+    if (product.productImageUri) {
+      photo.alt = product.productDesc;
+      photo.src = product.productImageUri;
+    }
+    updateQuantity(1);
+    failure.hidden = true;
+    detail.hidden = false;
+  } catch {
+    failure.hidden = false;
+  } finally {
+    loading.hidden = true;
+  }
+}
+
+function saveOrder() {
+  const subtotal = quantity * product.price;
+  localStorage.setItem('bkOrder', JSON.stringify({
+    productId, productName: product.productDesc, productImage: product.productImageUri || '',
+    sellerId: product.sellerId || '', sellerName: product.sellerName, sellerLocation: product.sellerAddress,
+    quantity, unit: 'KG', pricePerUnit: product.price, subtotal,
+    deliveryCharge: 0, platformFee: 0, farmerSupportFee: 0, total: subtotal
+  }));
+}
+
+function showFeedback(message, error, linkToCart = false) {
+  feedback.textContent = message;
+  feedback.classList.toggle('checkout-error', error);
+  if (linkToCart) {
+    const link = document.createElement('a');
+    link.href = '/cart';
+    link.textContent = 'View cart';
+    feedback.append(' ', link);
+  }
+  feedback.hidden = false;
+  feedback.scrollIntoView({ block: 'nearest' });
+}
+
+addButton.addEventListener('click', () => BkLoading.run(addButton, 'Adding', async () => {
+  feedback.hidden = true;
+  const requested = quantity;
+  try {
+    const response = await fetch(API_BASE + '/add-To-Cart/' + productId, {
+      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ quantity: requested })
+    });
+    const data = await response.json();
+    showCartCount(data.cartCount);
+    if (!response.ok || !data.success) {
+      showFeedback(data.message || 'Could not add this crop. Try again.', true, response.status === 409);
       return;
     }
-
-    if (
-      data.success &&
-      Array.isArray(data.items)
-    ) {
-
-      setCartBadge(data.items.length);
-
-    }
-
-  } catch (error) {
-
-    console.error(
-      "Cart count loading error:",
-      error
-    );
-
+    showFeedback(requested + ' kg added to your cart.', false, true);
+  } catch {
+    showFeedback('Could not confirm the update. Check your cart before retrying.', true, true);
   }
+}));
 
-}
-
-
-// ================= CART BUTTON =================
-
-function setupCartButton() {
-
-  const cartButton =
-    document.querySelector(".bk-icon-btn[aria-label='Cart']");
-
-  if (!cartButton) return;
-
-  cartButton.addEventListener(
-    "click",
-    () => {
-
-      window.location.href = "/cart";
-
-    }
-  );
-
-}
-
-
-// ================= LOAD PRODUCT =================
-
-const productFailure = document.getElementById('productFailure');
-const missingPhoto = document.getElementById('missingPhoto');
-productFailure.querySelector('button').addEventListener('click', e => BkLoading.run(e.currentTarget, 'Retrying...', () => loadProduct(true)));
-mainImage.addEventListener('error', () => {
-  mainImage.hidden = true;
-  missingPhoto.hidden = false;
+buyButton.addEventListener('click', () => {
+  const finish = BkLoading.start(buyButton, 'Preparing');
+  if (!finish) return;
+  try {
+    saveOrder();
+    window.addEventListener('pageshow', finish, { once: true });
+    window.location.href = '/orderSummery';
+  } catch {
+    finish();
+    showFeedback('Could not prepare checkout. Allow browser storage and try again.', true);
+  }
 });
 
-async function loadProduct(retry = false) {
-  if (!retry) {
-    productFailure.hidden = true;
-    loadingShell.style.display = '';
-    loadingShell.setAttribute('aria-busy', 'true');
-  }
-
-  try {
-
-    const response = await fetch(
-      PRODUCT_ENDPOINT(PRODUCT_ID),
-      {
-        method: "GET",
-        credentials: "include"
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok || data.price == null || data.availableQuantity == null) {
-
-      throw new Error(
-        data.message || "Product load failed"
-      );
-
-    }
-
-
-    // ================= BACKEND DATA =================
-
-    PRODUCT.productId = PRODUCT_ID;
-
-    PRODUCT.productName =
-      data.productDesc || "Fresh Crop";
-
-    PRODUCT.sellerName =
-      data.sellerName || "Seller unavailable";
-
-    PRODUCT.pricePerUnit =
-      Number(data.price || 0);
-
-    PRODUCT.availableStock =
-      Number(data.availableQuantity || 0);
-
-    PRODUCT.image =
-      data.productImageUri || "";
-
-    PRODUCT.sellerLocation =
-      data.sellerAddress || "";
-
-
-    // ================= UPDATE PRODUCT NAME =================
-
-    document.querySelector('.bk-breadcrumb [aria-current]').textContent = PRODUCT.productName;
-    document.querySelector('.bk-product__name').textContent = PRODUCT.productName;
-    document.querySelector('.bk-seller__name').textContent = PRODUCT.sellerName;
-
-    // ================= UPDATE PRICE =================
-
-    const priceEl =
-      document.querySelector(".bk-price");
-
-    if (priceEl) {
-
-      priceEl.innerHTML =
-        `${formatRupees(PRODUCT.pricePerUnit)}
-        <span class="bk-price__unit">
-          / KG
-        </span>`;
-
-    }
-
-
-    // ================= UPDATE STOCK =================
-
-    const stockEl =
-      document.querySelector(".bk-stock");
-
-    if (stockEl) {
-
-      stockEl.innerHTML =
-        `<i class="fa-solid fa-warehouse"></i>
-        ${PRODUCT.availableStock.toLocaleString("en-IN")}
-        KG available`;
-
-    }
-
-
-    // ================= PRODUCT IMAGE =================
-
-    mainImage.hidden = !PRODUCT.image;
-    missingPhoto.hidden = !!PRODUCT.image;
-    if (PRODUCT.image) {
-
-      mainImage.src =
-        PRODUCT.image;
-
-      mainImage.alt =
-        PRODUCT.productName;
-
-    }
-
-
-    // ================= QUANTITY =================
-
-    quantity = 1;
-
-    renderQuantity();
-    productFailure.hidden = true;
-    revealProductContent();
-
-
-  } catch (error) {
-
-    loadingShell.style.display = 'none';
-    productFailure.hidden = false;
-  } finally {
-    loadingShell.setAttribute('aria-busy', 'false');
-
-  }
-
-}
-
-
-// ================= QUANTITY =================
-
-function renderQuantity() {
-
-  const maxQty =
-    PRODUCT.availableStock > 0
-      ? PRODUCT.availableStock
-      : 1;
-
-
-  if (quantity > maxQty) {
-
-    quantity = maxQty;
-
-  }
-
-
-  qtyValueEl.textContent =
-    quantity;
-
-
-  qtySummaryEl.textContent =
-    `${quantity} ${PRODUCT.unit}`;
-
-
-  const total =
-    quantity * PRODUCT.pricePerUnit;
-
-
-  totalValueEl.textContent =
-    formatRupees(total);
-
-}
-
-
-// ================= MINUS =================
-
-qtyMinusBtn.addEventListener(
-  "click",
-  () => {
-
-    if (quantity > MIN_QTY) {
-
-      quantity -= 1;
-
-      renderQuantity();
-
-    }
-
-  }
-);
-
-
-// ================= PLUS =================
-
-qtyPlusBtn.addEventListener(
-  "click",
-  () => {
-
-    if (
-      quantity < PRODUCT.availableStock
-    ) {
-
-      quantity += 1;
-
-      renderQuantity();
-
-    }
-
-  }
-);
-
-
-// ================= ORDER PAYLOAD =================
-
-function buildOrderPayload() {
-
-  const subtotal =
-    quantity * PRODUCT.pricePerUnit;
-
-
-  const total =
-    subtotal +
-    PRODUCT.deliveryCharge +
-    PRODUCT.platformFee +
-    PRODUCT.farmerSupportFee;
-
-
-  return {
-
-    productId:
-      PRODUCT.productId,
-
-    productName:
-      PRODUCT.productName,
-
-    productImage:
-      PRODUCT.image,
-
-    sellerId:
-      PRODUCT.sellerId,
-
-    sellerName:
-      PRODUCT.sellerName,
-
-    sellerLocation:
-      PRODUCT.sellerLocation,
-
-    quantity,
-
-    unit:
-      PRODUCT.unit,
-
-    pricePerUnit:
-      PRODUCT.pricePerUnit,
-
-    subtotal,
-
-    deliveryCharge:
-      PRODUCT.deliveryCharge,
-
-    platformFee:
-      PRODUCT.platformFee,
-
-    farmerSupportFee:
-      PRODUCT.farmerSupportFee,
-
-    total
-
-  };
-
-}
-
-
-// ================= SAVE ORDER =================
-
-function saveOrderToStorage() {
-
-  const order =
-    buildOrderPayload();
-
-
-  localStorage.setItem(
-    "bkOrder",
-    JSON.stringify(order)
-  );
-
-
-  return order;
-
-}
-
-
-// ================= ADD TO CART =================
-
-addToCartBtn.addEventListener(
-  "click",
-  async () => {
-
-    addToCartBtn.disabled = true;
-
-    addToCartBtn.innerHTML =
-      `<i class="fa-solid fa-spinner fa-spin"></i>
-       Adding...`;
-
-
-    try {
-
-      const response =
-        await fetch(
-          CART_ENDPOINT(
-            PRODUCT.productId
-          ),
-          {
-            method: "POST",
-
-            credentials: "include",
-
-            headers: {
-              "Content-Type":
-                "application/json"
-            },
-
-            body: JSON.stringify({
-              quantity: quantity
-            })
-
-          }
-        );
-
-
-      const data =
-        await response.json();
-
-
-      // ================= ERROR =================
-
-      if (!response.ok) {
-
-        throw new Error(
-          data.message ||
-          "Unable to add product to cart"
-        );
-
-      }
-
-
-      // ================= SUCCESS =================
-
-      /*
-         Backend successfully added item.
-         Increase header cart count immediately.
-      */
-
-      increaseCartBadge();
-
-
-      saveOrderToStorage();
-
-
-      addToCartBtn.innerHTML =
-        `<i class="fa-solid fa-circle-check"></i>
-         Added to Cart`;
-
-
-    } catch (error) {
-
-      console.error(
-        "Add to cart error:",
-        error
-      );
-
-
-      addToCartBtn.innerHTML =
-        `<i class="fa-solid fa-circle-xmark"></i>
-         ${error.message || "Failed"}`;
-
-
-    } finally {
-
-      addToCartBtn.disabled = false;
-
-
-      setTimeout(
-        () => {
-
-          addToCartBtn.innerHTML =
-            `<i class="fa-solid fa-basket-shopping"></i>
-             Add to Cart`;
-
-        },
-        1800
-      );
-
-    }
-
-  }
-);
-
-
-// ================= BUY NOW =================
-
-buyNowBtn.addEventListener(
-  "click",
-  async () => {
-
-    if (buyNowBtn.disabled) return;
-
-    buyNowBtn.disabled = true;
-
-    buyNowBtn.innerHTML =
-      `Preparing order
-       <i class="fa-solid fa-spinner fa-spin"></i>`;
-
-    try {
-
-      saveOrderToStorage();
-      window.location.href = "/orderSummery";
-
-    } catch (error) {
-
-      console.error(
-        "Order preparation error:",
-        error
-      );
-
-      alert(
-        error.message ||
-        "Order prepare nahi hua"
-      );
-
-      buyNowBtn.disabled = false;
-      buyNowBtn.innerHTML =
-        `Buy Now
-         <i class="fa-solid fa-arrow-right"></i>`;
-
-    }
-
-  }
-);
-
-
-// ================= GALLERY =================
-
-document
-  .querySelectorAll(".bk-thumb")
-  .forEach(
-    (thumb) => {
-
-      thumb.addEventListener(
-        "click",
-        () => {
-
-          document
-            .querySelectorAll(".bk-thumb")
-            .forEach(
-              (t) =>
-                t.classList.remove(
-                  "is-active"
-                )
-            );
-
-
-          thumb.classList.add(
-            "is-active"
-          );
-
-
-          mainImage.src =
-            thumb.dataset.img;
-
-        }
-      );
-
-    }
-  );
-
-
-// ================= START =================
-
-setupCartButton();
-
+photo.addEventListener('error', () => {
+  photo.hidden = true;
+  missingPhoto.hidden = false;
+});
+minus.addEventListener('click', () => updateQuantity(quantity - 1));
+plus.addEventListener('click', () => updateQuantity(quantity + 1));
+failure.querySelector('button').addEventListener('click', event =>
+  BkLoading.run(event.currentTarget, 'Retrying', loadProduct));
+BkLoading.skeleton(loading, 'Loading crop', 1, 'cards');
 loadProduct();
-
 loadCartCount();

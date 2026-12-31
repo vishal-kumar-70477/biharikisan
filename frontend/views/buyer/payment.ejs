@@ -1,151 +1,53 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Complete Payment — Bihari Kisan</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="/css/buyerCss/payment.css">
-<%- include('../partials/clarity') %>
-<link rel="stylesheet" href="/css/dashboardCss/shared.css">
-<script src="/js/dashboardJs/loading.js"></script>
-<script defer src="/js/dashboardJs/images.js"></script>
-<script defer src="/js/buyerJs/buyerDash.js"></script>
-</head>
-<body>
-<%- include('../partials/backButton') %>
-<%- include('../partials/mobileBottomNav', { role: 'buyer', active: 'cart' }) %>
-<div class="shell">
-
-  <!-- ================= SIDEBAR (same as Buyer Dashboard) ================= -->
-  <%- include('../partials/buyerSidebar', { active: 'payments' }) %>
-
-  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-
-  <!-- ================= TOPBAR (same as Buyer Dashboard) ================= -->
-  <header class="topbar">
-    <button type="button" class="hamburger" id="hamburgerBtn" aria-label="Open menu"><i data-lucide="menu" aria-hidden="true"></i></button>
-    <div class="search-wrap"><i data-lucide="search" aria-hidden="true"></i><input type="text" aria-label="Search crops, sellers" placeholder="Search crops, sellers..."></div>
-    <div class="top-actions">
-
-      <button type="button" class="icon-btn" aria-label="Notifications"><i data-lucide="bell" aria-hidden="true"></i><span class="dot"></span></button>
-    </div>
-  </header>
-
-  <!-- ================= MAIN ================= -->
-  <main class="bk-page">
-
-    <ol class="bk-steps" aria-label="Checkout progress">
-      <li class="bk-step is-done"><span class="bk-step__dot"><i class="fa-solid fa-check"></i></span><span>Product</span></li>
-      <li class="bk-step is-done"><span class="bk-step__dot"><i class="fa-solid fa-check"></i></span><span>Address</span></li>
-      <li class="bk-step is-done"><span class="bk-step__dot"><i class="fa-solid fa-check"></i></span><span>Review</span></li>
-      <li class="bk-step is-active"><span class="bk-step__dot">4</span><span>Payment</span></li>
-    </ol>
-
-    <div class="bk-title-block">
-      <h1>Choose a payment method</h1>
-      <p>Placing an order records your preferred method. No payment is taken here.</p>
-    </div>
-
-    <div class="bk-layout">
-      <div class="bk-main-col">
-
-        <!-- Payment Method List -->
-        <section class="bk-methods" role="radiogroup" aria-label="Select a payment method">
-
-          <div class="bk-method is-active" data-method="upi" role="radio" aria-checked="true" tabindex="0">
-            <span class="bk-method__icon"><i class="fa-solid fa-mobile-screen-button"></i></span>
-            <span class="bk-method__text">
-              <strong>UPI</strong>
-              <span>UPI payment preference</span>
-            </span>
-            <span class="bk-method__radio"></span>
-          </div>
-          <div class="bk-method__panel" data-panel="upi" hidden><p class="bk-hint">No payment details are needed to place your order.</p></div>
-
-          <div class="bk-method" data-method="card" role="radio" aria-checked="false" tabindex="0">
-            <span class="bk-method__icon"><i class="fa-solid fa-credit-card"></i></span>
-            <span class="bk-method__text">
-              <strong>Debit / Credit Card</strong>
-              <span>Card payment preference</span>
-            </span>
-            <span class="bk-method__radio"></span>
-          </div>
-          <div class="bk-method__panel" data-panel="card" hidden><p class="bk-hint">No payment details are needed to place your order.</p></div>
-
-          <div class="bk-method" data-method="netbanking" role="radio" aria-checked="false" tabindex="0">
-            <span class="bk-method__icon"><i class="fa-solid fa-building-columns"></i></span>
-            <span class="bk-method__text">
-              <strong>Net Banking</strong>
-              <span>Bank payment preference</span>
-            </span>
-            <span class="bk-method__radio"></span>
-          </div>
-          <div class="bk-method__panel" data-panel="netbanking" hidden><p class="bk-hint">No payment details are needed to place your order.</p></div>
-
-          <div class="bk-method" data-method="cod" role="radio" aria-checked="false" tabindex="0">
-            <span class="bk-method__icon"><i class="fa-solid fa-hand-holding-dollar"></i></span>
-            <span class="bk-method__text">
-              <strong>Cash on Delivery</strong>
-              <span>Pay when your order arrives</span>
-            </span>
-            <span class="bk-method__radio"></span>
-          </div>
-          <div class="bk-method__panel" data-panel="cod" hidden>
-            <p class="bk-hint"><i class="fa-solid fa-truck"></i> Pay when your order reaches your doorstep.</p>
-          </div>
-
-          <div class="bk-method" data-method="wallet" role="radio" aria-checked="false" tabindex="0">
-            <span class="bk-method__icon"><i class="fa-solid fa-wallet"></i></span>
-            <span class="bk-method__text">
-              <strong>Bihari Kisan Wallet</strong>
-              <span>Wallet payment preference</span>
-            </span>
-            <span class="bk-method__radio"></span>
-          </div>
-          <div class="bk-method__panel" data-panel="wallet" hidden><p class="bk-hint">No payment details are needed to place your order.</p></div>
-
-        </section>
+<%- include('../partials/checkoutHead', { title: 'Payment method', page: 'payment' }) %>
+<body class="buyer-page checkout">
+  <%- include('../partials/mobileBottomNav', { role: 'buyer', active: 'cart' }) %>
+  <div class="shell">
+    <%- include('../partials/buyerSidebar', { active: 'cart', checkout: true }) %>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <%- include('../partials/buyerHeader', { page: 'payment' }) %>
+    <main class="main checkout-main">
+      <%- include('../partials/checkoutSteps', { current: 3 }) %>
+      <div class="checkout-title">
+        <h1>Payment method</h1>
+        <p id="methodNote" aria-live="polite">Choose how to pay. No money is collected here.</p>
       </div>
-
-      <!-- Order Summary -->
-      <aside class="bk-summary">
-        <h2>Order Summary</h2>
-        <div class="bk-summary__item">
-          <img id="itemImage" alt="">
-          <div>
-            <strong id="itemName"></strong>
-            <span id="itemQty"></span>
+      <div class="checkout-grid">
+        <fieldset class="checkout-panel payment-options" aria-label="Payment method">
+          <% [
+            ['upi', 'UPI', 'smartphone'],
+            ['card', 'Debit or credit card', 'bank-card'],
+            ['netbanking', 'Net banking', 'bank'],
+            ['cod', 'Cash on delivery', 'money-rupee-circle'],
+            ['wallet', 'Bihari Kisan Wallet', 'wallet-3']
+          ].forEach(([key, name, icon]) => { %>
+            <label class="payment-method">
+              <i class="ri-<%= icon %>-line" aria-hidden="true"></i>
+              <span><%= name %></span>
+              <input type="radio" name="paymentMethod" value="<%= key %>" <%= key === 'upi' ? 'checked' : '' %>>
+            </label>
+          <% }) %>
+        </fieldset>
+        <aside class="checkout-panel checkout-summary">
+          <div class="checkout-heading">
+            <h2>Order summary</h2>
+            <a class="checkout-link" href="/orderSummery">Review</a>
           </div>
-        </div>
-        <div class="bk-summary__divider"></div>
-        <div class="bk-summary__row"><span>Product</span><span id="sumProduct"></span></div>
-        <div class="bk-summary__row"><span>Delivery</span><span id="sumDelivery"></span></div>
-        <div class="bk-summary__row"><span>Platform</span><span id="sumPlatform"></span></div>
-        <div class="bk-summary__divider"></div>
-        <div class="bk-summary__row bk-summary__row--total"><span>Total</span><span id="sumTotal"></span></div>
-
-        <div class="bk-security">
-          <i class="fa-solid fa-shield-halved"></i>
-          <span>Check payment status in My orders.</span>
-        </div>
-
-        <button aria-live="polite" id="placeOrderBtn" class="bk-btn bk-btn--primary bk-btn--block">
-          <span class="bk-btn__label">Place order</span>
-        </button>
-      </aside>
-    </div>
-  </main>
-
-  <footer class="bk-footer">
-    <p><span lang="hi">एक बीज = 100% Money</span> · सीधे किसान से • सही दाम • भरोसे के साथ</p>
-  </footer>
-
-</div>
-
-<script src="/js/buyerJs/payment.js"></script>
+          <div class="checkout-item">
+            <div class="checkout-photo"><img id="itemImage" alt=""></div>
+            <div class="checkout-item-info">
+              <strong id="itemName"></strong>
+              <p id="itemQty"></p>
+            </div>
+          </div>
+          <%- include('../partials/checkoutTotals', { review: false }) %>
+          <button type="button" class="checkout-button" id="placeOrderBtn" aria-live="polite">Place order</button>
+          <p id="orderError" class="checkout-error" role="alert" hidden></p>
+        </aside>
+      </div>
+    </main>
+  </div>
+  <script src="/js/buyerJs/payment.js"></script>
 </body>
 </html>

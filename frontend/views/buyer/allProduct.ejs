@@ -10,12 +10,12 @@
 <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
  <%- include('../partials/clarity') %>
 <link rel="stylesheet" href="/css/dashboardCss/shared.css">
+<link rel="stylesheet" href="/css/buyerCss/buyerPages.css">
 <script src="/js/dashboardJs/loading.js"></script>
 <script defer src="/js/dashboardJs/images.js"></script>
 <script defer src="/js/buyerJs/buyerDash.js"></script>
 </head>
-<body>
-<%- include('../partials/backButton') %>
+<body class="buyer-page buyer-browse">
 <%- include('../partials/mobileBottomNav', { role: 'buyer', active: 'browse' }) %>
 <div class="shell">
 
@@ -26,25 +26,18 @@
   <div class="sidebar-backdrop sidebar-overlay" id="sidebarBackdrop"></div>
 
   <!-- ================= TOPBAR (same as Buyer Dashboard) ================= -->
-  <header class="topbar">
-    <button type="button" class="hamburger menu-btn" id="hamburgerBtn" aria-label="Open menu"><i data-lucide="menu" aria-hidden="true"></i></button>
-    <div class="search-wrap"><i data-lucide="search" aria-hidden="true"></i><input type="text" id="searchInput" aria-label="Search crops, sellers" placeholder="Search crops, sellers..."></div>
-    <div class="top-actions">
-      <button type="button" class="icon-btn" aria-label="Notifications"><i data-lucide="bell" aria-hidden="true"></i><span class="dot"></span></button>
-      <div class="profile-btn">
-        <div class="avatar" id="userAvatar"><%= data.userName
-          .split(" ")
-          .map(name => name[0])
-          .join("")
-          .substring(0, 2)
-          .toUpperCase() %></div>
-      </div>
-    </div>
-  </header>
+  <%- include('../partials/buyerHeader', { page: 'allProduct' }) %>
 
   <!-- ================= MAIN ================= -->
   <main class="main">
-    <h1>Browse crops</h1>
+    <div class="buyer-section-title">
+        <h1>Browse crops</h1>
+        <span id="cropCount" aria-live="polite"></span>
+      </div>
+      <label class="buyer-search">
+        <i class="ri-search-line" aria-hidden="true"></i>
+        <input type="search" id="searchInput" aria-label="Search crops or sellers" placeholder="Search crops or sellers">
+      </label>
     <div id="errorBanner" role="alert" class="error-banner hidden"></div>
 
     <div id="skeletonGrid" class="grid"></div>

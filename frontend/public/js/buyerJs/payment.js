@@ -1,145 +1,58 @@
-/* ==========================================================================
-   BIHARI KISAN — Payment Page Logic
-   ========================================================================== */
-
-const API_BASE = "/biharikisan/buyer";
-
-function formatRupees(amount) {
-  return "₹" + Number(amount).toLocaleString("en-IN");
-}
-
-function loadOrder() {
-    try {
-        const saved = JSON.parse(localStorage.getItem('bkOrder'));
-        if (saved?.productId && saved.quantity > 0 && Number.isFinite(saved.subtotal)) return saved;
-    } catch {
-        // Storage can be unavailable in private browsing.
-    }
-    const main = document.querySelector('main');
-    main.innerHTML = '<div class="dashboard-state" role="status"><h1>No order to review</h1><a href="/cart">Return to cart</a> or <a href="/allproduct">browse crops</a>.</div>';
-    return null;
-}
-
-const order = loadOrder();
-
+const order = BuyerCheckout.loadOrder();
 if (order) initPayment(order);
 
 function initPayment(order) {
-  function renderSummary(order) {
-    const image = document.getElementById("itemImage");
-    image.alt = order.productName;
-    if (order.productImage) image.src = order.productImage;
-    else image.replaceWith('No photo');
-    document.getElementById("itemName").textContent = order.productName;
-    document.getElementById("itemQty").textContent = `${order.quantity} ${order.unit}`;
-    document.getElementById("sumProduct").textContent = formatRupees(order.subtotal);
-    document.getElementById("sumDelivery").textContent = formatRupees(order.deliveryCharge);
-    document.getElementById("sumPlatform").textContent = formatRupees(order.platformFee);
-    document.getElementById("sumTotal").textContent = formatRupees(
-      order.subtotal + order.deliveryCharge + order.platformFee
-    );
-  }
-  renderSummary(order);
+  BuyerCheckout.renderSummary(order);
+  const methods = document.querySelector('.payment-options');
+  const button = document.getElementById('placeOrderBtn');
+  const error = document.getElementById('orderError');
+  const note = document.getElementById('methodNote');
 
-  /* ---------- Payment method switching ---------- */
-  let selectedMethod = "upi";
-  const methodEls = document.querySelectorAll(".bk-method");
-
-  function selectMethod(methodEl) {
-    methodEls.forEach((el) => {
-      el.tabIndex = -1;
-      el.classList.remove("is-active");
-      el.setAttribute("aria-checked", "false");
-    });
-    document.querySelectorAll(".bk-method__panel").forEach((panel) => {
-      panel.hidden = true;
-    });
-
-    methodEl.tabIndex = 0;
-    methodEl.classList.add("is-active");
-    methodEl.setAttribute("aria-checked", "true");
-    selectedMethod = methodEl.dataset.method;
-
-    const panel = document.querySelector(`.bk-method__panel[data-panel="${selectedMethod}"]`);
-    if (panel) panel.hidden = false;
-  }
-
-  methodEls.forEach((el, index) => {
-    el.addEventListener("click", () => selectMethod(el));
-    el.addEventListener("keydown", (e) => {
-      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
-        e.preventDefault();
-        const delta = ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 1;
-        const next = methodEls[(index + delta + methodEls.length) % methodEls.length];
-        selectMethod(next);
-        next.focus();
-        return;
-      }
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        selectMethod(el);
-      }
-    });
+  methods.addEventListener('change', event => {
+    note.textContent = event.target.value === 'cod'
+      ? 'Pay when your order arrives.'
+      : 'Choose how to pay. No money is collected here.';
   });
 
-  selectMethod(methodEls[0]);
-
-  /* ---------- Place order ---------- */
-  const placeOrderBtn = document.getElementById("placeOrderBtn");
-  const btnLabel = placeOrderBtn.querySelector(".bk-btn__label");
-
-  async function placeOrder() {
-    if (placeOrderBtn.disabled) return; // prevent duplicate submission
-    placeOrderBtn.disabled = true;
-    btnLabel.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Placing your order...`;
-
-    const finalOrder = {
-      ...order,
-      total: order.subtotal + order.deliveryCharge + order.platformFee,
-      paymentMethod: selectedMethod,
-      orderDate: new Date().toISOString()
-    };
-
+  button.addEventListener('click', async () => {
+    const finish = BkLoading.start(button, 'Placing order');
+    if (!finish) return;
+    const paymentMethod = methods.querySelector('input:checked').value;
+    error.hidden = true;
+    methods.disabled = true;
     try {
-      const response = await fetch(
-        `${API_BASE}/place-Order/${order.productId}`,
-        {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            quantity: order.quantity,
-            paymentMethod: selectedMethod
-          })
-        }
-      );
-
+      const response = await fetch('/biharikisan/buyer/place-Order/' + order.productId, {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ quantity: order.quantity, paymentMethod })
+      });
       const data = await response.json();
-
       if (!response.ok || !data.success) {
-        throw new Error(data.message || "Order place nahi hua");
-      }
-
-      if (!data.orderId) {
-        window.location.href = '/buyer/myOrder';
+        error.textContent = data.message || 'Could not place your order. Please try again.';
+      } else {
+        if (!data.orderId) {
+          window.location.href = '/buyer/myOrder';
+          return;
+        }
+        const confirmed = {
+          ...order, paymentMethod, orderDate: new Date().toISOString(),
+          total: order.subtotal + order.deliveryCharge + order.platformFee,
+          orderId: data.orderId
+        };
+        try {
+          localStorage.setItem('bkConfirmedOrder', JSON.stringify(confirmed));
+          window.location.href = '/orderConform';
+        } catch {
+          window.location.href = '/buyer/myOrder';
+        }
         return;
       }
-      finalOrder.orderId = data.orderId;
-    } catch (err) {
-      console.error("Order placement failed:", err);
-      alert(err.message || "Order place nahi hua");
-      placeOrderBtn.disabled = false;
-      btnLabel.textContent = "Place Order";
-      return;
-    }
-
-    try {
-      localStorage.setItem("bkConfirmedOrder", JSON.stringify(finalOrder));
-      window.location.href = "/orderConform";
     } catch {
-      window.location.href = "/buyer/myOrder";
+      error.innerHTML = 'Could not confirm your order. Check <a href="/buyer/myOrder">My orders</a> before retrying.';
     }
-  }
-
-  placeOrderBtn.addEventListener("click", placeOrder);
+    methods.disabled = false;
+    finish();
+    error.hidden = false;
+    error.scrollIntoView({ block: 'nearest' });
+  });
 }

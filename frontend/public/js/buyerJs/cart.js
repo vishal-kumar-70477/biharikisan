@@ -37,14 +37,8 @@ const emptyCartStateEl =
 const emptySavedStateEl =
   document.getElementById("emptySavedState");
 
-const supportNoteEl =
-  document.getElementById("supportNote");
-
 const cartSummaryEl =
   document.getElementById("cartSummary");
-
-const cartCountBadgeEl =
-  document.getElementById("cartCountBadge");
 
 const tabCartCountEl =
   document.getElementById("tabCartCount");
@@ -94,85 +88,33 @@ async function loadCart(retry = false) {
   layout.style.display = 'none';
 
   try {
-
-    const response =
-      await fetch(
-        VIEW_CART_ENDPOINT,
-        {
-          method: "GET",
-          credentials: "include"
-        }
-      );
-
-    const data =
-      await response.json();
-
-    if (!response.ok) {
-
-      if (response.status === 404) {
-
-        cart = [];
-
-        renderAll();
-        layout.style.display = '';
-        state.hidden = true;
-        return;
-
-      }
-
-      throw new Error(
-        data.message ||
-        "Cart load failed"
-      );
-
+    const response = await fetch(VIEW_CART_ENDPOINT, { credentials: "include" });
+    if (response.status === 401) {
+      state.innerHTML = '<div class="buyer-placeholder"><h2>Sign in to view your cart</h2><p>Use your buyer account to continue.</p><a class="bk-btn bk-btn--primary" href="/dash/register">Log in</a></div>';
+      return;
     }
+    if (!response.ok) throw new Error("Cart request failed");
+    const data = await response.json();
 
-    if (
-      data.success &&
-      Array.isArray(data.items)
-    ) {
+    if (!data.success || !Array.isArray(data.items)) throw new Error('Cart data unavailable');
+    cart = data.items.map(item => ({
+      productId: item.productId,
+      productName: item.productDesc || "Fresh crop",
+      productImage: item.productImageUri || "",
+      sellerName: item.sellerName || "Seller unavailable",
+      sellerLocation: item.sellerLocation || "Location unavailable",
+      quantity: Number(item.quantity) || 1,
+      unit: item.unit || "KG",
+      pricePerUnit: Number(item.price) || 0
+    }));
 
-      cart =
-        data.items.map(item => ({
-
-          productId:
-            item.productId,
-
-          productName:
-            item.productDesc ||
-            "Fresh Crop",
-
-          productImage:
-            item.productImageUri ||
-            "",
-
-          sellerName:
-            item.sellerName ||
-            "Seller unavailable",
-
-          sellerLocation:
-            item.sellerLocation ||
-            "Location unavailable",
-
-          quantity:
-            Number(item.quantity) || 1,
-
-          unit:
-            item.unit || "KG",
-
-          pricePerUnit:
-            Number(item.price) || 0
-
-        }));
-
-    } else {
-      throw new Error('Cart data unavailable');
-    }
     renderAll();
+    tabCart.disabled = tabSaved.disabled = false;
     layout.style.display = '';
     state.hidden = true;
   } catch (error) {
-    state.innerHTML = 'Could not load your cart. <button type="button" class="dashboard-retry">Retry</button>';
+    console.error("Could not load cart", error);
+    state.innerHTML = '<div class="buyer-placeholder"><h2>Cart unavailable</h2><p>We couldn’t load your items. Please try again.</p><button type="button" class="dashboard-retry"><i class="ri-refresh-line" aria-hidden="true"></i> Retry</button></div>';
     state.querySelector('button').onclick = e => BkLoading.run(e.currentTarget, 'Retrying...', () => loadCart(true));
 
   }
@@ -250,9 +192,6 @@ function renderCartList() {
 
   emptyCartStateEl.hidden =
     hasItems;
-
-  supportNoteEl.hidden =
-    !hasItems;
 
   cartSummaryEl.hidden =
     !hasItems;
@@ -534,20 +473,9 @@ function renderSavedList() {
 // ================= COUNTS =================
 
 function renderCounts() {
-
-  cartCountBadgeEl.textContent =
-    cart.length;
-
-
-  tabCartCountEl.textContent =
-    `(${cart.length}`;
-
-
-  tabSavedCountEl.textContent =
-    `(${saved.length})`;
-
+  tabCartCountEl.textContent = cart.length;
+  tabSavedCountEl.textContent = saved.length;
 }
-
 
 // ================= RENDER ALL =================
 
@@ -586,60 +514,24 @@ const panelSaved =
 
 
 function activateTab(tab) {
-
-  const isCart =
-    tab === "cart";
-
-
-  tabCart.classList.toggle(
-    "is-active",
-    isCart
-  );
-
-
-  tabSaved.classList.toggle(
-    "is-active",
-    !isCart
-  );
-
-
-  tabCart.setAttribute(
-    "aria-selected",
-    String(isCart)
-  );
-
-
-  tabSaved.setAttribute(
-    "aria-selected",
-    String(!isCart)
-  );
-
-
-  panelCart.hidden =
-    !isCart;
-
-
-  panelSaved.hidden =
-    isCart;
-
-
-  cartSummaryEl.style.display =
-    isCart ? "" : "none";
-
+  const isCart = tab === "cart";
+  tabCart.setAttribute("aria-selected", String(isCart));
+  tabSaved.setAttribute("aria-selected", String(!isCart));
+  panelCart.hidden = !isCart;
+  panelSaved.hidden = isCart;
+  cartSummaryEl.style.display = isCart ? "" : "none";
 }
 
-
-tabCart.addEventListener(
-  "click",
-  () => activateTab("cart")
-);
-
-
-tabSaved.addEventListener(
-  "click",
-  () => activateTab("saved")
-);
-
+tabCart.addEventListener("click", () => activateTab("cart"));
+tabSaved.addEventListener("click", () => activateTab("saved"));
+tabCart.parentElement.addEventListener("keydown", event => {
+  if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+  event.preventDefault();
+  const next = event.key === "Home" ? tabCart : event.key === "End" ? tabSaved :
+    event.target === tabCart ? tabSaved : tabCart;
+  next.focus();
+  next.click();
+});
 
 // ================= CART ITEM ACTIONS =================
 

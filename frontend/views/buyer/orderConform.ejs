@@ -1,178 +1,57 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Order details — Bihari Kisan</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="/css/buyerCss/orderConform.css">
-
-<%- include('../partials/clarity') %>
-<link rel="stylesheet" href="/css/dashboardCss/shared.css">
-<script src="/js/dashboardJs/loading.js"></script>
-<script defer src="/js/buyerJs/buyerDash.js"></script>
-</head>
-<body>
-<%- include('../partials/backButton') %>
-<%- include('../partials/mobileBottomNav', { role: 'buyer', active: 'orders' }) %>
-<div class="shell">
-
-  <!-- ================= SIDEBAR (same as Buyer Dashboard) ================= -->
-  <%- include('../partials/buyerSidebar', { active: 'confirmation' }) %>
-
-  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-
-  <!-- ================= TOPBAR (same as Buyer Dashboard) ================= -->
-  <header class="topbar">
-    <button type="button" class="hamburger" id="hamburgerBtn" aria-label="Open menu"><i data-lucide="menu" aria-hidden="true"></i></button>
-    <div class="search-wrap"><i data-lucide="search" aria-hidden="true"></i><input type="text" aria-label="Search crops, sellers" placeholder="Search crops, sellers..."></div>
-    <div class="top-actions">
-      <button type="button" class="icon-btn" aria-label="Notifications"><i data-lucide="bell" aria-hidden="true"></i><span class="dot"></span></button>
-    </div>
-  </header>
-
-  <!-- ================= MAIN ================= -->
-  <main class="bk-page">
-
-    <!-- ================= HERO ================= -->
-    <div id="orderState" class="dashboard-state" role="status">Loading order details...</div>
-    <section class="bk-hero" data-confirmation hidden>
-
-
-
-      <h1>Order details</h1>
-
-      <p id="orderStatus"></p>
-
-      <div class="bk-hero__meta">
-        <span>
-          Order ID:
-          <strong id="orderId"></strong>
-        </span>
-
-        <span class="bk-dot-sep">•</span>
-
-        <span>
-          Placed on
-          <strong id="orderDate"></strong>
-        </span>
+<%- include('../partials/checkoutHead', { title: 'Order details', page: 'orderConform' }) %>
+<body class="buyer-page checkout">
+  <%- include('../partials/mobileBottomNav', { role: 'buyer', active: 'orders' }) %>
+  <div class="shell">
+    <%- include('../partials/buyerSidebar', { active: 'orders', checkout: true }) %>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <%- include('../partials/buyerHeader', { page: 'orderConform' }) %>
+    <main class="main checkout-main">
+      <div id="orderState" class="checkout-panel" role="status"></div>
+      <div class="receipt" data-confirmation hidden>
+        <header class="receipt-heading">
+          <div class="checkout-heading">
+            <h1>Order details</h1>
+            <span id="orderStatus" aria-label="Order status"></span>
+          </div>
+          <p>Placed on <time id="orderDate"></time></p>
+          <p>Order ID <strong id="orderId"></strong></p>
+        </header>
+        <div class="checkout-panel">
+          <section class="checkout-section">
+            <h2>Your purchase</h2>
+            <div class="checkout-item">
+              <div class="checkout-photo"><img id="itemImage" alt=""></div>
+              <div class="checkout-item-info">
+                <h3 id="productName"></h3>
+                <p id="productQty"></p>
+              </div>
+            </div>
+            <div class="checkout-farmer">
+              <span class="checkout-avatar" id="farmerAvatar" aria-hidden="true"></span>
+              <div>
+                <strong id="farmerName"></strong>
+                <p id="farmerLocation"></p>
+              </div>
+            </div>
+          </section>
+          <section class="checkout-section">
+            <h2>Payment</h2>
+            <dl class="checkout-costs">
+              <div><dt>Method</dt><dd id="paymentMethod"></dd></div>
+              <div><dt>Payment status</dt><dd id="paymentStatus"></dd></div>
+              <div class="checkout-total"><dt>Order total</dt><dd id="amountPaid"></dd></div>
+            </dl>
+          </section>
+        </div>
       </div>
-
-    </section>
-
-
-    <div class="bk-layout" data-confirmation hidden>
-      <div class="bk-main-col">
-
-        <!-- ================= FARMER INFO ================= -->
-        <section class="bk-card bk-farmer-card">
-
-          <div class="bk-farmer-card__badge">
-            <i class="fa-solid fa-hand-holding-heart"></i>
-            Your order is directly supporting a farmer
-          </div>
-
-          <div class="bk-farmer-card__body">
-
-            <!-- Avatar is generated by JS from sellerName -->
-            <span class="bk-farmer-card__avatar" id="farmerAvatar"></span>
-
-            <div>
-              <strong id="farmerName"></strong>
-
-              <span id="farmerLocation"></span>
-            </div>
-
-            <div class="bk-farmer-card__product">
-              <span id="productName"></span>
-
-              <span id="productQty"></span>
-            </div>
-
-          </div>
-
-        </section>
-
-
-        <!-- ================= PAYMENT ================= -->
-        <section class="bk-card">
-
-          <h2>
-            <i class="fa-solid fa-receipt"></i>
-            Payment Information
-          </h2>
-
-          <div class="bk-payment-info">
-
-            <div>
-              <span>Payment Method</span>
-              <strong id="paymentMethod"></strong>
-            </div>
-
-            <div>
-              <span>Order total</span>
-              <strong id="amountPaid"></strong>
-            </div>
-
-            <div>
-              <span>Payment Status</span>
-              <strong id="paymentStatus"></strong>
-            </div>
-
-          </div>
-
-        </section>
-
+      <div class="checkout-actions receipt-actions">
+        <a href="/buyer/myOrder" class="checkout-button">My orders</a>
+        <a href="/allproduct" class="checkout-button secondary">Browse crops</a>
       </div>
-    </div>
-
-
-    <!-- ================= ACTIONS ================= -->
-    <div class="bk-actions">
-
-
-      <a href="/buyer/myOrder" class="bk-btn bk-btn--outline">
-        <i class="fa-solid fa-list"></i>
-        View My Orders
-      </a>
-
-      <a href="/allproduct" class="bk-btn bk-btn--primary">
-        <i class="fa-solid fa-basket-shopping"></i>
-        Continue Shopping
-      </a>
-
-    </div>
-
-
-    <!-- ================= MESSAGE ================= -->
-    <section class="bk-message">
-
-      <p lang="hi">
-        आपकी हर खरीद एक किसान के सपने को आगे बढ़ाती है।
-      </p>
-
-      <p class="bk-message__tagline" lang="hi">
-        एक बीज = 100% Money
-      </p>
-
-    </section>
-
-  </main>
-
-
-  <!-- ================= FOOTER ================= -->
-  <footer class="bk-footer">
-    <p>
-      <span lang="hi">एक बीज = 100% Money</span>
-      · सीधे किसान से • सही दाम • भरोसे के साथ
-    </p>
-  </footer>
-
-</div>
-
-<script src="/js/buyerJs/OrderConform.js"></script>
+    </main>
+  </div>
+  <script src="/js/buyerJs/OrderConform.js"></script>
 </body>
 </html>

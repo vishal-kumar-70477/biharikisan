@@ -1,221 +1,77 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Review Order — Bihari Kisan</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="/css/buyerCss/orderSummary.css">
-<%- include('../partials/clarity') %>
-<link rel="stylesheet" href="/css/dashboardCss/shared.css">
-<script src="/js/dashboardJs/loading.js"></script>
-<script defer src="/js/dashboardJs/images.js"></script>
-<script defer src="/js/buyerJs/buyerDash.js"></script>
-</head>
-<body>
-<%- include('../partials/backButton') %>
-<%- include('../partials/mobileBottomNav', { role: 'buyer', active: 'cart' }) %>
-<div class="shell">
-
-  <!-- ================= SIDEBAR (same as Buyer Dashboard) ================= -->
-  <%- include('../partials/buyerSidebar', { active: 'cart' }) %>
-
-  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-
-  <!-- ================= TOPBAR (same as Buyer Dashboard) ================= -->
-  <header class="topbar">
-    <button type="button" class="hamburger" id="hamburgerBtn" aria-label="Open menu"><i data-lucide="menu" aria-hidden="true"></i></button>
-    <div class="search-wrap"><i data-lucide="search" aria-hidden="true"></i><input type="text" aria-label="Search crops, sellers" placeholder="Search crops, sellers..."></div>
-    <div class="top-actions">
-      <button type="button" class="icon-btn" aria-label="Notifications"><i data-lucide="bell" aria-hidden="true"></i><span class="dot"></span></button>
-      <a href="/cart" class="icon-btn" aria-label="Cart"><i data-lucide="shopping-basket" aria-hidden="true"></i></a>
-      <div class="profile-btn">
-        <div class="avatar"><%= data.userName
-            .split(" ")
-            .map(name => name[0])
-            .join("")
-            .substring(0, 2)
-            .toUpperCase() %></div>
-      </div>
-    </div>
-  </header>
-
-  <!-- ================= MAIN ================= -->
-  <main class="bk-page">
-
-    <ol class="bk-steps" aria-label="Checkout progress">
-      <li class="bk-step is-done"><span class="bk-step__dot"><i class="fa-solid fa-check"></i></span><span>Product</span></li>
-      <li class="bk-step is-done"><span class="bk-step__dot"><i class="fa-solid fa-check"></i></span><span>Address</span></li>
-      <li class="bk-step is-active"><span class="bk-step__dot">3</span><span>Review</span></li>
-      <li class="bk-step"><span class="bk-step__dot">4</span><span>Payment</span></li>
-    </ol>
-
-    <h1 class="bk-page__title">Review your order</h1>
-
-    <div class="bk-layout">
-      <div class="bk-main-col">
-
-        <!-- Delivery Address -->
-        <section class="bk-card bk-address-card">
-
-          <div class="bk-card__head">
-            <h2>
-              <i class="fa-solid fa-location-dot"></i>
-              Delivery Address
-            </h2>
-
-            <div class="bk-card__actions">
-              <button class="bk-link-btn" id="changeAddressBtn" type="button">
-                Change Address
-              </button>
-
-              <button class="bk-link-btn bk-add-address-btn" id="addAddressBtn" type="button">
-                <i class="fa-solid fa-plus"></i>
-                Add New Address
-              </button>
+<%- include('../partials/checkoutHead', { title: 'Review order', page: 'orderSummary' }) %>
+<body class="buyer-page checkout">
+  <%- include('../partials/mobileBottomNav', { role: 'buyer', active: 'cart' }) %>
+  <div class="shell">
+    <%- include('../partials/buyerSidebar', { active: 'cart', checkout: true }) %>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <%- include('../partials/buyerHeader', { page: 'orderSummary' }) %>
+    <main class="main checkout-main">
+      <%- include('../partials/checkoutSteps', { current: 1 }) %>
+      <h1>Review your order</h1>
+      <div class="checkout-grid">
+        <div class="checkout-panel">
+          <section class="checkout-section">
+            <div class="checkout-heading">
+              <h2>Delivery address</h2>
+              <button type="button" class="checkout-link" id="changeAddressBtn" hidden>Edit</button>
             </div>
-          </div>
-
-          <!-- DYNAMIC ADDRESS WILL APPEAR HERE -->
-          <div id="addressList" class="address-list">
-            <div class="address-loading">
-              <i class="fa-solid fa-spinner fa-spin"></i>
-              Loading address...
-            </div>
-          </div>
-
-          <!-- ADDRESS MODAL -->
-          <div id="addressModal" class="address-modal" style="display:none;">
-            <div class="address-modal__box" role="dialog" aria-modal="true" aria-labelledby="addressModalTitle">
-
-              <div class="address-modal__head">
-                <div>
-                  <span class="address-modal__eyebrow">Delivery details</span>
-                  <h3 id="addressModalTitle">Add New Address</h3>
-                </div>
-
-                <button type="button" id="closeAddressModal" class="address-modal__close" aria-label="Close">
-                  &times;
-                </button>
+            <div id="addressList" role="group" aria-label="Delivery address"></div>
+            <button type="button" class="checkout-link" id="addAddressBtn" hidden>
+              <i class="ri-add-line" aria-hidden="true"></i> Add address
+            </button>
+            <p class="checkout-error" id="addressWarning" hidden></p>
+            <p id="addressNotice" role="status" hidden></p>
+          </section>
+          <section class="checkout-section">
+            <h2>Order item</h2>
+            <div class="checkout-item">
+              <div class="checkout-photo"><img id="itemImage" alt=""></div>
+              <div class="checkout-item-info">
+                <h3 id="itemName"></h3>
+                <p id="itemSeller"></p>
+                <p id="itemLocation"></p>
+                <p><span id="itemQty"></span> &times; <span id="itemPrice"></span></p>
               </div>
-
-              <form id="addressForm">
-                <div class="address-form-grid">
-
-                  <div class="address-field address-field--full">
-                    <label for="addressVillage">Village / Area</label>
-                    <div class="address-input-wrap">
-                      <i class="fa-solid fa-house"></i>
-                      <input type="text" id="addressVillage" name="village" placeholder="Enter village / area" required>
-                    </div>
-                  </div>
-
-                  <div class="address-field">
-                    <label for="addressDistrict">District</label>
-                    <div class="address-input-wrap">
-                      <i class="fa-solid fa-location-dot"></i>
-                      <input type="text" id="addressDistrict" name="district" placeholder="Enter district" required>
-                    </div>
-                  </div>
-
-                  <div class="address-field">
-                    <label for="addressState">State</label>
-                    <div class="address-input-wrap">
-                      <i class="fa-solid fa-map"></i>
-                      <input type="text" id="addressState" name="state" placeholder="Enter state" required>
-                    </div>
-                  </div>
-
-                  <div class="address-field address-field--full">
-                    <label for="addressPincode">Pincode</label>
-                    <div class="address-input-wrap">
-                      <i class="fa-solid fa-location-crosshairs"></i>
-                      <input type="text" id="addressPincode" name="pincode" placeholder="Enter 6-digit pincode" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" required>
-                    </div>
-                  </div>
-
-                </div>
-
-                <button type="submit" class="bk-btn bk-btn--primary bk-btn--block">
-                  <i class="fa-solid fa-check"></i>
-                  Save Address
-                </button>
-              </form>
-
-            </div>
-          </div>
-
-        </section>
-
-        <!-- Order Item -->
-        <section class="bk-card">
-          <div class="bk-card__head">
-            <h2><i class="fa-solid fa-basket-shopping"></i> Order Item</h2>
-          </div>
-          <div class="bk-item" id="orderItem">
-            <img id="itemImage" alt="">
-            <div class="bk-item__body">
-              <h3 id="itemName"></h3>
-              <p class="bk-item__seller">
-                <i class="fa-solid fa-circle-check bk-verified"></i>
-                Farmer: <strong id="itemSeller"></strong> · <span id="itemLocation"></span>
-              </p>
-              <p class="bk-item__qty">Quantity: <strong id="itemQty"></strong> &nbsp;·&nbsp; Price: <strong id="itemPrice"></strong></p>
-            </div>
-            <div class="bk-item__subtotal">
-              <span>Subtotal</span>
               <strong id="itemSubtotal"></strong>
             </div>
-          </div>
-        </section>
-
-        <div class="bk-support-note">
-          <i class="fa-solid fa-hand-holding-heart"></i>
-          <p>You are supporting a local farmer with this purchase. <span lang="hi">एक बीज = 100% Money</span></p>
+          </section>
         </div>
+        <aside class="checkout-panel checkout-summary" aria-label="Price details">
+          <%- include('../partials/checkoutTotals', { review: true }) %>
+          <button id="continueBtn" type="button" class="checkout-button" disabled>
+            Continue to payment <i class="ri-arrow-right-line" aria-hidden="true"></i>
+          </button>
+          <p id="continueError" class="checkout-error" role="alert" hidden></p>
+        </aside>
       </div>
 
-      <!-- Price Summary -->
-      <aside class="bk-summary">
-        <h2>Price Details</h2>
-        <div class="bk-summary__row">
-          <span>Product Price</span>
-          <span id="sumProduct"></span>
+      <dialog id="addressModal" aria-labelledby="addressModalTitle">
+        <div class="checkout-heading">
+          <h2 id="addressModalTitle">Add address</h2>
+          <button type="button" id="closeAddressModal" aria-label="Close">&times;</button>
         </div>
-        <div class="bk-summary__row">
-          <span>Delivery Charge</span>
-          <span id="sumDelivery"></span>
-        </div>
-        <div class="bk-summary__row">
-          <span>Platform Fee</span>
-          <span id="sumPlatform"></span>
-        </div>
-        <div class="bk-summary__row">
-          <span>Farmer Support Fee</span>
-          <span id="sumFarmerFee"></span>
-        </div>
-        <div class="bk-summary__divider"></div>
-        <div class="bk-summary__row bk-summary__row--total">
-          <span>Total Amount</span>
-          <span id="sumTotal"></span>
-        </div>
-
-        <button id="continueBtn" class="bk-btn bk-btn--primary bk-btn--block">
-          Continue to Payment <i class="fa-solid fa-arrow-right"></i>
-        </button>
-      </aside>
-    </div>
-  </main>
-
-  <footer class="bk-footer">
-    <p><span lang="hi">एक बीज = 100% Money</span> · सीधे किसान से • सही दाम • भरोसे के साथ</p>
-  </footer>
-
-</div>
-
-<script src="/js/buyerJs/orderSummary.js"></script>
+        <form id="addressForm">
+          <label>Village or area
+            <input type="text" id="addressVillage" name="village" autocomplete="address-line1" required autofocus>
+          </label>
+          <label>District
+            <input type="text" id="addressDistrict" name="district" autocomplete="address-level2" required>
+          </label>
+          <label>State
+            <input type="text" id="addressState" name="state" autocomplete="address-level1" required>
+          </label>
+          <label>PIN code
+            <input type="text" id="addressPincode" name="pincode" autocomplete="postal-code"
+                   maxlength="6" inputmode="numeric" pattern="[0-9]{6}" placeholder="6 digits" required>
+          </label>
+          <p class="checkout-error" id="addressError" role="alert" hidden></p>
+          <button type="submit" class="checkout-button">Save address</button>
+        </form>
+      </dialog>
+    </main>
+  </div>
+  <script src="/js/buyerJs/orderSummary.js"></script>
 </body>
 </html>
