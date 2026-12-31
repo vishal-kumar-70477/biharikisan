@@ -165,6 +165,7 @@
       slice.forEach(function (item) {
         el.body.appendChild(h('tr', null, cfg.columns.map(function (c) { return cell(pick(item, c[0]), c[2]); })));
       });
+      UI.labelRows(el.wrap.querySelector('table'));
       el.pager.hidden = false;
       el.info.textContent = 'Showing ' + (start + 1) + '–' + (start + slice.length) + ' of ' + rows.length;
       el.btns.textContent = '';
@@ -245,7 +246,7 @@
     root.appendChild(chart);
     C.line(chart, {
       labels: ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'], label: 'Sample orders and new users per month',
-      series: [{ name: 'Orders', color: '#6D28D9', values: [320, 410, 520, 610, 780, 935] }, { name: 'New users', color: '#2E7D32', values: [84, 114, 147, 179, 223, 273] }]
+      series: [{ name: 'Orders', color: '#17613e', values: [320, 410, 520, 610, 780, 935] }, { name: 'New users', color: '#265c87', values: [84, 114, 147, 179, 223, 273] }]
     });
     UI.icons();
   }

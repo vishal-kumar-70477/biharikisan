@@ -4,84 +4,69 @@
 <%- include('partials/head', { title: 'Dashboard overview', css: [] }) %>
 </head>
 <body class="adm-body" data-page="overview">
-<%- include('../partials/backButton') %>
 <%- include('../partials/mobileBottomNav', { role: 'admin', active: 'overview' }) %>
 <div class="adm-app" id="admApp">
   <%- include('partials/sidebar', { active: 'overview' }) %>
 
   <div class="adm-main">
-    <%- include('partials/header', { title: 'Dashboard overview', crumbs: ['Overview'] }) %>
+    <%- include('partials/header', { crumbs: ['Overview'] }) %>
 
     <main class="adm-content">
 
-      <div class="adm-note adm-note-info">
-        <i data-lucide="info"></i>
-        <span>Cards tagged <b class="adm-tag adm-tag-live">Live</b> come from the server. Everything tagged <b class="adm-tag adm-tag-sample">Sample</b> is placeholder data for the layout and does not describe your business.</span>
-      </div>
-
-      <section class="ov-stats" id="ovStats" aria-label="Summary"></section>
-
-      <section class="ov-grid">
-        <article class="adm-card ov-span-2">
-          <header class="adm-card-head">
-            <h2>User registrations</h2>
-            <span class="adm-tag adm-tag-sample">Sample</span>
-          </header>
-          <div class="ov-legend" id="ovRegLegend"></div>
-          <div id="ovRegChart" class="ov-chart"></div>
-        </article>
-
-        <article class="adm-card">
-          <header class="adm-card-head">
-            <h2>Farmer verification</h2>
-            <span class="adm-tag" id="ovVerifTag">Sample</span>
-          </header>
-          <div id="ovVerifChart" class="ov-donut"></div>
-          <ul class="ov-legend-list" id="ovVerifLegend"></ul>
-        </article>
-
-        <article class="adm-card ov-span-2">
-          <header class="adm-card-head">
-            <h2>Order activity this week</h2>
-            <span class="adm-tag adm-tag-sample">Sample</span>
-          </header>
-          <div id="ovOrderChart" class="ov-chart"></div>
-        </article>
-
-        <article class="adm-card">
-          <header class="adm-card-head">
-            <h2>Pending verifications</h2>
-            <span class="adm-tag" id="ovPendingTag">Sample</span>
-          </header>
-          <ul class="ov-pending" id="ovPendingList"></ul>
-          <a class="adm-link-btn ov-more" href="/biharikisan/admin/farmer-verification">Open farmer verification</a>
-        </article>
-
-        <article class="adm-card ov-span-2">
-          <header class="adm-card-head">
-            <h2>Recent registrations</h2>
-            <span class="adm-tag adm-tag-sample">Sample</span>
-          </header>
-          <div class="adm-table-wrap"><table class="adm-table" id="ovRegTable"></table></div>
-        </article>
-
-        <article class="adm-card">
-          <header class="adm-card-head">
-            <h2>Recent activity</h2>
-            <span class="adm-tag" id="ovFeedTag">Sample</span>
-          </header>
-          <ul class="ov-feed" id="ovFeed"></ul>
-        </article>
-
-        <article class="adm-card ov-span-3">
-          <header class="adm-card-head">
-            <h2>Recent orders</h2>
-            <span class="adm-tag adm-tag-sample">Sample</span>
-          </header>
-          <div class="adm-table-wrap"><table class="adm-table" id="ovOrderTable"></table></div>
-        </article>
+      <section class="ov-hero">
+        <p>Welcome back<% if (typeof admin !== 'undefined' && admin?.fullName) { %>, <bdi><%= admin.fullName %></bdi><% } %></p>
+        <h1>Admin dashboard</h1>
       </section>
 
+      <section aria-labelledby="ovReviewTitle">
+        <header class="adm-card-head">
+          <h2 id="ovReviewTitle">Verification overview</h2>
+          <button type="button" class="adm-link-btn" id="ovRefresh"><i data-lucide="refresh-cw"></i> Refresh</button>
+        </header>
+        <div class="ov-grid" id="ovStats">
+          <% ['farmer','driver'].forEach(function (type) { %>
+            <article class="adm-card ov-summary">
+              <header class="adm-card-head">
+                <h3><i data-lucide="<%= type === 'farmer' ? 'sprout' : 'truck' %>"></i> <%= type === 'farmer' ? 'Farmers' : 'Drivers' %></h3>
+                <a class="adm-link-btn" href="/biharikisan/admin/<%= type %>-verification">View all <i data-lucide="arrow-right"></i></a>
+              </header>
+              <div id="ov-<%= type %>" aria-live="polite"></div>
+            </article>
+          <% }) %>
+        </div>
+      </section>
+
+      <div class="ov-grid">
+        <section class="adm-card">
+          <h2>Awaiting review</h2>
+          <div id="ovPendingList" aria-live="polite"></div>
+        </section>
+        <section class="adm-card">
+          <h2>Recent activity</h2>
+          <ul class="ov-feed" id="ovFeed"></ul>
+        </section>
+      </div>
+
+      <details class="ov-samples">
+        <summary>Marketplace preview <span class="adm-tag adm-tag-sample">Sample data</span></summary>
+        <p class="adm-muted">These examples illustrate marketplace trends. They are separate from your verification records.</p>
+        <dl class="ov-totals" id="ovTotals"></dl>
+        <div class="ov-grid">
+          <article class="adm-card">
+            <h2>User registrations</h2>
+            <div class="ov-legend" id="ovRegLegend"></div>
+            <div id="ovRegChart" class="ov-chart"></div>
+          </article>
+          <article class="adm-card">
+            <h2>Weekly orders</h2>
+            <div id="ovOrderChart" class="ov-chart"></div>
+          </article>
+        </div>
+        <h2>Recent registrations</h2>
+        <div class="adm-table-wrap"><table class="adm-table" id="ovRegTable"></table></div>
+        <h2>Recent orders</h2>
+        <div class="adm-table-wrap"><table class="adm-table" id="ovOrderTable"></table></div>
+      </details>
     </main>
   </div>
 </div>

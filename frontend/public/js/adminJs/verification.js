@@ -61,12 +61,27 @@
     var els = {
       tbody: $('avTbody'), tableWrap: $('avTableWrap'), state: $('avState'),
       search: $('avSearch'), status: $('avStatus'), from: $('avFrom'), to: $('avTo'), refresh: $('avRefresh'),
-      pager: $('avPager'), pagerInfo: $('avPagerInfo'), pagerBtns: $('avPagerBtns'), chips: $('avChips')
+        pager: $('avPager'), pagerInfo: $('avPagerInfo'), pagerBtns: $('avPagerBtns'), chips: $('avChips'),
+        dates: $('avDates'), range: $('avRange'), resetDates: $('avResetDates')
     };
+    var dateToggle = $('avDates');
+    var dateRange = $('avRange');
+    var dateReset = $('avResetDates');
     var S = {
       items: [], loading: false, error: '', page: 1, pageSize: UI.pageSize(),
       q: '', status: 'all', from: '', to: '', detailId: null, detail: null
     };
+    if (dateToggle && dateRange) dateToggle.addEventListener('click', function () {
+      dateRange.hidden = !dateRange.hidden;
+      dateToggle.setAttribute('aria-expanded', String(!dateRange.hidden));
+    });
+    if (dateReset) dateReset.addEventListener('click', function () {
+      els.from.value = '';
+      els.to.value = '';
+      S.from = '';
+      S.to = '';
+      resetPage();
+    });
 
     /* ---------------- data ---------------- */
 
@@ -198,6 +213,7 @@
             h('button', { class: 'adm-btn adm-btn-ghost adm-btn-sm', type: 'button', 'aria-label': 'View ' + it.name, onclick: function () { openDetail(it.id); } }, icon('eye'), 'View'))
         ));
       });
+      UI.labelRows(els.tableWrap.querySelector('table'));
       UI.icons();
 
       els.pager.hidden = false;
@@ -405,6 +421,19 @@
     els.status.addEventListener('change', function () { S.status = els.status.value; resetPage(); });
     els.from.addEventListener('change', function () { S.from = els.from.value; resetPage(); });
     els.to.addEventListener('change', function () { S.to = els.to.value; resetPage(); });
+    if (els.dates) els.dates.addEventListener('click', function () {
+      var open = els.range.hidden;
+      els.range.hidden = !open;
+      els.dates.setAttribute('aria-expanded', String(open));
+      if (open) els.from.focus({ preventScroll: true });
+    });
+    if (els.resetDates) els.resetDates.addEventListener('click', function () {
+      els.from.value = '';
+      els.to.value = '';
+      S.from = '';
+      S.to = '';
+      resetPage();
+    });
     els.refresh.addEventListener('click', () => BkLoading.run(els.refresh, null, load));
     els.chips.addEventListener('click', function (e) {
       var b = e.target.closest('.av-chip');

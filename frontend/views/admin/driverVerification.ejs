@@ -4,16 +4,15 @@
 <%- include('partials/head', { title: 'Driver verification', css: ['farmerVerification.css'] }) %>
 </head>
 <body class="adm-body" data-page="driver">
-<%- include('../partials/backButton') %>
 <%- include('../partials/mobileBottomNav', { role: 'admin', active: 'driver' }) %>
 <div class="adm-app" id="admApp">
   <%- include('partials/sidebar', { active: 'driver' }) %>
 
   <div class="adm-main">
-    <%- include('partials/header', { title: 'Driver verification', crumbs: ['Verification', 'Drivers'] }) %>
+    <%- include('partials/header', { crumbs: ['Verification', 'Drivers'] }) %>
 
     <main class="adm-content">
-      <p class="adm-lede">Same review flow as farmers. The documents shown are whatever the driver application returns, such as a driving licence or vehicle papers.</p>
+      <h1>Driver verification</h1>
       <%- include('partials/verificationBody', { label: 'driver' }) %>
     </main>
   </div>

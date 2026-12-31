@@ -21,18 +21,19 @@
 %>
 <aside class="adm-sidebar" id="admSidebar" aria-label="Admin navigation">
   <div class="adm-brand">
-    <span class="adm-brand-mark" aria-hidden="true"><i data-lucide="sprout"></i></span>
+    <i class="ri-seedling-fill" aria-hidden="true"></i>
     <span class="adm-brand-text">
-      <strong>BIHARI KISAN</strong>
+      <strong>Bihari Kisan</strong>
       <small>Admin console</small>
     </span>
+    <button class="adm-icon-btn" type="button" id="admCloseMenu" aria-label="Close navigation"><i data-lucide="x"></i></button>
   </div>
 
   <nav class="adm-nav">
     <% navItems.forEach(function (item) { %>
       <a class="adm-nav-item<%= item.key === current ? ' is-active' : '' %>"
          href="<%= item.href %>"
-         title="<%= item.label %>"
+         aria-label="<%= item.label %>" title="<%= item.label %>"
          <%- item.key === current ? 'aria-current="page"' : '' %>>
         <i data-lucide="<%= item.icon %>"></i>
         <span class="adm-label"><%= item.label %></span>
@@ -41,7 +42,7 @@
     <% }) %>
   </nav>
 
-  <a class="adm-nav-item adm-logout" id="admLogout" href="#" title="Logout">
+  <a class="adm-nav-item adm-logout" id="admLogout" href="#" aria-label="Logout" title="Logout">
     <i data-lucide="log-out"></i>
     <span class="adm-label">Logout</span>
   </a>

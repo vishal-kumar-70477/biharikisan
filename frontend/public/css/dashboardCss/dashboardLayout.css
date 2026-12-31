@@ -175,6 +175,9 @@ body:has(.sidebar.open), body:has(dialog[open]) { overflow: hidden; }
   background: linear-gradient(var(--photo-angle,95deg), #082f20ef, #103e29bc 56%, #103e298c),
     var(--welcome-photo, url("/photos/farmer%20prooft..avif")) center 60% / cover var(--primary-dark);
 }
+.farmer-page .role-welcome {
+  --welcome-photo: url("/photos/farmer-market-hero.png");
+}
 .role-welcome:dir(rtl) { --photo-angle: 265deg; }
 .role-welcome p { font-size: .9375rem; }
 .role-page .role-welcome h1 { margin-block: .25rem; }

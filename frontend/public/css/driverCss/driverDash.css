@@ -1,4 +1,4 @@
-.driver-page { --welcome-photo: url("/photos/headerImg.avif"); }
+.driver-page { --welcome-photo: url("/photos/driver-market-hero.png"); }
 #verificationStatus { font-weight: 500; }
 #verificationStatus strong { text-transform: capitalize; }
 .sample-label {

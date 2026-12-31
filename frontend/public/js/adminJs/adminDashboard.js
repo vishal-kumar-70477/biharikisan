@@ -1,193 +1,133 @@
-/*
-  Dashboard overview.
-
-  SAMPLE vs LIVE
-  Only two things can be live today, and only if GET /biharikisan/admin/applications
-  exists: the pending-farmer count and the verified-farmer count (derived from the
-  application list), plus the verification chart and pending list. Everything else
-  uses the SAMPLE object below and is tagged "Sample" on screen. Replace a sample
-  value by setting live[key] when you have a real endpoint for it.
-*/
-(function () {
+(() => {
   'use strict';
-  var UI = window.AdminUI, h = UI.h, icon = UI.icon, C = window.AdminCharts;
-  var $ = function (id) { return document.getElementById(id); };
-
-  var APPLICATIONS_ENDPOINT = '/biharikisan/admin/applications';
-
-  var SAMPLE = {
-    totals: {
-      totalFarmers: 1284, pendingFarmers: 14, verifiedFarmers: 96,
-      totalDrivers: 312, pendingDrivers: 7, totalBuyers: 906,
-      totalProducts: 2140, totalOrders: 3875, activeDeliveries: 58, totalTransactions: 3412
-    },
-    months: ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
-    registrations: [
-      { name: 'Farmers', color: '#2E7D32', values: [42, 58, 71, 90, 112, 138] },
-      { name: 'Buyers',  color: '#1565C0', values: [30, 41, 55, 63, 80, 97] },
-      { name: 'Drivers', color: '#EF6C00', values: [12, 15, 21, 26, 31, 38] }
-    ],
-    verification: { pending: 14, approved: 96, rejected: 9 },
-    weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-    orders: [18, 24, 21, 30, 27, 35, 16],
-    pending: [
-      { name: 'Sample Farmer A', when: 'Sample date' },
-      { name: 'Sample Farmer B', when: 'Sample date' },
-      { name: 'Sample Farmer C', when: 'Sample date' }
-    ],
-    recentUsers: [
-      ['Sample Name 1', 'Farmer', 'Sample date'], ['Sample Name 2', 'Buyer', 'Sample date'],
-      ['Sample Name 3', 'Driver', 'Sample date'], ['Sample Name 4', 'Farmer', 'Sample date']
-    ],
-    recentOrders: [
-      ['ORD-SAMPLE-1', 'Sample Buyer', 'Wheat', '₹ 12,000', 'pending'],
-      ['ORD-SAMPLE-2', 'Sample Buyer', 'Potato', '₹ 8,400', 'completed'],
-      ['ORD-SAMPLE-3', 'Sample Buyer', 'Onion', '₹ 5,250', 'delivered']
-    ],
-    feed: [
-      'Sample: a farmer application was approved',
-      'Sample: a new buyer registered',
-      'Sample: a delivery was marked delivered'
-    ]
+  const UI = window.AdminUI;
+  const { h, icon } = UI;
+  const charts = window.AdminCharts;
+  const byId = id => document.getElementById(id);
+  const sources = {
+    farmer: '/biharikisan/admin/applications',
+    driver: '/biharikisan/admin/driver-applications'
   };
+  const types = Object.keys(sources);
+  const labels = { farmer: 'Farmer', driver: 'Driver' };
+  const queues = {};
+  const versions = {};
 
-  var live = {};   // filled from real responses
-  var CARDS = [
-    ['totalFarmers', 'Total farmers', 'sprout'], ['pendingFarmers', 'Pending farmer applications', 'clock', true],
-    ['verifiedFarmers', 'Verified farmers', 'badge-check'], ['totalDrivers', 'Total drivers', 'truck'],
-    ['pendingDrivers', 'Pending driver verifications', 'clock', true], ['totalBuyers', 'Total buyers', 'shopping-bag'],
-    ['totalProducts', 'Total products', 'package'], ['totalOrders', 'Total orders', 'clipboard-list'],
-    ['activeDeliveries', 'Active deliveries', 'map-pin'], ['totalTransactions', 'Total transactions', 'wallet']
-  ];
+  function renderSummary(type, rows) {
+    const counts = {
+      pending: { label: 'Pending', value: 0, color: '#ab610b' },
+      approved: { label: 'Approved', value: 0, color: '#17613e' },
+      rejected: { label: 'Rejected', value: 0, color: '#ad3631' }
+    };
+    queues[type] = [];
+    for (const row of rows) {
+      let state = String(row.status || 'pending').toLowerCase();
+      if (state === 'accepted') state = 'approved';
+      if (!Object.hasOwn(counts, state)) state = 'pending';
+      counts[state].value++;
+      if (state === 'pending') queues[type].push({
+        type, id: row._id || row.id, name: row.fullName || row.name || 'Unnamed applicant',
+        date: row.createdAt || row.submittedAt
+      });
+    }
+    UI.setBadge(type, counts.pending.value);
+    const segments = Object.values(counts);
+    const chart = h('div', { class: 'ov-donut' });
+    charts.donut(chart, { segments, center: 'Total', label: rows.length + ' ' + type + ' applications' });
+    const legend = h('dl', { class: 'ov-status' }, segments.map(s =>
+      h('div', null, h('dt', null, h('i', { class: 'ov-swatch', style: 'background:' + s.color }), s.label),
+        h('dd', null, s.value.toLocaleString('en-IN')))
+    ));
+    byId('ov-' + type).replaceChildren(h('div', { class: 'ov-breakdown' }, chart, legend));
+  }
 
-  function fmtNum(n) { return Number(n).toLocaleString('en-IN'); }
+  function renderQueue() {
+    const root = byId('ovPendingList');
+    const rows = types.flatMap(type => queues[type] || []);
+    const incomplete = types.some(type => !queues[type]);
+    if (!rows.length) {
+      root.replaceChildren(h('p', { class: 'adm-muted' }, incomplete
+        ? 'The review list is incomplete. Retry the unavailable counts above.'
+        : 'No applications are waiting for review.'));
+      return;
+    }
+    rows.sort((a,b) => new Date(b.date || 0) - new Date(a.date || 0));
+    const list = h('ul', { class: 'ov-pending' }, rows.slice(0,5).map(item => {
+      const link = UI.ROUTES[item.type] + (item.id ? '?open=' + encodeURIComponent(item.id) : '');
+      return h('li', null, h('a', { href: link },
+        h('span', { class: 'adm-avatar', 'aria-hidden': 'true' }, UI.initials(item.name)),
+        h('span', null, h('strong', null, item.name), h('small', null, labels[item.type] + ' · ' + UI.fmtDate(item.date))),
+        icon('chevron-right')));
+    }));
+    root.replaceChildren(list);
+    if (incomplete) root.append(h('p', { class: 'adm-muted' }, 'Only available applications are shown.'));
+  }
 
-  function renderCards() {
-    var wrap = $('ovStats');
-    wrap.textContent = '';
-    CARDS.forEach(function (c) {
-      var isLive = live[c[0]] != null;
-      var value = isLive ? live[c[0]] : SAMPLE.totals[c[0]];
-      wrap.appendChild(h('div', { class: 'ov-stat' + (c[3] ? ' is-attn' : '') },
-        h('div', { class: 'ov-stat-top' },
-          h('span', { class: 'ov-stat-icon', 'aria-hidden': 'true' }, icon(c[2])),
-          h('span', { class: 'adm-tag ' + (isLive ? 'adm-tag-live' : 'adm-tag-sample') }, isLive ? 'Live' : 'Sample')),
-        h('div', { class: 'ov-stat-value' }, fmtNum(value)),
-        h('div', { class: 'ov-stat-label' }, c[1])));
-    });
+  async function load(type) {
+    const version = versions[type] = (versions[type] || 0) + 1;
+    const result = await UI.fetchJSON(sources[type]);
+    if (versions[type] !== version) return;
+    const rows = result.ok && UI.applicationList(result.data);
+    if (rows) renderSummary(type, rows);
+    else {
+      queues[type] = null;
+      const retry = h('button', { class: 'adm-btn adm-btn-ghost', type: 'button',
+        onclick: event => BkLoading.run(event.currentTarget, 'Retrying', () => load(type)) }, 'Retry');
+      byId('ov-' + type).replaceChildren(h('div', { class: 'ov-error', role: 'alert' },
+        h('p', { class: 'adm-muted' }, UI.describeFailure(result)), retry));
+    }
+    if (types.every(key => Object.hasOwn(queues, key))) renderQueue();
     UI.icons();
   }
 
-  function renderRegistrations() {
-    C.line($('ovRegChart'), { labels: SAMPLE.months, series: SAMPLE.registrations, label: 'Sample user registrations per month, by role' });
-    var lg = $('ovRegLegend');
-    lg.textContent = '';
-    SAMPLE.registrations.forEach(function (s) {
-      lg.appendChild(h('span', null, h('i', { class: 'ov-swatch', style: 'background:' + s.color }), s.name));
-    });
-  }
-
-  function renderVerification() {
-    var v = live.verification || SAMPLE.verification;
-    var segs = [
-      { label: 'Pending', value: v.pending, color: '#F59E0B' },
-      { label: 'Approved', value: v.approved, color: '#2E7D32' },
-      { label: 'Rejected', value: v.rejected, color: '#DC2626' }
-    ];
-    C.donut($('ovVerifChart'), { segments: segs, center: 'applications', label: 'Farmer verification status' });
-    var ul = $('ovVerifLegend');
-    ul.textContent = '';
-    segs.forEach(function (s) {
-      ul.appendChild(h('li', null, h('span', null, h('i', { class: 'ov-swatch', style: 'background:' + s.color }), s.label), h('b', null, String(s.value))));
-    });
-    var tag = $('ovVerifTag');
-    tag.className = 'adm-tag ' + (live.verification ? 'adm-tag-live' : 'adm-tag-sample');
-    tag.textContent = live.verification ? 'Live' : 'Sample';
-  }
-
-  function renderOrders() {
-    C.bars($('ovOrderChart'), { labels: SAMPLE.weekdays, values: SAMPLE.orders, color: '#6D28D9', label: 'Sample orders per weekday' });
-  }
-
-  function table(el, head, rows, badgeCol) {
-    el.textContent = '';
-    el.appendChild(h('thead', null, h('tr', null, head.map(function (t) { return h('th', { scope: 'col' }, t); }))));
-    el.appendChild(h('tbody', null, rows.map(function (r) {
-      return h('tr', null, r.map(function (cell, i) {
-        if (i === badgeCol) return h('td', null, h('span', { class: 'adm-badge adm-badge-' + cell }, cell.charAt(0).toUpperCase() + cell.slice(1)));
-        return h('td', { class: i === 0 ? 'adm-cell-id' : '' }, cell);
-      }));
-    })));
-  }
-
-  function renderPending() {
-    var ul = $('ovPendingList'), tag = $('ovPendingTag');
-    ul.textContent = '';
-    var items = live.pendingList || SAMPLE.pending.map(function (p) { return { name: p.name, when: p.when }; });
-    tag.className = 'adm-tag ' + (live.pendingList ? 'adm-tag-live' : 'adm-tag-sample');
-    tag.textContent = live.pendingList ? 'Live' : 'Sample';
-    if (!items.length) { ul.appendChild(h('li', { class: 'adm-muted' }, 'Nothing is waiting for review.')); return; }
-    items.slice(0, 5).forEach(function (p) {
-      var inner = [h('span', { class: 'adm-avatar', 'aria-hidden': 'true' }, UI.initials(p.name)), h('span', null, h('strong', null, p.name), h('small', null, p.when))];
-      ul.appendChild(h('li', null, p.id ? h('a', { href: UI.ROUTES.farmer + '?open=' + encodeURIComponent(p.id) }, inner) : h('div', { style: 'display:flex;gap:10px;align-items:center' }, inner)));
-    });
-  }
-
-  var feedItems = [];
   function renderFeed() {
-    var ul = $('ovFeed'), tag = $('ovFeedTag');
-    ul.textContent = '';
-    var hasLive = feedItems.length > 0;
-    tag.className = 'adm-tag ' + (hasLive ? 'adm-tag-live' : 'adm-tag-sample');
-    tag.textContent = hasLive ? 'Live' : 'Sample';
-    var rows = hasLive ? feedItems : SAMPLE.feed.map(function (t) { return { text: t, when: '' }; });
-    rows.slice(0, 6).forEach(function (r) {
-      ul.appendChild(h('li', null, h('span', { class: 'ov-feed-dot' }), h('span', null, r.text, r.when ? h('small', null, r.when) : null)));
-    });
+    const items = UI.getNotifications().slice(0,5);
+    const feed = byId('ovFeed');
+    feed.replaceChildren(...items.map(item => h('li', null,
+      h('a', { href: UI.notifHref(item) }, h('span', null, item.title,
+        h('small', null, [item.name, UI.relTime(item.at)].filter(Boolean).join(' · ')))))));
+    if (!items.length) feed.append(h('li', { class: 'adm-muted' }, 'New applications will appear here during this session.'));
   }
 
-  function loadApplications() {
-    return UI.fetchJSON(APPLICATIONS_ENDPOINT).then(function (r) {
-      if (!r.ok) {
-        if (!live.verification) { renderVerification(); renderPending(); }
-        return;
-      }
-      var list = Array.isArray(r.data) ? r.data : (r.data && (r.data.applications || r.data.data || r.data.items)) || [];
-      var c = { pending: 0, approved: 0, rejected: 0 };
-      var pend = [];
-      list.forEach(function (a) {
-        var st = String((a && a.status) || 'pending').toLowerCase();
-        if (c[st] == null) st = 'pending';
-        c[st]++;
-        if (st === 'pending') pend.push({ id: String(a._id || ''), name: a.fullName || 'Unnamed applicant', when: UI.fmtDate(a.createdAt), t: a.createdAt });
-      });
-      pend.sort(function (a, b) { return new Date(b.t || 0) - new Date(a.t || 0); });
-      live.pendingFarmers = c.pending;
-      live.verifiedFarmers = c.approved;
-      live.verification = c;
-      live.pendingList = pend;
-      UI.setBadge('farmer', c.pending);
-      renderCards(); renderVerification(); renderPending();
-    });
+  // Examples are confined to the expandable preview, even when a request fails.
+  function renderPreview() {
+    const series = [
+      { name: 'Farmers', color: '#17613e', values: [42,58,71,90,112,138] },
+      { name: 'Buyers', color: '#265c87', values: [30,41,55,63,80,97] },
+      { name: 'Drivers', color: '#9b570a', values: [12,15,21,26,31,38] }
+    ];
+    const totals = [['Farmers','1,284'],['Drivers','312'],['Buyers','906'],['Products','2,140'],
+      ['Orders','3,875'],['Active deliveries','58'],['Transactions','3,412']];
+    byId('ovTotals').replaceChildren(...totals.map(([name,n]) => h('div', null, h('dt', null,name), h('dd',null,n))));
+    charts.line(byId('ovRegChart'), { labels: ['May','Jun','Jul','Aug','Sep','Oct'], series, label: 'Sample monthly registrations' });
+    byId('ovRegLegend').replaceChildren(...series.map(s =>
+      h('span', null, h('i', { class: 'ov-swatch', style: 'background:' + s.color }), s.name)));
+    charts.bars(byId('ovOrderChart'), { labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+      values: [18,24,21,30,27,35,16], color: '#17613e', label: 'Sample daily orders' });
+
+    function table(id, columns, rows) {
+      const el = byId(id);
+      el.replaceChildren(h('thead', null, h('tr', null, columns.map(c => h('th', { scope:'col' }, c)))),
+        h('tbody', null, rows.map(row => h('tr', null, row.map(value => h('td', null, value))))));
+      UI.labelRows(el);
+    }
+    table('ovRegTable', ['Name','Role','Registered'], [
+      ['Meena Kumari','Farmer','22 Oct'], ['Ajay Sinha','Buyer','21 Oct'], ['Ravi Das','Driver','20 Oct']
+    ]);
+    table('ovOrderTable', ['Order','Buyer','Crop','Amount','Status'], [
+      ['BK-1043','Ajay Sinha','Wheat','₹12,000','Pending'], ['BK-1042','Kavita Devi','Potato','₹8,400','Delivered'],
+      ['BK-1041','Md Asif','Onion','₹5,250','Delivered']
+    ]);
   }
 
-  document.addEventListener('adm:notification', function (e) {
-    feedItems.unshift({ text: e.detail.title + (e.detail.name ? ': ' + e.detail.name : ''), when: 'just now' });
-    renderFeed();
-  });
-  document.addEventListener('adm:applications', loadApplications);
-  document.addEventListener('adm:new-application', loadApplications);
-
-  renderCards();
-  renderRegistrations();
-  BkLoading.skeleton($('ovVerifChart'), 'Loading verifications');
-  renderOrders();
-  const pendingItem = h('li');
-  $('ovPendingList').replaceChildren(pendingItem);
-  BkLoading.skeleton(pendingItem, 'Loading pending applications');
+  function refresh() { return Promise.all(types.map(load)); }
+  document.addEventListener('adm:notification', renderFeed);
+  document.addEventListener('adm:applications', () => load('farmer'));
+  document.addEventListener('adm:new-application', event => load(event.detail.type));
+  byId('ovRefresh').onclick = event => BkLoading.run(event.currentTarget, 'Refreshing', refresh);
+  types.forEach(type => BkLoading.skeleton(byId('ov-' + type), 'Loading ' + type + ' counts', 2));
+  BkLoading.skeleton(byId('ovPendingList'), 'Loading applications', 2);
   renderFeed();
-  table($('ovRegTable'), ['Name', 'Role', 'Registered'], SAMPLE.recentUsers);
-  table($('ovOrderTable'), ['Order', 'Buyer', 'Crop', 'Amount', 'Status'], SAMPLE.recentOrders, 4);
-  UI.icons();
-  loadApplications();
+  renderPreview();
+  refresh();
 })();

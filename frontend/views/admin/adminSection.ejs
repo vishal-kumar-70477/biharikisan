@@ -28,15 +28,15 @@
 <%- include('partials/head', { title: meta.title, css: ['adminManagement.css'] }) %>
 </head>
 <body class="adm-body" data-page="<%= key %>" data-section="<%= key %>">
-<%- include('../partials/backButton') %>
 <%- include('../partials/mobileBottomNav', { role: 'admin', active: ['overview', 'farmer', 'driver', 'buyers'].indexOf(key) >= 0 ? key : 'more' }) %>
 <div class="adm-app" id="admApp">
   <%- include('partials/sidebar', { active: key }) %>
 
   <div class="adm-main">
-    <%- include('partials/header', { title: meta.title, crumbs: meta.crumbs }) %>
+    <%- include('partials/header', { crumbs: meta.crumbs }) %>
 
     <main class="adm-content">
+      <h1><%= meta.title %></h1>
       <% if (key === 'profile') { %>
         <section class="adm-card am-profile">
           <div class="am-profile-head">
@@ -51,7 +51,7 @@
             <div><dt>Email</dt><dd><%= who.email || 'Not available' %></dd></div>
             <div><dt>Role</dt><dd><%= who.role || 'admin' %></dd></div>
           </dl>
-          <p class="adm-note"><i data-lucide="info"></i> Editing the profile or changing the password needs a backend endpoint that does not exist yet.</p>
+          <p class="adm-muted">Profile details are read-only.</p>
         </section>
 
       <% } else if (key === 'settings') { %>
@@ -61,7 +61,7 @@
         <section class="adm-card" id="amNotifPage"></section>
 
       <% } else if (key === 'reports') { %>
-        <section class="adm-card" id="amReports"></section>
+        <section id="amReports"></section>
 
       <% } else { %>
         <%- include('partials/managementBody') %>

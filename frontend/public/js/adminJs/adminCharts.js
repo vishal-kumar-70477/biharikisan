@@ -35,7 +35,7 @@
   // series: [{ name, color, values: [] }]
   function line(el, o) {
     el.textContent = '';
-    var W = 600, H = 230, L = 40, R = 14, T = 12, B = 30;
+    var W = 420, H = 200, L = 46, R = 20, T = 12, B = 30;
     var svg = root(W, H, o.label || 'Line chart');
     var max = niceMax(Math.max.apply(null, [].concat.apply([], o.series.map(function (x) { return x.values; }))));
     frame(svg, W, H, L, R, T, B, max);
@@ -43,9 +43,9 @@
     function px(i) { return L + (W - L - R) * (n === 1 ? 0.5 : i / (n - 1)); }
     function py(v) { return T + (H - T - B) * (1 - v / max); }
     o.labels.forEach(function (lb, i) { text(svg, px(i), H - 9, lb); });
-    o.series.forEach(function (sr) {
+    o.series.forEach(function (sr, index) {
       var pts = sr.values.map(function (v, i) { return px(i) + ',' + py(v); }).join(' ');
-      s('polyline', { points: pts, fill: 'none', stroke: sr.color, 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+      s('polyline', { points: pts, fill: 'none', stroke: sr.color, 'stroke-dasharray': ['none','8 5','2 5'][index], 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
       var lastI = sr.values.length - 1;
       s('circle', { cx: px(lastI), cy: py(sr.values[lastI]), r: 4, fill: sr.color, stroke: '#fff', 'stroke-width': 2 }, svg);
     });
@@ -57,7 +57,7 @@
     el.textContent = '';
     var svg = root(170, 170, o.label || 'Donut chart');
     var r = 64, c = 2 * Math.PI * r, total = o.segments.reduce(function (a, b) { return a + b.value; }, 0);
-    s('circle', { cx: 85, cy: 85, r: r, fill: 'none', stroke: '#EEF0F6', 'stroke-width': 20 }, svg);
+    s('circle', { cx: 85, cy: 85, r: r, fill: 'none', stroke: '#e8f4eb', 'stroke-width': 20 }, svg);
     var offset = 0;
     if (total > 0) {
       o.segments.forEach(function (seg) {
@@ -70,21 +70,22 @@
         offset += len;
       });
     }
-    text(svg, 85, 87, String(total), 'middle', 'center-num');
-    text(svg, 85, 106, o.center || 'total', 'middle', 'center-label');
+    var count = text(svg, 85, 84, String(total), 'middle', 'center-num');
+    if (String(total).length > 5) count.style.fontSize = 160 / String(total).length + 'px';
+    text(svg, 85, 111, o.center || 'total', 'middle', 'center-label');
     el.appendChild(svg);
   }
 
   function bars(el, o) {
     el.textContent = '';
-    var W = 600, H = 230, L = 40, R = 14, T = 12, B = 30;
+    var W = 420, H = 200, L = 46, R = 20, T = 12, B = 30;
     var svg = root(W, H, o.label || 'Bar chart');
     var max = niceMax(Math.max.apply(null, o.values));
     frame(svg, W, H, L, R, T, B, max);
     var n = o.values.length, slot = (W - L - R) / n, bw = Math.min(40, slot * 0.55);
     o.values.forEach(function (v, i) {
       var h = (H - T - B) * v / max, x = L + slot * i + (slot - bw) / 2;
-      s('rect', { x: x, y: T + (H - T - B) - h, width: bw, height: h, rx: 5, fill: o.color || '#6D28D9' }, svg);
+      s('rect', { x: x, y: T + (H - T - B) - h, width: bw, height: h, rx: 5, fill: o.color || '#17613e' }, svg);
       text(svg, x + bw / 2, H - 9, o.labels[i]);
     });
     el.appendChild(svg);

@@ -4,15 +4,15 @@
 <%- include('partials/head', { title: 'Buyer management', css: ['adminManagement.css'] }) %>
 </head>
 <body class="adm-body" data-page="buyers" data-section="buyers">
-<%- include('../partials/backButton') %>
 <%- include('../partials/mobileBottomNav', { role: 'admin', active: 'buyers' }) %>
 <div class="adm-app" id="admApp">
   <%- include('partials/sidebar', { active: 'buyers' }) %>
 
   <div class="adm-main">
-    <%- include('partials/header', { title: 'Buyer management', crumbs: ['Management', 'Buyers'] }) %>
+    <%- include('partials/header', { crumbs: ['Management', 'Buyers'] }) %>
 
     <main class="adm-content">
+      <h1>Buyer management</h1>
       <%- include('partials/managementBody') %>
     </main>
   </div>

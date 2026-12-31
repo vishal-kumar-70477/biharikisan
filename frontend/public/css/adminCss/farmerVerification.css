@@ -1,11 +1,11 @@
 /* Verification pages (farmer + driver). Loaded after adminDashboard.css. */
 
-.av-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.av-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; margin-bottom: 1rem; }
 .av-chip {
-  display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--adm-border);
-  background: #fff; font: inherit; font-weight: 600; font-size: 13px; color: var(--adm-muted); cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 46px; padding: .625rem .75rem; border-radius: var(--radius-md); border: 1px solid var(--border);
+  background: var(--surface); font: inherit; font-weight: 600; font-size: .875rem; color: var(--adm-muted); cursor: pointer; text-align: start;
 }
-.av-chip b { background: #EEF0F6; color: var(--adm-text); border-radius: 999px; padding: 0 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.av-chip b { background: var(--bg); color: var(--text); border-radius: 999px; padding: .125rem .5rem; font-size: .8125rem; font-variant-numeric: tabular-nums; }
 .av-chip:hover { border-color: #CBD0DF; }
 .av-chip.is-active { background: var(--adm-primary); border-color: var(--adm-primary); color: #fff; }
 .av-chip.is-active b { background: rgba(255, 255, 255, 0.22); color: #fff; }
@@ -52,5 +52,10 @@
 
 /* keep the action column visible on mid-width screens */
 .adm-table th, .adm-table td { padding-left: 10px; padding-right: 10px; }
-.adm-table td:last-child, .adm-table th:last-child { position: sticky; right: 0; background: #fff; }
+.adm-table td:last-child, .adm-table th:last-child { position: sticky; inset-inline-end: 0; background: var(--surface); }
+
+@media (max-width: 36rem) {
+  .av-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .av-chip:first-child { grid-column: 1 / -1; }
+}
 @media (max-width: 1400px) { .adm-table { font-size: 13px; } }

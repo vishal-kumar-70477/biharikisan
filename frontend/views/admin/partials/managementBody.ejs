@@ -1,10 +1,9 @@
 <%
   /* Generic table UI. The columns and endpoint come from adminManagement.js, keyed by <body data-section>. */
 %>
-<section class="adm-card" id="amRoot">
+<section id="amRoot" aria-label="Records">
   <div class="am-intro" id="amIntro"></div>
-
-  <div class="adm-toolbar">
+  <div class="adm-toolbar" id="amToolbar">
     <label class="adm-field adm-field-grow">
       <span class="adm-sr">Search</span>
       <i data-lucide="search"></i>
@@ -24,7 +23,7 @@
     </table>
   </div>
 
-  <div class="adm-state" id="amState" role="status" aria-live="polite" hidden></div>
+  <div id="amState" role="status" aria-live="polite" hidden></div>
 
   <div class="adm-pager" id="amPager" hidden>
     <span id="amPagerInfo"></span>

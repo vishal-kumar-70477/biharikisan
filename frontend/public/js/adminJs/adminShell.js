@@ -16,7 +16,7 @@
 
   var ROUTES = {
     farmer: '/biharikisan/admin/farmer-verification',
-    driver: '/admin/driver-verification',
+    driver: '/biharikisan/admin/driver-verification',
     logoutApi: '/biharikisan/auth/logout',   // same logout route the farmer dashboard uses
     afterLogout: '/'
   };
@@ -98,8 +98,9 @@
     return d.length >= 4 ? '•••• •••• ' + d.slice(-4) : '••••';
   }
   function safeUrl(u) {
+    if (typeof u !== 'string' || !u.trim()) return '';
     try {
-      var url = new URL(String(u), window.location.origin);
+      var url = new URL(u, window.location.origin);
       return (url.protocol === 'http:' || url.protocol === 'https:') ? url.href : '';
     } catch (e) { return ''; }
   }
@@ -138,13 +139,13 @@
     });
   }
 
-  function describeFailure(r, endpoint) {
+  function describeFailure(r) {
     if (r.network) return 'Could not reach the server. Check your connection and try again.';
     if (r.status === 401) return 'Your session has expired. Log in again.';
     if (r.status === 403) return 'This account is not allowed to do that.';
+    if (r.invalid || r.status === 404) return 'This service is unavailable. Try again later.';
     if (r.data && r.data.message) return String(r.data.message);
-    if (r.invalid || r.status === 404) return 'Integration point: ' + endpoint + ' is not available on the server yet.';
-    return 'The server answered with status ' + r.status + '.';
+    return 'The request failed. Please try again.';
   }
 
   /* ------------------------------------------------------------------ */
@@ -164,6 +165,13 @@
   /* ------------------------------------------------------------------ */
 
   var modalStack = [];
+
+  function setModalFocus() {
+    var active = modalStack[modalStack.length - 1];
+    $('admApp').inert = Boolean(active);
+    document.querySelector('.mobile-bottom-nav').inert = Boolean(active);
+    modalStack.forEach(function (item) { item.el.inert = item !== active; });
+  }
 
   function openModal(opts) {
     opts = opts || {};
@@ -193,6 +201,7 @@
       if (idx === -1) return;
       modalStack.splice(idx, 1);
       overlay.remove();
+      setModalFocus();
       if (!modalStack.length) document.body.style.overflow = '';
       if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
       if (typeof opts.onClose === 'function') opts.onClose();
@@ -204,6 +213,7 @@
     document.body.appendChild(overlay);
     document.body.style.overflow = 'hidden';
     modalStack.push(api);
+    setModalFocus();
     icons();
     dialog.focus();
     return api;
@@ -272,12 +282,27 @@
     });
   }
 
-  /* ------------------------------------------------------------------ */
-  /* Global header search                                                */
-  /* ------------------------------------------------------------------ */
+  // Reuse the table headings as labels when the rows stack on small screens.
+  function labelRows(table) {
+    var labels = Array.from(table.tHead.rows[0].cells, cell => cell.textContent);
+    for (const row of table.tBodies[0].rows) {
+      Array.from(row.cells).forEach(function (cell, index) {
+        if (labels[index]) cell.dataset.label = labels[index];
+        if (['Name', 'Email', 'Subject', 'Target', 'Action'].includes(labels[index])) cell.dataset.wide = '';
+      });
+    }
+  }
+
+  function applicationList(data) {
+    if (!data || data.success === false) return null;
+    var rows = Array.isArray(data) ? data : data.applications || data.data || data.items;
+    return Array.isArray(rows) ? rows : null;
+  }
 
   var searchListeners = [];
-  function onSearch(cb) { searchListeners.push(cb); }
+  function onSearch(callback) {
+    if (typeof callback === 'function') searchListeners.push(callback);
+  }
 
   /* ------------------------------------------------------------------ */
   /* Notifications                                                       */
@@ -301,8 +326,9 @@
     if (count) { count.textContent = unread > 99 ? '99+' : String(unread); count.hidden = unread === 0; }
     if (!list) return;
     list.textContent = '';
+    $('admNotifRead').hidden = !unread;
     if (!notifs.length) {
-      list.appendChild(h('li', { class: 'adm-notif-empty' }, 'No notifications yet. New verification applications show up here as they arrive.'));
+      list.appendChild(h('li', { class: 'adm-notif-empty' }, 'No new applications in this session.'));
       return;
     }
     notifs.slice(0, 8).forEach(function (n) {
@@ -339,7 +365,7 @@
   /* Socket.IO                                                           */
   /* ------------------------------------------------------------------ */
 
-  function setSocketState(text) { var el = $('admSocketState'); if (el) el.textContent = 'Live updates: ' + text; }
+  function setSocketState(text) { var el = $('admSocketState'); if (el) el.textContent = 'Live updates ' + text; }
 
   function connectSocket() {
     if (typeof window.io !== 'function') { setSocketState('not available'); return; }
@@ -383,26 +409,59 @@
   /* ------------------------------------------------------------------ */
 
   function initSidebar() {
-    var app = $('admApp'), menuBtn = $('admMenuBtn'), scrim = $('admScrim');
-    if (!app || !menuBtn) return;
-    var desktop = window.matchMedia('(min-width: 1024px)');
+    const app = $('admApp'), sidebar = $('admSidebar'), menu = $('admMenuBtn');
+    const scrim = $('admScrim'), close = $('admCloseMenu');
+    const bottom = document.querySelector('.mobile-bottom-nav');
+    const more = bottom.querySelector('a[href="/biharikisan/admin/users"]');
+    const desktop = matchMedia('(min-width: 1024px)');
+    let previous;
 
-    if (store.get('adm.collapsed', '0') === '1' && desktop.matches) app.classList.add('adm-collapsed');
-
-    function closeMobile() { app.classList.remove('adm-open'); if (scrim) scrim.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); }
-
-    menuBtn.addEventListener('click', function () {
+    function showDrawer(open) {
+      app.classList.toggle('adm-open', open);
+      scrim.hidden = !open;
+      sidebar.inert = !desktop.matches && !open;
+      app.querySelector('.adm-main').inert = open;
+      bottom.inert = open;
+      menu.setAttribute('aria-expanded', String(desktop.matches ? !app.classList.contains('adm-collapsed') : open));
+      more.setAttribute('aria-expanded', String(open));
+      if (open) close.focus();
+      else if (previous) {
+        previous.focus({ preventScroll: true });
+        previous = null;
+      }
+    }
+    function syncWidth() {
+      app.classList.toggle('adm-collapsed', desktop.matches && store.get('adm.collapsed', '0') === '1');
+      showDrawer(false);
+    }
+    function toggle(e) {
+      e.preventDefault();
       if (desktop.matches) {
-        var collapsed = app.classList.toggle('adm-collapsed');
+        const collapsed = app.classList.toggle('adm-collapsed');
         store.set('adm.collapsed', collapsed ? '1' : '0');
-      } else {
-        var open = app.classList.toggle('adm-open');
-        if (scrim) scrim.hidden = !open;
-        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        menu.setAttribute('aria-expanded', String(!collapsed));
+        return;
+      }
+      previous = e.currentTarget;
+      showDrawer(true);
+    }
+    more.setAttribute('aria-controls', 'admSidebar');
+    more.setAttribute('role', 'button');
+    more.addEventListener('keydown', e => { if (e.key === ' ') toggle(e); });
+    more.addEventListener('click', toggle);
+    menu.addEventListener('click', toggle);
+    close.addEventListener('click', () => showDrawer(false));
+    scrim.addEventListener('click', () => showDrawer(false));
+    desktop.addEventListener('change', syncWidth);
+    document.addEventListener('keydown', e => {
+      if (scrim.hidden) return;
+      if (e.key === 'Escape') showDrawer(false);
+      if (e.key === 'Tab' && e.target === (e.shiftKey ? close : $('admLogout'))) {
+        e.preventDefault();
+        (e.shiftKey ? $('admLogout') : close).focus();
       }
     });
-    if (scrim) scrim.addEventListener('click', closeMobile);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modalStack.length) closeMobile(); });
+    syncWidth();
   }
 
   function initDropdown(wrapId, btnId, menuId) {
@@ -412,12 +471,17 @@
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
       var willOpen = menu.hidden;
-      document.querySelectorAll('.adm-menu').forEach(function (m) { m.hidden = true; });
+      document.querySelectorAll('.adm-dropdown').forEach(function (item) {
+        item.querySelector('.adm-menu').hidden = true;
+        item.querySelector('button').setAttribute('aria-expanded', 'false');
+      });
       menu.hidden = !willOpen;
       btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
       if (willOpen && menuId === 'admNotifMenu') paintNotifs();
     });
-    document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) close(); });
+    ['click','focusin'].forEach(type => document.addEventListener(type, e => {
+      if (!menu.hidden && !wrap.contains(e.target)) close();
+    }));
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { close(); btn.focus(); } });
   }
 
@@ -439,7 +503,8 @@
     h: h, icon: icon, icons: icons, store: store, toast: toast, fetchJSON: fetchJSON, describeFailure: describeFailure,
     fmtDate: fmtDate, fmtDateTime: fmtDateTime, relTime: relTime, shortId: shortId, maskMobile: maskMobile,
     maskAadhar: maskAadhar, safeUrl: safeUrl, humanize: humanize, initials: initials, pageSize: pageSize,
-    openModal: openModal, confirm: confirmDialog, setBadge: setBadge, onSearch: onSearch
+    openModal: openModal, confirm: confirmDialog, setBadge: setBadge,
+    labelRows: labelRows, applicationList: applicationList, onSearch: onSearch
   });
 
   function boot() {
@@ -451,7 +516,7 @@
     initDropdown('admProfileWrap', 'admProfileBtn', 'admProfileMenu');
 
     var readAll = $('admNotifRead');
-    if (readAll) readAll.addEventListener('click', function () { notifs.forEach(function (n) { n.read = true; }); saveNotifs(); paintNotifs(); });
+    if (readAll) readAll.addEventListener('click', function () { notifs.forEach(function (n) { n.read = true; }); saveNotifs(); paintNotifs(); document.dispatchEvent(new Event("adm:read")); });
 
     var lo = $('admLogout'), lo2 = $('admLogoutMenu');
     if (lo) lo.addEventListener('click', logout);
@@ -460,7 +525,9 @@
     var search = $('admGlobalSearch'), timer;
     if (search) search.addEventListener('input', function () {
       clearTimeout(timer);
-      timer = setTimeout(function () { searchListeners.forEach(function (cb) { cb(search.value); }); }, 200);
+      timer = setTimeout(function () {
+        searchListeners.forEach(function (callback) { callback(search.value); });
+      }, 150);
     });
 
     paintNotifs();

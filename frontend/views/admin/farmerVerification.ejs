@@ -4,16 +4,15 @@
 <%- include('partials/head', { title: 'Farmer verification', css: ['farmerVerification.css'] }) %>
 </head>
 <body class="adm-body" data-page="farmer">
-<%- include('../partials/backButton') %>
 <%- include('../partials/mobileBottomNav', { role: 'admin', active: 'farmer' }) %>
 <div class="adm-app" id="admApp">
   <%- include('partials/sidebar', { active: 'farmer' }) %>
 
   <div class="adm-main">
-    <%- include('partials/header', { title: 'Farmer verification', crumbs: ['Verification', 'Farmers'] }) %>
+    <%- include('partials/header', { crumbs: ['Verification', 'Farmers'] }) %>
 
     <main class="adm-content">
-      <p class="adm-lede">Review farmer applications, check the submitted documents, then approve or reject. A rejection reason is shown to the farmer.</p>
+      <h1>Farmer verification</h1>
       <%- include('partials/verificationBody', { label: 'farmer' }) %>
     </main>
   </div>
@@ -21,19 +20,7 @@
 
 <div class="adm-toasts" id="admToasts" aria-live="polite"></div>
 
-<div id="applications"></div>
 <script src="/socket.io/socket.io.js"></script>
-<script>
-  const socket = io();
-  const applicationsDiv = document.getElementById("applications");
-
-  socket.on("message", (msg) => {
-    applicationsDiv.textContent =
-      typeof msg === "string" ? msg : JSON.stringify(msg);
-      
-      
-  });
-</script>
 
 <script src="/js/adminJs/adminShell.js"></script>
 <script src="/js/adminJs/verification.js"></script>
