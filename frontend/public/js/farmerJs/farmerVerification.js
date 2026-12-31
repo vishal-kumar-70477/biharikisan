@@ -10,7 +10,6 @@
   const API_BASE = "/biharikisan/seller/application";
   const MAX_MB = 5;
   const FILE_FIELDS = ["aadharCard", "farmDocument", "farmerPhoto", "farmerHousePhoto"];
-  let rejectedApplicationId = null;
 
   const $ = (id) => document.getElementById(id);
 
@@ -20,23 +19,6 @@
     }
   }
   safeCreateIcons();
-
-  // ---------- shell: hamburger + logout (same as farmerDash.js) ----------
-  $("hamburgerBtn")?.addEventListener("click", () => $("sidebar").classList.toggle("open"));
-
-  $("logoutBtn")?.addEventListener("click", async (e) => {
-    e.preventDefault();
-    const finish = BkLoading.start(e.currentTarget);
-    if (!finish) return;
-    try {
-      const response = await fetch("/biharikisan/auth/logout", { method: "get", credentials: "include" });
-      const data = JSON.parse(await response.text());
-      if (data.success) window.location.href = "/";
-      else toast(data.message || "Logout failed", true);
-    } catch (error) {
-      toast("Logout failed: " + error.message, true);
-    } finally { finish(); }
-  });
 
   // ---------- helpers ----------
   function toast(message, isError) {
@@ -68,7 +50,11 @@
 
   function setError(field, message) {
     const el = document.querySelector('[data-error-for="' + field + '"]');
-    if (el) el.textContent = message || "";
+    if (el) {
+      el.textContent = message || "";
+      const control = el.parentElement.querySelector("input, select");
+      if (control) control.setAttribute("aria-invalid", String(Boolean(message)));
+    }
     const box = document.querySelector('.vf-upload[data-field="' + field + '"]');
     if (box) box.classList.toggle("vf-has-error", !!message);
   }
@@ -76,6 +62,7 @@
   // ---------- which block is visible ----------
   const blocks = {
     loading: $("vfLoading"),
+    unavailable: $("vfUnavailable"),
     pending: $("vfPending"),
     approved: $("vfApproved"),
     rejected: $("vfRejected"),
@@ -100,7 +87,6 @@
       $("vfApprovedDate").textContent = fmtDate(app.decidedAt);
       show("approved");
     } else if (status === "rejected") {
-       rejectedApplicationId = app._id;
       $("vfRejectedDate").textContent = fmtDate(app.decidedAt);
       $("vfRejectReason").textContent = app.rejectionReason ? '"' + app.rejectionReason + '"' : "No reason was given.";
       show("rejected");
@@ -110,27 +96,21 @@
   }
 
   async function loadStatus() {
-    if (!submitting) {
-      BkLoading.skeleton($('vfLoading'), 'Checking verification status', 2);
-      show("loading");
-    }
     try {
-      const response = await fetch(API_BASE + "/status", {
-  method: "GET",
-  credentials: "include",
-  cache: "no-store"
-});
-      if (!response.ok) { show("form"); return; } // status route not added yet -> just show the form
-      applyStatus(await response.json());
-    } catch (error) {
-      console.error("Verification status error:", error);
-      show("form");
+      const response = await fetch(API_BASE + "/status", { credentials: "include", cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error("Status unavailable");
+      applyStatus(result);
+    } catch {
+      show("unavailable");
     }
   }
 
- $("vfResubmitBtn")?.addEventListener("click", () => {
-  show("form");
-});
+  $("vfRetry").onclick = event => BkLoading.run(event.currentTarget, "Retrying", loadStatus);
+
+  $("vfResubmitBtn")?.addEventListener("click", () => {
+    show("form");
+  });
 
   // ---------- file pickers ----------
   const files = {};
@@ -159,6 +139,7 @@
 
       setError(field, "");
       files[field] = file;
+      input.hidden = true;
       drop.hidden = true;
       preview.hidden = false;
 
@@ -180,8 +161,11 @@
         delete files[field];
         input.value = "";
         preview.hidden = true;
+        if (img) URL.revokeObjectURL(img.src);
         preview.innerHTML = "";
         drop.hidden = false;
+        input.hidden = false;
+        input.focus();
       });
     });
   });
@@ -211,6 +195,8 @@
   function setSubmitting(on) {
     submitting = on;
     submitBtn.disabled = on;
+    if (on) submitBtn.setAttribute("aria-busy", "true");
+    else submitBtn.removeAttribute("aria-busy");
     submitBtn.querySelector(".vf-btn-label").hidden = on;
     submitBtn.querySelector(".vf-btn-spinner").hidden = !on;
     safeCreateIcons();
@@ -219,7 +205,10 @@
   $("vfForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (submitting) return; // blocks double clicks
-    if (!validate()) { toast("Please fix the highlighted fields", true); return; }
+    if (!validate()) {
+      $("vfForm").querySelector('[aria-invalid="true"]')?.focus();
+      return;
+    }
 
     // Only what the user chose goes up. Name, email, mobile, address and role
     // are read from the logged-in user on the server, never from this form.
@@ -251,5 +240,7 @@
     }
   });
 
+  BkLoading.skeleton($("vfLoading"), "Checking verification status", 2);
+  show("loading");
   loadStatus();
 })();

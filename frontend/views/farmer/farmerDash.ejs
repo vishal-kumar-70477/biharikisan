@@ -1,121 +1,63 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BIHARI KISAN — Farmer Dashboard</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/farmerCss/farmerDash.css">
-<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
-<%- include('../partials/clarity') %>
-<link rel="stylesheet" href="/css/dashboardCss/shared.css">
-<script src="/js/dashboardJs/loading.js"></script>
-<script defer src="/js/dashboardJs/images.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Farmer dashboard · Bihari Kisan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/dashboardCss/shared.css">
+  <link rel="stylesheet" href="/css/dashboardCss/dashboardLayout.css">
+  <link rel="stylesheet" href="/css/farmerCss/farmerDash.css">
+  <%- include('../partials/clarity') %>
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
+  <script src="/js/dashboardJs/loading.js"></script>
+  <script defer src="/js/dashboardJs/dashboardLayout.js"></script>
+  <script defer src="/js/dashboardJs/images.js"></script>
 </head>
-<body>
-<%- include('../partials/backButton') %>
-<%- include('../partials/mobileBottomNav', { role: 'farmer', active: 'dashboard' }) %>
-<div class="shell">
+<body class="role-page farmer-page">
+  <%- include('../partials/mobileBottomNav', { role: 'farmer', active: 'dashboard' }) %>
+  <div class="shell">
+    <%- include('../partials/farmerSidebar', { active: 'dashboard' }) %>
+    <%- include('../partials/dashboardHeader', { role: 'farmer' }) %>
+    <main class="main">
+      <section class="role-welcome">
+        <p>Welcome back</p>
+        <h1><bdi><%= data.userName %></bdi></h1>
+        <% if (data.address) { %>
+          <p class="role-location"><i class="ri-map-pin-line" aria-hidden="true"></i><%= data.address %></p>
+        <% } %>
+        <a href="/farmerProduct"><i class="ri-add-line" aria-hidden="true"></i> Sell a crop</a>
+      </section>
 
-  <%- include('../partials/farmerSidebar', { active: 'dashboard' }) %>
-
-  <header class="topbar">
-    <button class="hamburger" id="hamburgerBtn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><i data-lucide="menu"></i></button>
-    <div class="search-wrap"><i data-lucide="search"></i><input type="text" aria-label="Search crops, schemes, tips" placeholder="Search crops, schemes, tips..."></div>
-    <div class="top-actions">
-      <button class="icon-btn" type="button" aria-label="Notifications"><i data-lucide="bell"></i><span class="dot" aria-hidden="true"></span></button>
-      <div class="profile-btn">
-        <div class="avatar">
-          <%= data.userName
-              .split(" ")
-              .map(name => name[0])
-              .join("")
-              .substring(0, 2)
-              .toUpperCase() %>
+      <section aria-labelledby="farmOverview">
+        <div class="role-heading">
+          <h2 id="farmOverview">My farm</h2>
+          <a class="role-link" href="/farmer/allproduct">Manage crops <i class="ri-arrow-right-line" aria-hidden="true"></i></a>
         </div>
-      </div>
-    </div><!-- /top-actions (yeh closing div pehle missing tha) -->
-  </header>
+        <dl class="role-metrics" id="farmMetrics">
+          <div><dt>Listed</dt><dd id="totalProductCount">&ndash;</dd></div>
+          <div><dt>Low stock</dt><dd id="farmLow">&ndash;</dd></div>
+          <div><dt>Sold out</dt><dd id="farmSold">&ndash;</dd></div>
+        </dl>
+      </section>
 
-  <main class="main">
-    <section class="hero">
-      <div class="hero-left">
-        <h1 class="hero-greet">Welcome back, <bdi id="userName"><%= data.userName %></bdi></h1>
-        <div class="hero-sub"><%= data.address %></div>
-        <div class="hero-tags">
-          <a class="hero-tag" href="/farmerVerification" style="text-decoration:none;color:inherit;"><i data-lucide="badge-check"></i> Get your farm verified</a>
-        </div>
-      </div>
-      <div class="hero-right">
-        <svg class="hero-illustration" aria-hidden="true" viewBox="0 0 240 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <ellipse cx="120" cy="200" rx="100" ry="12" fill="rgba(0,0,0,0.08)"/>
-          <path d="M120 190 L120 90" stroke="#C8E6C9" stroke-width="6" stroke-linecap="round"/>
-          <path d="M120 100 C90 90 70 60 80 30 C105 40 120 65 120 100 Z" fill="#A5D6A7"/>
-          <path d="M120 110 C150 100 170 70 160 40 C135 50 120 75 120 110 Z" fill="#81C784"/>
-          <circle cx="120" cy="60" r="26" fill="#FFD54F" opacity="0.9"/>
-          <circle cx="120" cy="60" r="14" fill="#FFCA28"/>
-          <path d="M60 195 C70 150 90 130 120 130 C150 130 170 150 180 195 Z" fill="#8D6E63" opacity="0.55"/>
-        </svg>
-      </div>
-    </section>
-
-    <p class="dashboard-note" role="status">Listed products <strong id="totalProductCount">Loading...</strong></p>
-
-    <!-- ===================== TOP PRODUCTS (live) ===================== -->
-    <section class="dashboard-section">
-      <div class="section-head">
-        <h2>Latest products</h2>
-        <a class="link" href="/farmer/allproduct">View all</a>
-      </div>
-      <div class="top-products-grid" id="topProductsGrid" aria-live="polite">
-        <div class="top-products-loading">Loading your products...</div>
-      </div>
-    </section>
-
-    <section class="dashboard-section">
-      <div class="section-head"><h2>Deliveries</h2></div>
-      <p class="dashboard-note">Live delivery tracking is not available yet.</p>
-    </section>
-
-    <!-- ===================== QUICK ACCESS ===================== -->
-    <section>
-      <div class="section-head">
-        <h2>Quick Access</h2>
-      </div>
-      <div class="quick-access-grid">
-        <a class="quick-access-card" href="/farmerVerification">
-          <div class="quick-access-icon"><i data-lucide="badge-check"></i></div>
-          <div>
-            <div class="quick-access-title">Farmer Verification</div>
-            <div class="quick-access-sub">Get a verified badge on your crops</div>
+      <div class="farm-overview">
+        <section aria-labelledby="farmLatest">
+          <div class="role-heading"><h2 id="farmLatest">Latest crops</h2><a class="role-link" href="/farmer/allproduct">View all</a></div>
+          <div class="farm-list" id="topProductsGrid" aria-live="polite"></div>
+        </section>
+        <section aria-labelledby="shortcuts">
+          <div class="role-heading"><h2 id="shortcuts">Quick access</h2></div>
+          <div class="role-panel farm-links">
+            <a href="/farmerOrders"><i class="ri-file-list-3-line" aria-hidden="true"></i> Manage orders <i class="ri-arrow-right-s-line" aria-hidden="true"></i></a>
+            <a href="/farmerVerification"><i class="ri-shield-check-line" aria-hidden="true"></i> Farm verification <i class="ri-arrow-right-s-line" aria-hidden="true"></i></a>
           </div>
-        </a>
-        <a class="quick-access-card" href="/farmerProduct">
-          <div class="quick-access-icon"><i data-lucide="shopping-basket"></i></div>
-          <div>
-            <div class="quick-access-title">Sell My Crop</div>
-            <div class="quick-access-sub">Manage listings, sales &amp; more</div>
-          </div>
-        </a>
-        <a class="quick-access-card" href="#">
-          <div class="quick-access-icon"><i data-lucide="truck"></i></div>
-          <div>
-            <div class="quick-access-title">Delivery Tracking</div>
-            <div class="quick-access-sub">Live map for active orders</div>
-          </div>
-        </a>
-        <a class="quick-access-card is-disabled" href="#" title="Opens automatically when a delivery request is active">
-          <div class="quick-access-icon"><i data-lucide="car"></i></div>
-          <div>
-            <div class="quick-access-title">Driver Panel</div>
-            <div class="quick-access-sub">Opens when a delivery is active</div>
-          </div>
-        </a>
+          <p class="farm-note">Live delivery tracking is not available yet.</p>
+        </section>
       </div>
-    </section>
-  </main>
-</div>
-<script src="/js/farmerJs/farmerDash.js"></script>
+    </main>
+  </div>
+  <script src="/js/farmerJs/farmerDash.js"></script>
 </body>
 </html>

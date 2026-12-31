@@ -1,190 +1,50 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BIHARI KISAN — Sell My Crop</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/farmerCss/farmerDash.css">
-<link rel="stylesheet" href="/css/farmerCss/farmerProduct.css">
-<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
-<%- include('../partials/clarity') %>
-<link rel="stylesheet" href="/css/dashboardCss/shared.css">
-<script src="/js/dashboardJs/loading.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Sell a crop · Bihari Kisan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/dashboardCss/shared.css">
+  <link rel="stylesheet" href="/css/dashboardCss/dashboardLayout.css">
+  <link rel="stylesheet" href="/css/farmerCss/cropListings.css">
+  <link rel="stylesheet" href="/css/farmerCss/farmerProduct.css">
+  <%- include('../partials/clarity') %>
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
+  <script src="/js/dashboardJs/loading.js"></script>
+  <script defer src="/js/dashboardJs/dashboardLayout.js"></script>
+  <script defer src="/js/dashboardJs/images.js"></script>
 </head>
-<body>
-<%- include('../partials/backButton') %>
-<%- include('../partials/mobileBottomNav', { role: 'farmer', active: 'sell' }) %>
-<div class="shell">
-
-  <%- include('../partials/farmerSidebar', { active: 'sell' }) %>
-
-  <header class="topbar">
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle navigation" aria-controls="sidebar"><i data-lucide="menu"></i></button>
-    <div class="search-wrap"><i data-lucide="search"></i><input type="text" aria-label="Search your listings" placeholder="Search your listings..."></div>
-    <div class="top-actions">
-      <button class="icon-btn" aria-label="Notifications"><i data-lucide="bell"></i><span class="dot"></span></button>
-      <div class="profile-btn">
-        <div class="avatar">
-          <%= data.userName
-              .split(" ")
-              .map(name => name[0])
-              .join("")
-              .substring(0, 2)
-              .toUpperCase() %>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main class="main pu-wrap">
-    <div class="pu-page-head">
-      <div>
-        <h1>Sell My Crop</h1>
-        <p>List a new crop for buyers and track everything you've already put up for sale.</p>
-      </div>
-      <div class="pu-header-stat"><i data-lucide="shopping-basket"></i><span id="puCount">Loading...</span></div>
-    </div>
-
-    <div class="pu-layout">
-      <!-- Upload form -->
-      <form class="pu-upload-card" id="puForm" novalidate>
-        <h2><i data-lucide="upload-cloud"></i> List a new product</h2>
-        <p class="pu-upload-sub">Add a clear photo and a few details — buyers see this exactly as filled in.</p>
-
-        <div class="pu-dropzone" id="puDropzone">
-          <input type="file" id="puFileInput" accept="image/*">
-          <div class="pu-dropzone-empty" id="puDropzoneEmpty">
-            <i data-lucide="image-plus"></i>
-            <div class="t">Add a product photo</div>
-            <div class="d">Click or drag an image here</div>
-          </div>
-          <img id="puPreviewImg" class="pu-preview-img" alt="Selected product photo" style="display:none;">
-          <button type="button" id="puRemoveImg" class="pu-remove-img" style="display:none;" aria-label="Remove photo">
-            <i data-lucide="x"></i>
+<body class="role-page farmer-page">
+  <%- include('../partials/mobileBottomNav', { role: 'farmer', active: 'sell' }) %>
+  <div class="shell">
+    <%- include('../partials/farmerSidebar', { active: 'sell' }) %>
+    <%- include('../partials/dashboardHeader', { role: 'farmer' }) %>
+    <main class="main">
+      <h1>Sell a crop</h1>
+      <div class="sell-layout">
+        <form class="role-panel" id="puForm">
+          <%- include('../partials/cropFields', { editing: false }) %>
+          <button type="submit" id="puSubmitBtn" class="role-button">
+            <i class="ri-upload-2-line" aria-hidden="true"></i> List crop
           </button>
-        </div>
-        <div class="pu-field-error" style="display:block;margin-top:6px;" id="puFileError"></div>
-
-        <div class="pu-field">
-          <label for="puDesc">Description</label>
-          <textarea id="puDesc" name="productDesc" placeholder="e.g. Fresh wheat, harvested this week, Grade A"></textarea>
-          <div class="pu-field-error">Add a short description.</div>
-        </div>
-
-        <div class="pu-field">
-          <label for="puQty">Quantity (kg)</label>
-          <input type="number" id="puQty" name="productQuantity" min="1" step="1" placeholder="e.g. 250">
-          <div class="pu-field-error">Enter a valid quantity.</div>
-        </div>
-
-        <div class="pu-field has-prefix">
-          <label for="puPrice">Price</label>
-          <div class="pu-input-row">
-            <span class="pu-prefix">₹</span>
-            <input type="number" id="puPrice" name="productPrice" min="1" step="1" placeholder="e.g. 2180">
+          <p class="listing-message" role="status" id="puFormMsg" hidden></p>
+        </form>
+        <section aria-labelledby="listingTitle">
+          <div class="role-heading">
+            <h2 id="listingTitle">My listings <span id="puCount"></span></h2>
+            <button class="role-link" type="button" id="puRefreshBtn">
+              <i class="ri-refresh-line" aria-hidden="true"></i> Refresh
+            </button>
           </div>
-          <div class="pu-field-error">Enter a valid price.</div>
-        </div>
-
-        <button type="submit" class="pu-submit-btn" id="puSubmitBtn">
-          <i data-lucide="upload"></i> List Product
-        </button>
-
-        <div class="pu-form-msg" id="puFormMsg"></div>
-      </form>
-
-      <!-- Listing -->
-      <div>
-        <div class="pu-list-head">
-          <h2>My Listings</h2>
-          <button type="button" class="pu-refresh-btn" id="puRefreshBtn">
-            <i data-lucide="refresh-cw"></i> Refresh
-          </button>
-        </div>
-        <!-- Each card + its three-dot menu is rendered by farmerProduct.js -->
-        <div class="pu-grid" id="puGrid"></div>
+          <div class="crop-list" id="puGrid" aria-live="polite"></div>
+        </section>
       </div>
-    </div>
-  </main>
-</div>
-
-<!-- ===================== EDIT PRODUCT MODAL ===================== -->
-<div class="pu-modal-overlay" id="puEditOverlay">
-  <div class="pu-modal">
-    <div class="pu-modal-head">
-      <h2>Edit product</h2>
-      <button type="button" class="pu-modal-close" id="puEditClose" aria-label="Close">
-        <i data-lucide="x"></i>
-      </button>
-    </div>
-    <p class="pu-modal-sub">Update the details below. Leave the photo as-is if you don't want to change it.</p>
-
-    <form id="puEditForm" novalidate>
-      <div class="pu-dropzone has-image" id="puEditDropzone">
-        <input type="file" id="puEditFileInput" accept="image/*">
-        <div class="pu-dropzone-empty" id="puEditDropzoneEmpty" style="display:none;">
-          <i data-lucide="image-plus"></i>
-          <div class="t">Add a product photo</div>
-          <div class="d">Click or drag an image here</div>
-        </div>
-        <img id="puEditPreviewImg" class="pu-preview-img" alt="Product photo" style="display:none;">
-      </div>
-
-      <div class="pu-field">
-        <label for="puEditDesc">Description</label>
-        <textarea id="puEditDesc" name="productDesc"></textarea>
-        <div class="pu-field-error">Add a short description.</div>
-      </div>
-
-      <div class="pu-field">
-        <label for="puEditQty">Quantity (kg)</label>
-        <input type="number" id="puEditQty" name="productQuantity" min="1" step="1">
-        <div class="pu-field-error">Enter a valid quantity.</div>
-      </div>
-
-      <div class="pu-field has-prefix">
-        <label for="puEditPrice">Price</label>
-        <div class="pu-input-row">
-          <span class="pu-prefix">₹</span>
-          <input type="number" id="puEditPrice" name="productPrice" min="1" step="1">
-        </div>
-        <div class="pu-field-error">Enter a valid price.</div>
-      </div>
-
-      <div class="pu-form-actions" style="display:flex; gap:10px; margin-top:18px;">
-        <button type="button" id="puEditCancel" class="pu-confirm-cancel" style="flex:1; border-radius:10px; padding:10px 14px; font-size:13.5px; font-weight:600; border:1px solid var(--pu-border); background:#fff; cursor:pointer;">Cancel</button>
-        <button type="submit" class="pu-submit-btn" id="puEditSubmitBtn" style="flex:1; margin-top:0;">
-          <i data-lucide="save"></i> Save Changes
-        </button>
-      </div>
-
-      <div class="pu-form-msg" id="puEditFormMsg"></div>
-    </form>
+    </main>
   </div>
-</div>
-
-<!-- ===================== DELETE CONFIRM MODAL ===================== -->
-<div class="pu-modal-overlay" id="puDeleteOverlay">
-  <div class="pu-modal" style="max-width:360px;">
-    <div class="pu-modal-head">
-      <h2>Delete product</h2>
-      <button type="button" class="pu-modal-close" id="puDeleteClose" aria-label="Close">
-        <i data-lucide="x"></i>
-      </button>
-    </div>
-    <p class="pu-confirm-body">
-      Delete "<span id="puDeleteProductName">this product</span>"? This can't be undone.
-    </p>
-    <div class="pu-confirm-actions">
-      <button type="button" id="puDeleteCancel" class="pu-confirm-cancel">Cancel</button>
-      <button type="button" id="puDeleteConfirm" class="pu-confirm-delete">Delete</button>
-    </div>
-  </div>
-</div>
-
-<script src="/js/farmerJs/farmerDash.js"></script>
-<script src="/js/farmerJs/farmerProduct.js"></script>
+  <%- include('../partials/cropDialogs') %>
+  <script src="/js/farmerJs/cropListings.js"></script>
+  <script src="/js/farmerJs/farmerProduct.js"></script>
 </body>
 </html>

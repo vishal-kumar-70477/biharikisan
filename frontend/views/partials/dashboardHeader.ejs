@@ -1,0 +1,20 @@
+<header class="role-header">
+  <button class="role-menu" id="hamburgerBtn" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Open navigation">
+    <i class="ri-menu-line" aria-hidden="true"></i>
+  </button>
+  <%- include('backButton') %>
+  <a class="role-brand" href="<%= role === 'driver' ? '#driverDashboard' : '/farmerDash' %>">
+    <i class="ri-seedling-fill" aria-hidden="true"></i> Bihari Kisan
+  </a>
+  <div class="role-actions">
+    <% if (role === 'farmer') { %>
+      <a href="/farmerOrders" aria-label="My orders" class="role-shortcut">
+        <i class="ri-file-list-3-line" aria-hidden="true"></i><span>My orders</span>
+      </a>
+    <% } %>
+    <div class="profile-btn" aria-label="Account menu">
+      <span class="role-avatar"><%= (data.userName || '').trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'BK' %></span>
+    </div>
+  </div>
+</header>
+<button type="button" id="sidebarBackdrop" tabindex="-1" aria-label="Close navigation" hidden></button>

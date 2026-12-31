@@ -1,0 +1,48 @@
+<dialog class="crop-dialog" id="puEditOverlay" aria-labelledby="editTitle">
+  <div class="role-heading">
+    <h2 id="editTitle">Edit crop</h2>
+    <button type="button" data-close aria-label="Close"><i class="ri-close-line" aria-hidden="true"></i></button>
+  </div>
+  <form id="puEditForm">
+    <%- include('cropFields', { editing: true }) %>
+    <p role="alert" class="field-error" hidden></p>
+    <div class="dialog-actions">
+      <button type="button" data-close>Cancel</button>
+      <button type="submit" class="role-button" id="puEditSubmitBtn">Save changes</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="crop-dialog" id="puDeleteOverlay" aria-labelledby="deleteTitle">
+  <h2 id="deleteTitle">Delete crop?</h2>
+  <p class="delete-message">This will permanently remove <strong id="puDeleteProductName"></strong> from your listings.</p>
+  <p role="alert" class="field-error" hidden></p>
+  <div class="dialog-actions">
+    <button type="button" data-close autofocus>Cancel</button>
+    <button type="button" class="role-button" id="puDeleteConfirm">Delete</button>
+  </div>
+</dialog>
+
+<template id="cropRow">
+  <article class="crop-row">
+    <div class="crop-thumb"><img alt="" loading="lazy" decoding="async"></div>
+    <div class="crop-copy">
+      <h3></h3>
+      <div class="crop-meta"><span class="crop-stock"></span><span class="crop-state"></span></div>
+      <strong class="crop-price"></strong>
+    </div>
+    <div class="crop-actions">
+      <button type="button" data-action="edit"><i class="ri-pencil-line" aria-hidden="true"></i> Edit</button>
+      <button type="button" data-action="view">View details</button>
+      <button type="button" data-action="delete"><i class="ri-delete-bin-line" aria-hidden="true"></i> Delete</button>
+      <details class="crop-options">
+        <summary aria-label="More crop actions"><i class="ri-more-2-fill" aria-hidden="true"></i></summary>
+        <div>
+          <button type="button" data-action="duplicate">Duplicate</button>
+          <button type="button" data-action="mark-soldout">Mark sold out</button>
+          <button type="button" data-action="delete">Delete</button>
+        </div>
+      </details>
+    </div>
+  </article>
+</template>

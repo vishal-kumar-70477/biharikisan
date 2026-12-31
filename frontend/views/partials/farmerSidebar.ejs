@@ -15,10 +15,11 @@
 %>
 <aside class="sidebar" id="sidebar">
   <div class="brand-block">
-    <div class="brand"><span class="leaf">🌾</span> BIHARI KISAN</div>
-    <div class="tagline">Farmer Dashboard</div>
+    <button type="button" id="closeSidebarBtn" aria-label="Close navigation"><i class="ri-close-line" aria-hidden="true"></i></button>
+    <div class="brand"><i class="ri-seedling-fill" aria-hidden="true"></i> Bihari Kisan</div>
+    <div class="tagline">Farmer dashboard</div>
   </div>
-  <nav class="nav-scroll">
+  <nav class="nav-scroll" aria-label="Farmer navigation">
     <% links.forEach(function (l) { %>
       <% if (l.comingSoon) { %>
         <div class="nav-item nav-item--coming-soon" aria-disabled="true">
@@ -27,7 +28,7 @@
           <span class="coming-soon-badge">Coming soon</span>
         </div>
       <% } else { %>
-        <a class="nav-item <%= current === l.key ? 'active' : '' %>" href="<%= l.href %>">
+        <a class="nav-item <%= current === l.key ? 'active' : '' %>" href="<%= l.href %>" <%- current === l.key ? 'aria-current="page"' : '' %>>
           <i data-lucide="<%= l.icon %>"></i>
           <span class="label"><%= l.label %></span>
         </a>

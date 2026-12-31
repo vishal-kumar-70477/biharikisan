@@ -1,114 +1,3 @@
-/* =========================================================
-   BIHARI KISAN — Farmer Orders (frontend demo)
-
-   File layout:
-     1. DEMO DATA     – replace / delete when the backend is ready
-     2. DATA LAYER    – OrdersApi (the only place that knows where data comes from)
-     3. RENDERING     – pure HTML builders, no data fetching
-     4. INTERACTION   – search, filters, "Process Order" clicks
-
-   To connect the real backend later, only section 1 + 2 change.
-   ========================================================= */
-
-/* ---------------------------------------------------------
-   1. DEMO DATA
-   stage: 0 = Pending, 1 = Packing, 2 = Shifting,
-          3 = Out for Delivery, 4 = Delivered
-   --------------------------------------------------------- */
-const DEMO_ORDERS = [
-  {
-    id: 'BK-ORD-1001',
-    crop: 'Wheat',
-    category: 'Grains',
-    emoji: '🌾',
-    image: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?q=80&w=600&auto=format&fit=crop',
-    weightKg: 200,
-    pricePerKg: 25,
-    buyer: 'Rahul Kumar',
-    buyerLocation: 'Durgapur, West Bengal',
-    deliveryAddress: 'B-24, City Centre, Durgapur, West Bengal - 713216',
-    orderDate: '2026-11-01',
-    stage: 0
-  },
-  {
-    id: 'BK-ORD-1002',
-    crop: 'Basmati Rice',
-    category: 'Grains',
-    emoji: '🍚',
-    image: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?q=80&w=600&auto=format&fit=crop',
-    weightKg: 150,
-    pricePerKg: 62,
-    buyer: 'Sunita Devi',
-    buyerLocation: 'Asansol, West Bengal',
-    deliveryAddress: '12, Nehru Road, Burnpur, Asansol, West Bengal - 713325',
-    orderDate: '2026-10-31',
-    stage: 1
-  },
-  {
-    id: 'BK-ORD-1003',
-    crop: 'Potato',
-    category: 'Vegetables',
-    emoji: '🥔',
-    image: 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?q=80&w=600&auto=format&fit=crop',
-    weightKg: 300,
-    pricePerKg: 18,
-    buyer: 'Amit Sharma',
-    buyerLocation: 'Bardhaman, West Bengal',
-    deliveryAddress: 'Station Bazar, Bardhaman, West Bengal - 713101',
-    orderDate: '2026-10-30',
-    stage: 3
-  },
-  {
-    id: 'BK-ORD-1004',
-    crop: 'Mustard',
-    category: 'Oilseeds',
-    emoji: '🌼',
-    image: 'https://images.unsplash.com/photo-1471193945509-9ad0617afabf?q=80&w=600&auto=format&fit=crop',
-    weightKg: 120,
-    pricePerKg: 55,
-    buyer: 'Priya Singh',
-    buyerLocation: 'Kolkata, West Bengal',
-    deliveryAddress: '45/2, Gariahat Road, Kolkata, West Bengal - 700029',
-    orderDate: '2026-10-28',
-    stage: 4
-  },
-  {
-    id: 'BK-ORD-1005',
-    crop: 'Wheat',
-    category: 'Grains',
-    emoji: '🌾',
-    image: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?q=80&w=600&auto=format&fit=crop',
-    weightKg: 500,
-    pricePerKg: 24,
-    buyer: 'Mohammad Imran',
-    buyerLocation: 'Ranigunj, West Bengal',
-    deliveryAddress: 'GT Road, Ranigunj, West Bengal - 713347',
-    orderDate: '2026-11-01',
-    stage: 0
-  },
-  {
-    id: 'BK-ORD-1006',
-    crop: 'Potato',
-    category: 'Vegetables',
-    emoji: '🥔',
-    image: 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?q=80&w=600&auto=format&fit=crop',
-    weightKg: 80,
-    pricePerKg: 20,
-    buyer: 'Kavita Mondal',
-    buyerLocation: 'Durgapur, West Bengal',
-    deliveryAddress: 'Sector 2C, Bidhannagar, Durgapur, West Bengal - 713212',
-    orderDate: '2026-10-29',
-    stage: 2
-  }
-];
-
-/* ---------------------------------------------------------
-   2. DATA LAYER
-   Swap the bodies below for fetch() calls to your real API,
-   e.g. fetch('/farmer/api/orders') and
-        fetch(`/farmer/api/orders/${id}/stage`, { method: 'PATCH', ... })
-   Keep the same return shapes and nothing else needs to change.
-   --------------------------------------------------------- */
 const OrdersApi = {
   async fetchOrders() {
     const response = await fetch('/biharikisan/seller/orders', {
@@ -121,77 +10,72 @@ const OrdersApi = {
     }
 
     const stageByStatus = {
-  pending: 0,
-  confirmed: 0,
-  processing: 1,
-  shipped: 2,
-  delivered: 3
-};
+      pending: 0,
+      confirmed: 0,
+      processing: 1,
+      shipped: 2,
+      delivered: 3
+    };
 
-return data.orders.map(function (order) {
-  const address = order.deliveryAddress || {};
-  const location = [
-    address.village,
-    address.district,
-    address.state
-  ].filter(Boolean).join(', ') || 'Address not provided';
+    return data.orders.map(function (order) {
+      const address = order.deliveryAddress || {};
+      const location = [
+        address.village,
+        address.district,
+        address.state
+      ].filter(Boolean).join(', ') || 'Address not provided';
 
-  return {
-    id: String(order._id),
-    crop: order.productDesc || 'Farm produce',
-    category: 'Farm produce',
-    emoji: '🌾',
-    image: order.productImageUri || '',
-    weightKg: Number(order.quantity),
-    pricePerKg: Number(order.priceAtOrder),
-    totalAmount: Number(order.totalAmount),
-    buyer: address.name || 'Buyer',
-    buyerLocation: location,
-    deliveryAddress: location,
-    orderDate: order.createdAt ? order.createdAt.slice(0, 10) : '',
-    stage: stageByStatus[order.orderStatus],
-    cancelled: order.orderStatus === 'cancelled'
-  };
-});
+      return {
+        id: String(order._id),
+        crop: order.productDesc || 'Farm produce',
+        image: order.productImageUri || '',
+        weightKg: Number(order.quantity),
+        pricePerKg: Number(order.priceAtOrder),
+        totalAmount: order.totalAmount,
+        buyer: address.name || 'Buyer',
+        buyerLocation: location,
+        orderDate: order.createdAt ? order.createdAt.slice(0, 10) : '',
+        stage: stageByStatus[order.orderStatus],
+        pending: order.orderStatus === 'pending',
+        cancelled: order.orderStatus === 'cancelled'
+      };
+    });
   },
 
-  // This is still a placeholder; it does not save updates yet.
- async advanceOrder(orderId, nextStage) {
-  const nextBackendStatus = {
-    1: 'processing',
-    2: 'shipped',
-    3: 'delivered'
-  }[nextStage];
+  async advanceOrder(orderId, nextStage) {
+    const nextBackendStatus = {
+      1: 'processing',
+      2: 'shipped',
+      3: 'delivered'
+    }[nextStage];
 
-  const response = await fetch('/biharikisan/seller/updateOrderStatus', {
-    method: 'POST',
-    credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      orderId: orderId,
-      status: nextBackendStatus
-    })
-  });
+    const response = await fetch('/biharikisan/seller/updateOrderStatus', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderId: orderId,
+        status: nextBackendStatus
+      })
+    });
 
-  const data = await response.json();
+    const data = await response.json();
 
-  if (!response.ok || !data.success) {
-    throw new Error(data.message || 'Could not update order');
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || 'Could not update order');
+    }
+
+    return { id: orderId, stage: nextStage };
   }
-
-  return { id: orderId, stage: nextStage };
-}
 };
 
-/* ---------------------------------------------------------
-   3. RENDERING
-   --------------------------------------------------------- */
+// RENDERING
 const MAX_STAGE = 3;
 
 const STATUS_LABELS = ['Confirmed', 'Preparing', 'Shipped', 'Delivered'];
 const STATUS_CLASSES = ['is-pending', 'is-packing', 'is-out', 'is-delivered'];
 
-const BUTTON_LABELS = ['Process Order', 'Mark as Shipped', 'Mark as Delivered', 'Completed'];
+const BUTTON_LABELS = ['Process order', 'Mark as shipped', 'Mark as delivered', 'Completed'];
 const BUTTON_ICONS = ['play', 'truck', 'circle-check', 'circle-check'];
 
 const TRACK_STEPS = [
@@ -253,36 +137,34 @@ function trackerHtml(order) {
 
 function orderCardHtml(order) {
 
-    // Calculate total order amount
-    var total = (
-        order.totalAmount !== undefined &&
-        order.totalAmount !== null &&
-        order.totalAmount !== '' &&
-        Number.isFinite(Number(order.totalAmount))
-    )
-        ? Number(order.totalAmount)
-        : Number(order.weightKg || 0) * Number(order.pricePerKg || 0);
+  // Calculate total order amount
+  var total = (
+      order.totalAmount !== undefined &&
+      order.totalAmount !== null &&
+      order.totalAmount !== '' &&
+      Number.isFinite(Number(order.totalAmount))
+  )
+      ? Number(order.totalAmount)
+      : Number(order.weightKg || 0) * Number(order.pricePerKg || 0);
 
-    var finished = order.cancelled || order.stage >= MAX_STAGE;
-    var btnIcon = order.cancelled ? 'circle-x' : BUTTON_ICONS[order.stage];
-    var statusLabel = order.cancelled ? 'Cancelled' : STATUS_LABELS[order.stage];
-    var statusClass = order.cancelled ? 'is-pending' : STATUS_CLASSES[order.stage];
-    var buttonLabel = order.cancelled ? 'Cancelled' : BUTTON_LABELS[order.stage];
+  var finished = order.cancelled || order.stage >= MAX_STAGE;
+  var btnIcon = order.cancelled ? 'circle-x' : BUTTON_ICONS[order.stage];
+  var statusLabel = order.cancelled ? 'Cancelled' : order.pending && order.stage === 0 ? 'Pending' : STATUS_LABELS[order.stage];
+  var statusClass = order.cancelled ? 'is-pending' : STATUS_CLASSES[order.stage];
+  var buttonLabel = order.cancelled ? 'Cancelled' : BUTTON_LABELS[order.stage];
 
-    return (
-
+  return (
     '<article class="card orders-card" data-order-id="' + escapeHtml(order.id) + '">' +
       '<div class="orders-card-main">' +
 
         /* LEFT — crop */
         '<div class="orders-crop">' +
           '<div class="orders-crop-img-wrap">' +
-            '<img class="orders-crop-img" src="' + escapeHtml(order.image) + '" alt="' + escapeHtml(order.crop) + '" loading="lazy" data-emoji="' + escapeHtml(order.emoji) + '">' +
+            '<img class="orders-crop-img" src="' + escapeHtml(order.image) + '" alt="' + escapeHtml(order.crop) + '" loading="lazy">' +
           '</div>' +
           '<div class="orders-crop-text">' +
             '<div class="orders-crop-name">' + escapeHtml(order.crop) + '</div>' +
             '<div class="orders-crop-meta">' +
-              '<span class="orders-category">' + escapeHtml(order.category) + '</span>' +
               '<span class="orders-id">' + escapeHtml(order.id) + '</span>' +
             '</div>' +
           '</div>' +
@@ -291,12 +173,11 @@ function orderCardHtml(order) {
         /* MIDDLE — details */
         '<div class="orders-info">' +
           '<div class="orders-field"><span class="orders-label"><i data-lucide="user"></i>Buyer</span><span class="orders-value">' + escapeHtml(order.buyer) + '</span></div>' +
-          '<div class="orders-field"><span class="orders-label"><i data-lucide="map-pin"></i>Location</span><span class="orders-value">' + escapeHtml(order.buyerLocation) + '</span></div>' +
-          '<div class="orders-field"><span class="orders-label"><i data-lucide="scale"></i>Ordered Weight</span><span class="orders-value">' + order.weightKg + ' KG</span></div>' +
-          '<div class="orders-field"><span class="orders-label"><i data-lucide="tag"></i>Price per KG</span><span class="orders-value">' + formatMoney(order.pricePerKg) + '/KG</span></div>' +
-          '<div class="orders-field"><span class="orders-label"><i data-lucide="indian-rupee"></i>Total Amount</span><span class="orders-value orders-value--total">' + formatMoney(total) + '</span></div>' +
-          '<div class="orders-field"><span class="orders-label"><i data-lucide="calendar"></i>Order Date</span><span class="orders-value">' + formatDate(order.orderDate) + '</span></div>' +
-          '<div class="orders-field orders-field--full"><span class="orders-label"><i data-lucide="home"></i>Delivery Address</span><span class="orders-value">' + escapeHtml(order.deliveryAddress) + '</span></div>' +
+          '<div class="orders-field"><span class="orders-label"><i data-lucide="map-pin"></i>Delivery to</span><span class="orders-value">' + escapeHtml(order.buyerLocation) + '</span></div>' +
+          '<div class="orders-field"><span class="orders-label"><i data-lucide="scale"></i>Quantity</span><span class="orders-value">' + order.weightKg + ' kg</span></div>' +
+          '<div class="orders-field"><span class="orders-label"><i data-lucide="tag"></i>Price</span><span class="orders-value">' + formatMoney(order.pricePerKg) + ' / kg</span></div>' +
+          '<div class="orders-field"><span class="orders-label"><i data-lucide="indian-rupee"></i>Total</span><span class="orders-value orders-value--total">' + formatMoney(total) + '</span></div>' +
+          '<div class="orders-field"><span class="orders-label"><i data-lucide="calendar"></i>Order date</span><span class="orders-value">' + escapeHtml(formatDate(order.orderDate)) + '</span></div>' +
         '</div>' +
 
         /* RIGHT — status + action */
@@ -304,7 +185,7 @@ function orderCardHtml(order) {
           '<span class="orders-status ' + statusClass + '">' + statusLabel + '</span>' +
           '<button type="button" class="orders-btn' + (finished ? ' is-done' : '') + '" data-action="advance"' + (finished ? ' disabled' : '') + '>' +
            '<i data-lucide="' + btnIcon + '"></i>' + buttonLabel +
-'</button>' +
+          '</button>' +
         '</div>' +
 
       '</div>' +
@@ -313,9 +194,7 @@ function orderCardHtml(order) {
   );
 }
 
-/* ---------------------------------------------------------
-   4. INTERACTION
-   --------------------------------------------------------- */
+// INTERACTION
 (function () {
   var state = { orders: [], filter: 'all', query: '' };
   var busy = {};            // orderId -> true while a stage change is saving
@@ -336,12 +215,12 @@ function orderCardHtml(order) {
   /* ----- filters ----- */
   function matchesFilter(order, filter) {
     switch (filter) {
-  case 'pending':    return order.stage === 0;
-  case 'processing': return order.stage === 1;
-  case 'out':        return order.stage === 2;
-  case 'delivered':  return order.stage === 3;
-  default:           return true;
-}
+      case 'pending':    return order.stage === 0;
+      case 'processing': return order.stage === 1;
+      case 'out':        return order.stage === 2;
+      case 'delivered':  return order.stage === 3;
+      default:           return true;
+    }
   }
 
   function matchesQuery(order, query) {
@@ -371,13 +250,6 @@ function orderCardHtml(order) {
       delivered: all.filter(function (o) { return matchesFilter(o, 'delivered'); }).length
     };
 
-    // Summary cards
-    document.getElementById('ordersTotalCount').textContent = counts.all;
-    document.getElementById('ordersPendingCount').textContent = counts.pending;
-    document.getElementById('ordersProcessingCount').textContent = counts.processing;
-    document.getElementById('ordersCompletedCount').textContent = counts.delivered;
-
-    // Filter chips
     Object.keys(counts).forEach(function (key) {
       var el = document.querySelector('[data-chip-count="' + key + '"]');
       if (el) el.textContent = counts[key];
@@ -401,7 +273,6 @@ function orderCardHtml(order) {
     var wrapper = document.createElement('div');
     wrapper.innerHTML = orderCardHtml(order);
     var fresh = wrapper.firstElementChild;
-    fresh.style.animation = 'none';   // no fade-in replay on updates
     current.replaceWith(fresh);
     refreshIcons();
   }
@@ -448,13 +319,13 @@ function orderCardHtml(order) {
     if (card) advanceOrder(card.getAttribute('data-order-id'), btn);
   });
 
-  // Broken crop image -> show the emoji instead
+  // Keep the photo space when an image is missing.
   listEl.addEventListener('error', function (e) {
     var img = e.target;
     if (!img || img.tagName !== 'IMG' || !img.classList.contains('orders-crop-img')) return;
     var span = document.createElement('span');
-    span.className = 'orders-crop-emoji';
-    span.textContent = img.getAttribute('data-emoji') || '🌾';
+    span.className = 'orders-no-photo';
+    span.textContent = 'No photo';
     img.replaceWith(span);
   }, true);
 
@@ -469,40 +340,26 @@ function orderCardHtml(order) {
     state.filter = chip.getAttribute('data-filter');
     filtersEl.querySelectorAll('.orders-chip').forEach(function (c) {
       var on = c === chip;
-      c.classList.toggle('is-active', on);
-      c.setAttribute('aria-selected', on ? 'true' : 'false');
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     renderList();
   });
 
-  /* ----- mobile sidebar toggle (same .open class the dashboard CSS uses) ----- */
-  var hamburger = document.getElementById('hamburgerBtn');
-  var sidebar = document.getElementById('sidebar') || document.querySelector('.sidebar');
-  if (hamburger && sidebar) {
-    hamburger.addEventListener('click', function (e) {
-      e.stopPropagation();
-      sidebar.classList.toggle('open');
-    });
-    document.addEventListener('click', function (e) {
-      if (sidebar.classList.contains('open') && !sidebar.contains(e.target)) {
-        sidebar.classList.remove('open');
-      }
-    });
-  }
-
   /* ----- init ----- */
   async function init() {
-    BkLoading.skeleton(listEl, 'Loading orders');
     try {
       state.orders = await OrdersApi.fetchOrders();
     } catch (err) {
-      listEl.innerHTML = '<div class="orders-loading">Could not load orders. Please refresh.</div>';
+      listEl.innerHTML = '<div class="orders-loading"><p role="alert">Could not load orders.</p><button type="button" class="dashboard-retry">Retry</button></div>';
+      listEl.querySelector("button").onclick = event => BkLoading.run(event.currentTarget, "Retrying", init);
       refreshIcons();
       return;
     }
+    filtersEl.closest(".orders-toolbar").inert = false;
     updateCounts();
     renderList();
   }
 
+  BkLoading.skeleton(listEl, "Loading orders");
   init();
 })();

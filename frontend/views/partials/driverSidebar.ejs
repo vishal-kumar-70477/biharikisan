@@ -1,0 +1,22 @@
+<aside class="sidebar" id="sidebar">
+  <div class="brand-block">
+    <button type="button" id="closeSidebarBtn" aria-label="Close navigation"><i class="ri-close-line" aria-hidden="true"></i></button>
+    <div class="brand"><i class="ri-seedling-fill" aria-hidden="true"></i> Bihari Kisan</div>
+    <div class="tagline">Driver dashboard</div>
+  </div>
+  <nav class="nav-scroll" aria-label="Driver navigation">
+    <% [
+      ['driverDashboard', 'layout-dashboard', 'Dashboard'],
+      ['verificationStatus', 'badge-check', 'Verification'],
+      ['availableDeliveries', 'package-search', 'Available deliveries'],
+      ['activeDelivery', 'truck', 'Active delivery'],
+      ['driverEarnings', 'indian-rupee', 'Earnings'],
+      ['deliveryHistory', 'history', 'Delivery history']
+    ].forEach(([id, icon, label]) => { %>
+      <a class="nav-item" href="#<%= id %>"><i data-lucide="<%= icon %>" aria-hidden="true"></i><%= label %></a>
+    <% }) %>
+  </nav>
+  <div class="sidebar-foot">
+    <a class="nav-item logout-item" id="logoutBtn" href="/"><i data-lucide="log-out" aria-hidden="true"></i> Logout</a>
+  </div>
+</aside>
