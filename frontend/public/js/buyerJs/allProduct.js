@@ -317,7 +317,6 @@ searchForm.addEventListener("submit", async (event) => {
   }
 
   searchButton.disabled = true;
-  searchButton.textContent = "Searching...";
   renderSkeletons();
   skeletonGrid.classList.remove("hidden");
   productGrid.classList.add("hidden");
@@ -348,7 +347,6 @@ searchForm.addEventListener("submit", async (event) => {
   } finally {
     skeletonGrid.classList.add("hidden");
     searchButton.disabled = false;
-    searchButton.textContent = "Search";
   }
 });
 
