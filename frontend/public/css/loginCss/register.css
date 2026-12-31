@@ -96,6 +96,73 @@ p, h1, dl, dd, ol { margin: 0; }
 .btn[aria-busy=true] { cursor: wait; }
 .panel:not(.is-active), .step:not(.is-active) { display: none; }
 .h1 { font: 600 clamp(1.625rem, 3vw, 2.125rem)/1.2 Fraunces, serif; }
+.otp-login {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: var(--space-4);
+  border: 1px solid var(--primary);
+  background: var(--green-wash);
+  color: var(--primary);
+  font-weight: 800;
+  text-decoration: none;
+}
+.otp-login:is(:hover, :active, .is-opening) {
+  background-color: var(--secondary);
+  color: var(--surface);
+}
+.otp-login__content { position: relative; padding-left: 32px; }
+.otp-login__content > span { display: block; }
+.otp-login svg { position: absolute; left: 0; top: calc(50% - 12px); overflow: visible; }
+.otp-code, .otp-pocket, .otp-rays { opacity: 0; }
+.otp-flap { transform-origin: 12px 5.5px; }
+.otp-rays { transform-origin: 12px 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .otp-login { transition: transform 160ms ease-out, background-color 150ms, color 150ms; }
+  .otp-login:active { transform: scale(.97); transition-duration: 60ms; }
+  .otp-login.is-opening { cursor: progress; background-color: #093f2a; }
+  .otp-login.is-opening::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 32%, #ffdf955e 50%, transparent 68%);
+    animation: otp-sweep 480ms ease-out both;
+  }
+  .is-opening .otp-login__content > span { opacity: 0; transform: translateY(-10px); transition: 120ms ease-out; }
+  .otp-login.is-opening svg { animation: otp-envelope 580ms both; }
+  .is-opening .otp-flap { transform: scaleY(-1); fill: #f5a623; transition: transform 160ms 100ms, fill 100ms 100ms; }
+  .is-opening .otp-pocket { opacity: 1; transition: opacity 100ms 100ms; }
+  .is-opening .otp-code { opacity: 1; transform: translateY(-10px); transition: opacity 60ms 200ms, transform 210ms cubic-bezier(.2,1.6,.4,1) 200ms; }
+  .is-opening .otp-rays { animation: otp-rays 280ms 280ms ease-out both; }
+}
+@keyframes otp-sweep {
+  from { transform: translateX(-75%); }
+  to { transform: translateX(75%); }
+}
+@keyframes otp-envelope {
+  40% { left: 50%; transform: translate(-50%, 4px) scale(1.5); }
+  60%, 100% { left: 50%; transform: translate(-50%, 4px) scale(1.35); }
+}
+@keyframes otp-rays {
+  from { opacity: 0; transform: scale(.65); }
+  35% { opacity: 1; }
+  to { opacity: 0; transform: scale(1.5); }
+}
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block: var(--space-3);
+  color: var(--text-mute);
+  font-size: .875rem;
+}
+.login-divider::before, .login-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--border);
+}
 .sub, .switch { color: var(--text-mute); font-size: .9375rem; }
 .sub { margin-block: var(--space-2) var(--space-6); }
 .switch { text-align: center; margin-top: var(--space-4); }

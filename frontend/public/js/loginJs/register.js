@@ -69,6 +69,29 @@
   tabRegister.addEventListener('click', function () { activateTab('register'); });
   if (goRegisterBtn) goRegisterBtn.addEventListener('click', function () { activateTab('register'); tabRegister.focus(); });
 
+  // Let the envelope finish opening before leaving, preserving native modified clicks.
+  const otpLink = document.querySelector('.otp-login');
+  function resetOtpLink() {
+    otpLink.classList.remove('is-opening');
+  }
+  otpLink.addEventListener('click', function (event) {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.altKey || !otpLink.getAnimations) return;
+    if (otpLink.classList.contains('is-opening')) {
+      event.preventDefault();
+      return;
+    }
+    otpLink.classList.add('is-opening');
+    const envelope = otpLink.querySelector('svg').getAnimations()[0];
+    if (!envelope) return resetOtpLink();
+
+    event.preventDefault();
+    envelope.finished.then(function () {
+      window.location.assign(otpLink.href);
+    }, resetOtpLink);
+  });
+  window.addEventListener('pageshow', resetOtpLink);
+
   /* ============ PASSWORD VISIBILITY ============ */
   document.querySelectorAll('[data-toggle-pw]').forEach(function (btn) {
     btn.addEventListener('click', function () {

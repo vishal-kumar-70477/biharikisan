@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/dashboardCss/shared.css">
 <script src="/js/dashboardJs/loading.js"></script>
-<link rel="stylesheet" href="/css/loginCss/register.css?v=green-fields-1">
+<link rel="stylesheet" href="/css/loginCss/register.css?v=green-fields-4">
 <%- include('../partials/clarity') %>
 </head>
 <body>
@@ -59,7 +59,25 @@
           <!-- ===================== LOGIN PANEL ===================== -->
           <div class="panel is-active" id="panelLogin" role="tabpanel" aria-labelledby="tabLogin">
             <h1 class="h1">Welcome back</h1>
-            <p class="sub">Use your email to access your dashboard.</p>
+            <a class="btn otp-login" href="/login-with-otp">
+              <span class="otp-login__content">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="5" width="20" height="14" rx="2"/>
+                  <path class="otp-flap" d="M2.5 5.5 12 13l9.5-7.5"/>
+                  <g class="otp-code" stroke="none">
+                    <rect x="4" y="5" width="16" height="18" rx="2" fill="#ffdf95"/>
+                    <path d="M8 10h.1m3.9 0h.1m3.9 0h.1" stroke="#104d30" stroke-width="2.2" stroke-linecap="round"/>
+                  </g>
+                  <g class="otp-pocket" stroke="none">
+                    <path d="M2 6 12 13 22 6v11q0 2-2 2H4q-2 0-2-2Z" fill="#d4e9e2"/>
+                    <path d="M2 18l8-6 2 1 2-1 8 6-2 1H4Z" fill="currentColor"/>
+                  </g>
+                  <path class="otp-rays" d="m-4 1-4-3m3 10h-6m7 7-4 3M28 1l4-3m-3 10h6m-7 7 4 3" stroke="#ffdf95" stroke-linecap="round"/>
+                </svg>
+                <span>Log in with email OTP</span>
+              </span>
+            </a>
+            <p class="login-divider">or use your password</p>
 
             <form class="form" id="loginForm" novalidate>
   <p class="form__error" id="loginError" role="alert" hidden></p>
@@ -84,7 +102,6 @@
       <label class="check">
         <input type="checkbox" name="remember">
         <span>Remember me</span>
-        <a href="/login-with-otp">Login With OTP</a>
       </label>
     </div>
   </div>
@@ -267,6 +284,6 @@
 
 </div>
 
-<script src="/js/loginJs/register.js"></script>
+<script src="/js/loginJs/register.js?v=otp-envelope-1"></script>
 </body>
 </html>
