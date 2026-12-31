@@ -7,25 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css" rel="stylesheet">
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; padding: 24px; background: #f4f7f4; color: #26352a; font-family: Inter, sans-serif; }
-    .profile-page { width: min(100%, 680px); margin: 48px auto; }
-    .profile-back { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; color: #176b2c; font-weight: 600; text-decoration: none; }
-    .profile-card { padding: 28px; border: 1px solid #e3e9e4; border-radius: 20px; background: #fff; box-shadow: 0 8px 24px rgb(30 60 40 / 8%); }
-    .profile-heading { display: flex; align-items: center; gap: 16px; padding-bottom: 22px; border-bottom: 1px solid #e8ede9; }
-    .profile-avatar { display: grid; width: 64px; height: 64px; flex: 0 0 64px; place-items: center; border-radius: 50%; background: #176b2c; color: #fff; font-size: 20px; font-weight: 700; }
-    h1 { margin: 0 0 4px; font: 600 22px Poppins, sans-serif; }
-    .profile-role { margin: 0; color: #68756c; text-transform: capitalize; }
-    dl { display: grid; gap: 0; margin: 10px 0 0; }
-    dl div { display: grid; grid-template-columns: minmax(100px, 150px) 1fr; gap: 12px; padding: 15px 0; border-bottom: 1px solid #edf0ed; }
-    dt { color: #68756c; font-size: 14px; }
-    dd { margin: 0; overflow-wrap: anywhere; font-weight: 500; }
-    @media (max-width: 520px) { body { padding: 16px; } .profile-page { margin: 24px auto; } .profile-card { padding: 20px; } dl div { grid-template-columns: 1fr; gap: 5px; } }
-  </style>
+  <link rel="stylesheet" href="/css/buyerCss/profile.css">
   <%- include('partials/clarity') %>
-<link rel="stylesheet" href="/css/dashboardCss/shared.css">
-<script src="/js/dashboardJs/loading.js"></script>
+  <link rel="stylesheet" href="/css/dashboardCss/shared.css">
+  <script src="/js/dashboardJs/loading.js"></script>
 </head>
 <body>
   <main class="profile-page">
@@ -47,6 +32,28 @@
         <% if (profile.address) { %><div><dt>Address</dt><dd><%= profile.address %></dd></div><% } %>
       </dl>
     </section>
+    <section class="danger-zone" aria-labelledby="deleteAccountTitle">
+      <h2 id="deleteAccountTitle">Delete account</h2>
+      <p>Deleting your account is permanent. Confirm your email and the verification code sent to it to continue.</p>
+      <button class="delete-trigger" id="openDeleteDialog" type="button">Delete account</button>
+    </section>
+    <dialog class="delete-dialog" id="deleteAccountDialog" aria-labelledby="deleteDialogTitle">
+      <form class="delete-dialog__content" id="deleteAccountForm">
+        <h2 id="deleteDialogTitle">Confirm account deletion</h2>
+        <p class="delete-dialog__intro">Enter the email on your account. We will send a verification code before the account can be deleted.</p>
+        <label for="deleteEmail">Account email</label>
+        <input id="deleteEmail" name="email" type="email" autocomplete="email" required value="<%= profile.email || '' %>">
+        <button class="delete-cancel" id="sendDeleteCode" type="button">Send verification code</button>
+        <label for="deleteOtp">Verification code</label>
+        <input id="deleteOtp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{4,8}" minlength="4" maxlength="8" required placeholder="Enter the code from your email">
+        <p class="delete-dialog__message" id="deleteAccountMessage" role="status" aria-live="polite"></p>
+        <div class="delete-dialog__actions">
+          <button class="delete-cancel" id="cancelDeleteDialog" type="button">Cancel</button>
+          <button class="delete-submit" type="submit">Delete account</button>
+        </div>
+      </form>
+    </dialog>
   </main>
+  <script src="/js/buyerJs/profile.js"></script>
 </body>
 </html>
