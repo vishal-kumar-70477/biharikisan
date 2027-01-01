@@ -12,8 +12,6 @@ const { log } = require("console");
 const { ref, send } = require("process");
 const { decode } = require("punycode");
 const pendingResModel = require("../models/pendingRegistration.model");
-const productModel = require("../models/products.model");
-const orderModel = require("../models/order.model");
 
 // register
 async function register(req, res) {
@@ -38,21 +36,21 @@ async function register(req, res) {
   });
 
   if (ispendingRes) {
-    const buyer = await pendingResModel.updateOne(
-      { email },
-      {
-        $set: {
-          fullName,
-          email,
-          mobileNo,
-          address,
-          role,
-          password: hashPassword,
-          verified:
-            role == "seller" || role == "driver" ? "pending" : undefined,
-        },
-      },
-    );
+    const buyer = await pendingResModel.findOneAndUpdate(
+  { email },
+  {
+    $set: {
+      fullName,
+      email,
+      mobileNo,
+      address,
+      role,
+      password: hashPassword,
+      verified: role == "seller" || role == "driver" ? "pending" : undefined,
+    },
+  },
+  { new: true }
+);
 
     otp = String(generateOtp());
     otpHtml = generateOtpHtml(otp);
@@ -92,7 +90,7 @@ async function register(req, res) {
     email,
   });
 
-  const otpDoc = await otpModel({ email });
+  const otpDoc = await otpModel.findOne({ email });
 
   try {
     await sendEmail({
@@ -311,7 +309,7 @@ async function login(req, res) {
   });
 }
 
-// send OTP
+// login By OTP
 async function sendOtp(req, res) {
   const { email } = req.body;
 
@@ -441,67 +439,20 @@ async function logout(req, res) {
     message: "Logout successfully",
   });
 }
+async function deleteAccount(req, res) {
+  await buyerModel.deleteOne({ _id: req.user.id });
 
-// delete account 
-async function deleteAccount(req,res){
-  
-  const {email,otp} = req.body;
-
-  const otpHash = await crypto.createHash("sha256").update(otp).digest("hex");
-  const otpDoc = await otpModel.findOne({
-    email,
-    otpHash
-  })
-
-  
-
-  if(!otpDoc){
-    return res.status(401).json({
-      success:false,
-      message:"Invalid OTP"
-    });
-  }
-
-  const user = await buyerModel.findOne({
-    email
+  res.status(200).json({
+    success: true,
+    message: "Account deleted successfully"
   });
-
-  if(!user){
-    return res.status(404).json({
-      success:false,
-      message:"User not found"
-    })
-  }
-  
-  if(user.role === "seller"){
-    await productModel.deleteMany({
-      sellerId:user._id
-
-    });
-
-    await orderModel.deleteMany({
-      sellerId:user._id
-    });
-  }
-  else if(user.role === "buyer"){
-    await orderModel.deleteMany({
-      buyerId:user._id
-    });
-  }
-
-  await buyerModel.deleteOne({
-    _id:user._id
-  });
-
-  res.clearCookie("refreshToken");
-  return res.status(200).json({
-    success:true,
-    message:"User Account deleted Successfully"
-
-  });
-
-
-
 }
-
-module.exports = { register, otpVerification, login, logout, loginByOtp, sendOtp, deleteAccount};
+module.exports = {
+  register,
+  otpVerification,
+  login,
+  logout,
+  loginByOtp,
+  sendOtp,
+  deleteAccount
+};

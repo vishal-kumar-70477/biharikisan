@@ -3,6 +3,7 @@ const express = require("express");
 const sellerRouter = express.Router();
 
 const sellerController = require("../controllers/farmerFeatures.controller");
+const assistantController = require("../controllers/farmerAssistant.controller");
 
 const validateToken = require("../middlewares/farmerAuth.middleware");
 
@@ -20,6 +21,8 @@ sellerRouter.post("/application",validateToken,upload.fields([
 sellerRouter.get("/orders",validateToken,sellerController.getMyOrders);
 
 sellerRouter.post("/updateOrderStatus",validateToken,sellerController.updateOrderStatus);
+sellerRouter.post("/ai-chat", validateToken, assistantController.farmerAssistant);
+sellerRouter.get("/ai-chat/:chatId", validateToken, assistantController.history);
 
 
 

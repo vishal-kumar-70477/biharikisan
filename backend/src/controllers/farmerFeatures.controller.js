@@ -2,7 +2,6 @@ const applicationModel = require("../models/applications.model");
 const orderModel = require("../models/order.model");
 const buyerModel = require("../models/buyer.model");
 const uploadFile = require("../services/stroge.service");
-const {getApplication} = require("../controllers/admin.controller");
 const {getIO} = require("../sockets/socket");
 const driverApplicationModel = require("../models/driverApplication.model");
 
@@ -96,9 +95,12 @@ const application = await applicationModel.insertOne({
     farmerHousePhoto:urls[3]
 });
 
-const io = await getIO();
-const result = await getApplication();
-io.emit("message",result);
+getIO().emit("newApplication", {
+    type: "farmer",
+    id: String(application._id),
+    name: application.fullName,
+    submittedAt: new Date().toISOString()
+});
  
 return res.status(201).json({
     success:true,

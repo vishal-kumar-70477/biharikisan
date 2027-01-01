@@ -1,35 +1,23 @@
-const {Server} = require("socket.io");
-const {getApplication} = require("../controllers/admin.controller");
+const { Server } = require("socket.io");
+const cookieParser = require("cookie-parser");
+const buyerModel = require("../models/buyer.model");const requireSocketRole = require("./requireSocketRole");
+const initializeAiSocket = require("./aiSocket");
 
 let io;
-async function initializeSocket(server){
-    io = new Server(server);
 
-    io.on("connection",async (socket)=>{
-        console.log("RTC Initiate")
-        try{
-            const result = await getApplication();
-            io.emit("message",result);
-        }catch(error){
-            console.error("Error fetching applications:", error);
-            socket.emit("applicationsError", {
-                message: "Could not load applications"
-            });
-        }
-        
-    })
+function initializeSocket(server) {
+  io = new Server(server);
+  io.engine.use(cookieParser());
 
-    return io;
+  io.use(requireSocketRole("seller", buyerModel));
 
-
+  initializeAiSocket(io);
+  return io;
 }
 
-async function getIO(){
-    if(!io){
-        throw new Error("Socket.io has not been initialized");
-    }
-    return io;
-
+function getIO() {
+  if (!io) throw new Error("Socket.io has not been initialized");
+  return io;
 }
 
-module.exports = {initializeSocket,getIO};
+module.exports = { initializeSocket, getIO };

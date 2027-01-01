@@ -1,0 +1,53 @@
+<button class="farmer-assistant-fab" id="farmerAssistantFab" type="button" aria-expanded="false"
+        aria-label="Ask Kisan Mitra" aria-controls="farmerAssistantPanel" aria-haspopup="dialog">
+  <img src="/photos/kisan-mitra-pet.png" alt="" width="52" height="52" decoding="async">
+  <span>Ask Kisan Mitra</span>
+</button>
+
+<aside class="farmer-assistant-panel" id="farmerAssistantPanel" role="dialog"
+       aria-labelledby="farmerAssistantTitle" data-clarity-mask="true" hidden>
+  <header class="farmer-assistant-head">
+    <img src="/photos/kisan-mitra-pet.png" alt="" width="44" height="44">
+    <div>
+      <strong id="farmerAssistantTitle">Kisan Mitra</strong>
+      <span>AI farming assistant</span>
+    </div>
+    <button type="button" id="farmerAssistantNew" aria-label="Start a new chat" title="New chat" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 5l3 3M10 14l1-4 7-7a2 2 0 0 1 3 3l-7 7z"/></svg>
+    </button>
+    <button type="button" id="farmerAssistantClose" aria-label="Close Kisan Mitra">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+
+  <div class="farmer-assistant-scroll" id="farmerAssistantScroll">
+    <div id="farmerAssistantIntro">
+      <p class="farmer-assistant-message is-bot">Namaste! Ask me about your crops, farm listings or orders in Hindi or English.</p>
+      <div class="farmer-assistant-prompts">
+        <button type="button" lang="hi">टमाटर के पत्ते पीले क्यों हो रहे हैं?</button>
+        <button type="button">How do I list a crop?</button>
+        <button type="button">How can I verify my farm?</button>
+      </div>
+    </div>
+    <div id="farmerAssistantMessages" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions"></div>
+    <div role="status">
+      <div class="farmer-assistant-typing" id="farmerAssistantTyping" hidden>
+        <img src="/photos/kisan-mitra-pet.png" alt="Kisan Mitra is typing…" width="30" height="30">
+        <span aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="farmer-assistant-composer">
+    <p id="farmerAssistantStatus" role="status" hidden></p>
+    <form class="farmer-assistant-form" id="farmerAssistantForm">
+      <input id="farmerAssistantInput" name="message" type="text" maxlength="1000" autocomplete="off" enterkeyhint="send"
+             aria-label="Message Kisan Mitra" placeholder="Ask about your farm…" required>
+      <button type="submit" id="farmerAssistantSend" aria-label="Send message">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7 18-4-7-7-4zM10 14 21 3"/></svg>
+      </button>
+    </form>
+    <p class="farmer-assistant-note">Chats are saved and sent to Gemini. Keep passwords and OTPs private.</p>
+  </div>
+</aside>
+<script defer src="/js/farmerJs/farmerAssistant.js"></script>

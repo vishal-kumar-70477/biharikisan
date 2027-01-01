@@ -4,7 +4,7 @@ const connectDb = require("./config/db");
 const cookieParser = require("cookie-parser")
 const path =require("path")
 const productsRouter= require("./routes/products.routes")
-
+const chatRouter = require("./routes/chat.routes")
 const buyerAuthRouter = require("./routes/buyerAuth.routes")
 const buyerFeaturesRouter = require('./routes/buyerFeatures.routes')
 // seller routes
@@ -56,10 +56,9 @@ async function ensureDatabase(req, res, next) {
 }
 
 app.use("/biharikisan", ensureDatabase);
-app.use("/biharikisan", ensureDatabase);
 
 app.use("/biharikisan/auth",buyerAuthRouter)
-
+app.use("/biharikisan/auth",chatRouter)
 
 // driver features routes
 app.use("/biharikisan/driver",driverRouter);
@@ -67,6 +66,8 @@ app.use("/biharikisan/driver",driverRouter);
 
 // seller feature routes
 app.use("/biharikisan/seller",productsRouter)
+
+/*kisan MItra bot */
 app.use("/biharikisan/buyer",buyerFeaturesRouter)
 
 // admin routes

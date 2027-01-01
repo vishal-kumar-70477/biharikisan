@@ -18,3 +18,7 @@
   </div>
 </header>
 <button type="button" id="sidebarBackdrop" tabindex="-1" aria-label="Close navigation" hidden></button>
+
+<% if (role === 'farmer') { %>
+  <%- include('farmerAssistant') %>
+<% } %>

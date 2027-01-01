@@ -74,38 +74,38 @@ router.get("/profile", async (req, res) => {
 
 
 
-// farmer product upoload
-router.get("/farmerProduct", async (req, res) => {
-    try {
-        const refreshToken = req.cookies.refreshToken;
+// Farmer pages include the assistant. Check both the signed role and the current account.
+function farmerPage(view) {
+    return async (req, res) => {
+        const token = req.cookies.refreshToken;
+        if (!token) return res.redirect("/");
 
-        if (!refreshToken) {
+        try {
+            const { id, role } = jwt.verify(token, config.JWT_SECRET_KEY);
+            if (!id || role !== "seller") return res.redirect("/");
+            const user = await buyerModel.findOne({ _id: id, role: "seller" });
+            if (!user) return res.redirect("/");
+
+            res.set("Cache-Control", "private, no-store");
+            return res.render("farmer/" + view, {
+                data: {
+                    userName: user.fullName,
+                    address: formatAddress(user.address),
+                    email: user.email,
+                    mobileNo: user.mobileNo
+                }
+            });
+        } catch {
             return res.redirect("/");
         }
+    };
+}
 
-        const decoded = jwt.verify(
-            refreshToken,
-            config.JWT_SECRET_KEY
-        );
-
-        const user = await buyerModel.findById(decoded.id);
-
-        if (!user) {
-            return res.redirect("/");
-        }
-
-        const data = {
-            userName: user.fullName,
-            address: formatAddress(user.address)
-        };
-
-        res.render("farmer/farmerProduct", { data });
-
-    } catch (error) {
-        console.log(error);
-        res.redirect("/");
-    }
-});
+router.get("/farmerProduct", farmerPage("farmerProduct"));
+router.get("/farmerDash", farmerPage("farmerDash"));
+router.get("/farmer/allproduct", farmerPage("allProduct"));
+router.get("/farmerVerification", farmerPage("farmerVerification"));
+router.get("/farmerOrders", farmerPage("farmerOrders"));
 
 router.get("/buyerDash", async (req, res) => {
     try {
@@ -199,38 +199,6 @@ router.get("/driverDash", async (req, res) => {
         };
 
         res.render("driver/driverDash", { data });
-
-    } catch (error) {
-        console.log(error);
-        res.redirect("/");
-    }
-});
-
-router.get("/farmerDash", async (req, res) => {
-    try {
-        const refreshToken = req.cookies.refreshToken;
-
-        if (!refreshToken) {
-            return res.redirect("/");
-        }
-
-        const decoded = jwt.verify(
-            refreshToken,
-            config.JWT_SECRET_KEY
-        );
-
-        const user = await buyerModel.findById(decoded.id);
-
-        if (!user) {
-            return res.redirect("/");
-        }
-
-        const data = {
-            userName: user.fullName,
-            address: formatAddress(user.address)
-        };
-
-        res.render("farmer/farmerDash", { data});
 
     } catch (error) {
         console.log(error);
@@ -468,71 +436,6 @@ router.get("/buyer/myorder", async (req, res) => {
     }
 });
 
-router.get("/farmer/allproduct", async (req, res) => {
-    try {
-        const refreshToken = req.cookies.refreshToken;
-
-        if (!refreshToken) {
-            return res.redirect("/");
-        }
-
-        const decoded = jwt.verify(
-            refreshToken,
-            config.JWT_SECRET_KEY
-        );
-
-        const user = await buyerModel.findById(decoded.id);
-
-        if (!user) {
-            return res.redirect("/");
-        }
-
-        const data = {
-            userName: user.fullName,
-            address: formatAddress(user.address)
-        };
-
-        res.render("farmer/allProduct", { data });
-
-    } catch (error) {
-        console.log(error);
-        res.redirect("/");
-    }
-});
-
-router.get("/farmerVerification", async (req, res) => {
-    try {
-        const refreshToken = req.cookies.refreshToken;
-
-        if (!refreshToken) {
-            return res.redirect("/");
-        }
-
-        const decoded = jwt.verify(
-            refreshToken,
-            config.JWT_SECRET_KEY
-        );
-
-        const user = await buyerModel.findById(decoded.id);
-
-        if (!user) {
-            return res.redirect("/");
-        }
-
-        const data = {
-        userName: user.fullName,
-        email: user.email,
-        mobileNo: user.mobileNo,
-        address: formatAddress(user.address)
-        };
-
-        res.render("farmer/farmerVerification", { data });
-
-    } catch (error) {
-        console.log(error);
-        res.redirect("/");
-    }
-});
 router.get("/adminDashboard", async (req, res) => {
     try {
         const refreshToken = req.cookies.refreshToken;
@@ -559,40 +462,6 @@ router.get("/adminDashboard", async (req, res) => {
         };
 
         res.render("admin/adminDashboard", { data });
-
-    } catch (error) {
-        console.log(error);
-        res.redirect("/");
-    }
-});
-
-
-
-router.get("/farmerOrders", async (req, res) => {
-    try {
-        const refreshToken = req.cookies.refreshToken;
-
-        if (!refreshToken) {
-            return res.redirect("/");
-        }
-
-        const decoded = jwt.verify(
-            refreshToken,
-            config.JWT_SECRET_KEY
-        );
-
-        const user = await buyerModel.findById(decoded.id);
-
-        if (!user) {
-            return res.redirect("/");
-        }
-
-        const data = {
-            userName: user.fullName,
-             address: user.address.village + "," + user.address.state
-        };
-
-        res.render("farmer/farmerOrders", { data });
 
     } catch (error) {
         console.log(error);

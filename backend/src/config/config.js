@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const dotenv = require("dotenv")
+const dotenv = require("dotenv");
 
 const rootEnvPath = path.resolve(__dirname, "../../../.env");
 const backendEnvPath = path.resolve(__dirname, "../../.env");
@@ -33,7 +33,7 @@ else if(!process.env.IMAGEKIT_PRIVATE_KEY){
 else if(!process.env.EMAIL_API_KEY){
     throw new Error("Email api key is not defined")
 }
-
+// A missing assistant key should not prevent the marketplace from starting.
 const config = {
     MONGO_URI:process.env.MONGO_URI,
     JWT_SECRET_KEY:process.env.JWT_SECRET_KEY,
@@ -42,7 +42,10 @@ const config = {
     GOOGLE_REFRESH_TOKEN:process.env.GOOGLE_REFRESH_TOKEN,
     SENDER:process.env.SENDER,
     IMAGEKIT_PRIVATE_KEY:process.env.IMAGEKIT_PRIVATE_KEY,
-    EMAIL_API_KEY:process.env.EMAIL_API_KEY
+    EMAIL_API_KEY:process.env.EMAIL_API_KEY,
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+    GEMINI_MODEL: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+    PINECONE_API_KEY : process.env.PINECONE_API_KEY
 }
 
 
